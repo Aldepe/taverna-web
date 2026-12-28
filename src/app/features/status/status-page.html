@@ -1,0 +1,31 @@
+<h1>Server status</h1>
+
+<div role="status">
+  @let state = server.state();
+  @switch (state.kind) {
+    @case ('checking') {
+      <p>Checking…</p>
+    }
+    @case ('working') {
+      <p>Everything is working.</p>
+      <dl>
+        <dt>Version</dt>
+        <dd>{{ state.details.version }}</dd>
+        <dt>Running since</dt>
+        <dd>{{ state.details.startedAt | date: 'medium' }}</dd>
+        <dt>Number of starts</dt>
+        <dd>{{ state.details.starts }}</dd>
+        <dt>First start</dt>
+        <dd>{{ state.details.firstStartedAt | date: 'medium' }}</dd>
+      </dl>
+    }
+    @case ('not-ready') {
+      <p>The server is running, but it cannot be used yet. {{ state.reason }}</p>
+    }
+    @case ('unreachable') {
+      <p>The server does not answer. Start Taverna and check again.</p>
+    }
+  }
+</div>
+
+<button type="button" (click)="server.check()">Check again</button>
