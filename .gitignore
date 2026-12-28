@@ -42,3 +42,10 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Generated from contract/openapi.json
+/src/app/core/api
+
+# Playwright
+/playwright-report
+/test-results
