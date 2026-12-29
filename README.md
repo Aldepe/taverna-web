@@ -2,7 +2,7 @@
 
 Web of Taverna, a campaign manager and virtual tabletop for D&D 5e that runs on your own PC. The backend has its own repository, `taverna-api`, which also has the scripts that start everything.
 
-**Where it is now:** the foundations. There is one page, which says whether the server works. It has no design on purpose, because the look of Taverna is still to be chosen.
+**Where it is now:** accounts and campaigns. People come in through an entrance where a knight fights a dragon, see the campaigns they are in, and open each of them. A DM creates campaigns and invites the players. It is in Spanish and looks like an old manuscript, light or dark as the browser asks, with a button to change it. There are no maps, dice or characters yet.
 
 ## Change it
 
@@ -13,7 +13,7 @@ npm ci
 npm start
 ```
 
-It opens at http://localhost:4210 and sends what starts with `/api` to the server, at http://127.0.0.1:8110.
+It opens at http://localhost:4210 and sends what starts with `/api` to the server, at http://127.0.0.1:8110. The messages with the links are at http://localhost:8125.
 
 | Command | What it does |
 |---|---|
@@ -21,16 +21,22 @@ It opens at http://localhost:4210 and sends what starts with `/api` to the serve
 | `npm run build` and then `npm run e2e` | Browser tests, on a desktop and a tablet, with the files that will really be used. With `BROWSER_CHANNEL=msedge` they use the Edge of the PC |
 | `npm run lint` and `npm run format:check` | Code rules and format. `npm run format` fixes the format |
 | `npm run api:update` | Brings the contract from `../taverna-api` and generates the client again |
+| `npm run duel:models` and then `npm run duel:pictures` | Sculpts the knight, the horse and the dragon again, and photographs them. Only needed after a change in `tools/duel` or in the scene. The pictures need a graphics card |
 
 ## How the code is organised
 
 ```
 contract/openapi.json   what the server offers. It comes from taverna-api and is not edited here
 src/app/
-  core/api/             the client, generated from the contract. It is not in Git
+  core/                 what there is only one of: the session, the theme, the frame of the pages
+    api/                the client, generated from the contract. It is not in Git
   features/             one folder for each part of the application
+  shared/               pieces for several features: forms, dialogs, ornaments and the duel
+tools/duel/             makes the figures of the duel
 ```
 
-Each feature is downloaded when it is opened. A feature does not import another one, and ESLint fails if it does. Inside a feature, a service talks to the server and keeps the state in signals, and the components only show it.
+Each feature is downloaded when it is opened. Inside it, a service talks to the server and keeps the state in signals, and the components only show it. A feature does not import another one, and what is in `core` or `shared` does not import any. ESLint fails when any of this is not true.
+
+The unit tests and the browser tests answer the requests themselves, so none of them needs the server. The test with both pieces together is `scripts\smoke-test.ps1`, in `taverna-api`.
 
 The reasons behind this are in [docs/decisions](docs/decisions), and the way of working in [CONTRIBUTING.md](CONTRIBUTING.md).
