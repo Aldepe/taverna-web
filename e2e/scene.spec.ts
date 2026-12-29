@@ -18,7 +18,7 @@ test('the DM reads the script and shows the scene bit by bit', async ({ page }) 
 
   await page.getByRole('button', { name: 'Guion' }).click();
   await script.getByRole('button', { name: 'Ir a otra escena, o terminar' }).click();
-  await script.getByRole('button', { name: 'La puerta del faro' }).click();
+  await script.getByRole('button', { name: 'La puerta del faro', exact: true }).click();
   await expectForEveryone(page);
 
   await script.getByRole('button', { name: 'Poner en pantalla' }).click();
@@ -60,6 +60,23 @@ test('a player sees each thing when the DM shows it', async ({ page }) => {
   await expect(letter).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(kept).toBeFocused();
+});
+
+test('a cut is noticed also during a scene', async ({ page }) => {
+  const table = await sit(page, jon);
+  table.story.present('door');
+  await expect(page.locator('app-cinema')).toBeVisible();
+  await page.routeWebSocket('**/api/v1/live', (socket) => socket.close({ code: 1011 }));
+
+  await table.cut();
+
+  const notice = page.getByText('Se ha cortado la conexión');
+  await expect(notice).toBeVisible();
+  const isOnTop = await notice.evaluate((it) => {
+    const { x, y, width, height } = it.getBoundingClientRect();
+    return it.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+  });
+  expect(isOnTop).toBe(true);
 });
 
 test('something held up over the map does not take the token from the hand', async ({ page }) => {

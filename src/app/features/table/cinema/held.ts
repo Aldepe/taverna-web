@@ -73,7 +73,8 @@ export class HeldUp {
     afterNextRender(() => this.button().nativeElement.focus({ preventScroll: true }));
     inject(DestroyRef).onDestroy(() => {
       if (before instanceof HTMLElement) {
-        before.focus({ preventScroll: true });
+        // What was behind cannot be reached until this has gone.
+        setTimeout(() => before.focus({ preventScroll: true }));
       }
     });
   }

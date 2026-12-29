@@ -284,6 +284,16 @@ describe('the script', () => {
     expect(web.sent('PUT /table/map')).toEqual([{ map: 'cave' }]);
   });
 
+  it('goes on with another scene if the one that the DM reads is deleted', async () => {
+    const web = await sit('nerea');
+    await web.press('Guion');
+    expect(web.read('app-script h2')).toBe('La puerta del faro');
+
+    await web.after(() => void web.story.answer('DELETE /pages/door', undefined));
+
+    expect(web.read('app-script h2')).toBe('Arriba, la luz');
+  });
+
   it('ends the session', async () => {
     const web = await sit('nerea', (story) => story.play('four'));
     await web.press('Guion');

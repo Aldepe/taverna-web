@@ -158,9 +158,9 @@ app-view-rail {
 
 .notices {
   position: absolute;
-  z-index: 3;
+  z-index: 13;
   top: calc(var(--top) + 0.8rem);
-  left: 50%;
+  left: calc(50% + var(--script) / 2);
   display: grid;
   justify-items: center;
   gap: 0.5rem;

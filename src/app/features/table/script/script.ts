@@ -58,8 +58,11 @@ export class Script {
     source: () => this.story.stage().scene,
     computation: (scene, before) => scene ?? before?.value,
   });
-  protected readonly at = computed(() => this.chosen() ?? this.next()?.id);
-  protected readonly scene = computed(() => this.story.known().get(this.at() ?? ''));
+  /** It can be deleted from another window while the DM is reading it. */
+  protected readonly scene = computed(
+    () => this.story.known().get(this.chosen() ?? '') ?? this.next(),
+  );
+  protected readonly at = computed(() => this.scene()?.id);
   /** The way that the arrows follow. A scene that was not in the plan goes on with the story. */
   protected readonly way = computed(() => {
     const plan = this.plan().map(({ cover }) => cover);
@@ -95,8 +98,8 @@ export class Script {
   });
 
   constructor() {
-    const [scene, session] = [computed(() => this.scene()?.id), computed(() => this.session()?.id)];
-    effect(() => this.story.bring(scene()));
+    const session = computed(() => this.session()?.id);
+    effect(() => this.story.bring(this.at()));
     effect(() => this.story.bring(session()));
   }
 
