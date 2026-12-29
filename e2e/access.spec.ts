@@ -35,6 +35,21 @@ test('the first person of all opens the first account', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText('Hemos escrito a nerea@example.com');
 });
 
+test('the link of a message works in a browser that has never been here', async ({ page }) => {
+  await pretend(page, {
+    'GET /session': { firstAccount: false },
+    'POST /email-links/check': { purpose: 'RESET_PASSWORD', email: nerea.email },
+    'POST /password-resets/completion': null,
+  });
+  await page.goto('/contrasena#secreto');
+
+  await page.getByLabel('Contraseña nueva').fill('tres tristes trasgos');
+  await page.getByRole('button', { name: 'Cambiar la contraseña' }).click();
+
+  await expect(page).toHaveURL('/entrar');
+  await expect(page.getByRole('status')).toContainText('La contraseña ya está cambiada.');
+});
+
 test.describe('at night', () => {
   test.use({ colorScheme: 'light' });
 

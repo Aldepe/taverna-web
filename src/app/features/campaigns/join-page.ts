@@ -34,10 +34,9 @@ export class JoinPage {
   protected readonly offer = resource({
     params: () => this.invitation() ?? undefined,
     loader: async ({ params: invitation }) => {
-      const { account } = await this.session.known();
       const offer = await this.api.invoke(previewInvitation, { body: { invitation } });
       // Whoever signs in to join has already decided, so there is no need to ask again.
-      if (offer.alreadyIn || (account && this.arrival.justSignedIn)) {
+      if (offer.alreadyIn || (this.me() && this.arrival.justSignedIn)) {
         await this.join();
       }
       return offer;

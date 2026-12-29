@@ -101,7 +101,9 @@ describe('a new account', () => {
 
 describe('a lost password', () => {
   it('does not say whether the address has an account', async () => {
-    const pretend = new PretendServer().on('POST /api/v1/password-resets', null);
+    const pretend = new PretendServer()
+      .on('GET /api/v1/session', { firstAccount: false })
+      .on('POST /api/v1/password-resets', null);
     const web = await open(pretend, '/contrasena');
     web.write('Correo electrónico', 'lucia@example.com');
 

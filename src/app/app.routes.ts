@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { signedIn, signedOut } from './core/session/guards';
+import { sessionKnown, signedIn, signedOut } from './core/session/guards';
 
 /** Each feature is a separate file that the browser only downloads when it is opened. */
 export const routes: Routes = [
@@ -7,6 +7,7 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'campanas' },
   {
     path: '',
+    canActivate: [sessionKnown],
     loadComponent: () => import('./core/layout/gate').then((m) => m.Gate),
     children: [
       {

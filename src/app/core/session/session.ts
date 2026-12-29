@@ -11,6 +11,9 @@ export class Session {
 
   readonly account = computed(() => this.answer()?.account);
 
+  /** In a new Taverna nobody has an account yet, and the first one needs no invitation. */
+  readonly firstAccount = computed(() => !!this.answer()?.firstAccount);
+
   /** Asks the server the first time, which also brings the cookie that protects the forms. */
   async known(): Promise<SessionResponse> {
     const known = this.answer() ?? (await this.api.invoke(getSession));
