@@ -1,23 +1,17 @@
 import { DatePipe } from '@angular/common';
-import { Component, effect, inject, input, resource, signal, viewChild } from '@angular/core';
+import { Component, effect, inject, signal, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
-import { Api } from '../../core/api/api';
-import {
-  deleteCampaign,
-  editCampaign,
-  getCampaign,
-  leaveCampaign,
-  removePlayer,
-} from '../../core/api/functions';
 import { MemberResponse } from '../../core/api/models';
 import { explain } from '../../core/problems/problems';
 import { Initial } from '../../shared/codex/initial';
 import { Shield } from '../../shared/codex/shield';
 import { Dialog } from '../../shared/dialog/dialog';
-import { CampaignForm, CampaignText } from './campaign-form';
+import { CampaignForm } from './campaign-form';
+import { CampaignText } from './campaigns';
 import { Confirmation } from './confirmation';
 import { InvitationDeed } from './invitation-deed';
+import { OpenCampaign } from './open-campaign';
 
 @Component({
   selector: 'app-campaign-page',
@@ -33,21 +27,16 @@ import { InvitationDeed } from './invitation-deed';
   ],
   templateUrl: './campaign-page.html',
   styleUrl: './campaign-page.scss',
+  providers: [OpenCampaign],
 })
 export class CampaignPage {
-  /** Comes from the address. */
-  readonly id = input.required<string>();
-
-  private readonly api = inject(Api);
+  private readonly open = inject(OpenCampaign);
   private readonly router = inject(Router);
   private readonly edition = viewChild<Dialog>('edition');
   private readonly removal = viewChild<Dialog>('removal');
 
   protected readonly explain = explain;
-  protected readonly campaign = resource({
-    params: () => ({ id: this.id() }),
-    loader: ({ params }) => this.api.invoke(getCampaign, params),
-  });
+  protected readonly campaign = this.open.campaign;
   /** The player that the DM is about to take out. */
   protected readonly leaving = signal<MemberResponse | undefined>(undefined);
 
@@ -61,24 +50,22 @@ export class CampaignPage {
   }
 
   protected readonly edit = async (text: CampaignText): Promise<void> => {
-    // The version says which text was on the page, so that nobody's changes are lost without noticing.
-    const { id, version } = this.campaign.value()!;
-    await this.api.invoke(editCampaign, { id, body: { ...text, version } });
+    await this.open.edit(text);
     this.edition()!.close();
   };
 
   protected readonly remove = async (): Promise<void> => {
-    await this.api.invoke(removePlayer, { id: this.id(), account: this.leaving()!.account });
+    await this.open.removePlayer(this.leaving()!.account);
     this.removal()!.close();
   };
 
   protected readonly leave = async (): Promise<void> => {
-    await this.api.invoke(leaveCampaign, { id: this.id() });
+    await this.open.leave();
     await this.router.navigateByUrl('/campanas');
   };
 
   protected readonly delete = async (): Promise<void> => {
-    await this.api.invoke(deleteCampaign, { id: this.id() });
+    await this.open.delete();
     await this.router.navigateByUrl('/campanas');
   };
 }

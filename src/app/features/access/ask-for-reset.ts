@@ -1,9 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { email, FormField, FormRoot, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
-import { Api } from '../../core/api/api';
-import { requestPasswordReset } from '../../core/api/functions';
 import { WORDS } from '../../core/problems/problems';
+import { Access } from '../../shared/access/access';
 import { LookAtYourMail } from '../../shared/access/look-at-your-mail';
 import { FormProblem } from '../../shared/forms/form-problem';
 import { sendingForm } from '../../shared/forms/sending-form';
@@ -38,7 +37,7 @@ import { TextField } from '../../shared/forms/text-field';
   `,
 })
 export class AskForReset {
-  private readonly api = inject(Api);
+  private readonly access = inject(Access);
   protected readonly sentTo = signal('');
 
   protected readonly form = sendingForm(
@@ -47,10 +46,9 @@ export class AskForReset {
       required(path.email, { message: 'Escribe tu correo.' });
       email(path.email, { message: WORDS.EMAIL_NOT_VALID });
     },
-
-    async (body) => {
-      await this.api.invoke(requestPasswordReset, { body });
-      this.sentTo.set(body.email);
+    async ({ email }) => {
+      await this.access.askForReset(email);
+      this.sentTo.set(email);
     },
     (form) => ({ EMAIL_NOT_VALID: form.email }),
   );

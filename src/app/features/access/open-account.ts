@@ -1,10 +1,8 @@
 import { Component, inject, input, resource, signal } from '@angular/core';
 import { FormField, FormRoot, readonly, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { Api } from '../../core/api/api';
-import { checkEmailLink, createAccount } from '../../core/api/functions';
 import { explain } from '../../core/problems/problems';
-import { Session } from '../../core/session/session';
+import { Access } from '../../shared/access/access';
 import { NEW_PASSWORD_HINT, newPassword } from '../../shared/access/new-password';
 import { FormProblem } from '../../shared/forms/form-problem';
 import { sendingForm } from '../../shared/forms/sending-form';
@@ -21,8 +19,7 @@ export class OpenAccount {
   readonly secret = input.required<string>();
   readonly invitation = input<string>();
 
-  private readonly api = inject(Api);
-  private readonly session = inject(Session);
+  private readonly access = inject(Access);
   private readonly router = inject(Router);
 
   protected readonly hint = NEW_PASSWORD_HINT;
@@ -31,7 +28,7 @@ export class OpenAccount {
   protected readonly link = resource({
     params: () => this.secret(),
     loader: async ({ params: secret }) => {
-      const link = await this.api.invoke(checkEmailLink, { body: { secret } });
+      const link = await this.access.readLink(secret);
       this.form.email().value.set(link.email);
       return link;
     },
@@ -44,14 +41,9 @@ export class OpenAccount {
       required(path.name, { message: 'Escribe cómo quieres que te llamen.' });
       newPassword(path.password);
     },
-
     async ({ name, password }) => {
       const invitation = this.invitation();
-      this.session.signedInAs(
-        await this.api.invoke(createAccount, {
-          body: { secret: this.secret(), invitation, name, password },
-        }),
-      );
+      await this.access.openAccount({ secret: this.secret(), invitation, name, password });
       // The link is used up, so going back must not lead here.
       await this.router.navigateByUrl(invitation ? `/unirse#${invitation}` : '/campanas', {
         replaceUrl: true,

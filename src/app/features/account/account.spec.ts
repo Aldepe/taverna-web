@@ -38,6 +38,21 @@ describe('the account', () => {
     expect(web.text()).toContain('La contraseña actual no es correcta.');
   });
 
+  it('shows at once that a new password has closed the other sessions', async () => {
+    server.on('PUT /api/v1/account/password', () => {
+      server.on('GET /api/v1/account/sessions', [{ ...session, id: 'a', current: true }]);
+    });
+    const web = await open(server, '/cuenta');
+    expect(web.text()).toContain('Safari en un iPad');
+    web.write('La de ahora', 'la de siempre');
+    web.write('La nueva', 'tres tristes trasgos');
+
+    await web.press('Cambiar la contraseña');
+
+    expect(web.text()).toContain('Cambiada.');
+    expect(web.text()).not.toContain('Safari en un iPad');
+  });
+
   it('closes the session of another device', async () => {
     server.on('DELETE /api/v1/account/sessions/b', () => {
       server.on('GET /api/v1/account/sessions', [{ ...session, id: 'a', current: true }]);

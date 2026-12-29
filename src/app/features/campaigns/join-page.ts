@@ -1,12 +1,11 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Api } from '../../core/api/api';
-import { acceptInvitation, previewInvitation } from '../../core/api/functions';
 import { explain } from '../../core/problems/problems';
 import { Arrival, arrival } from '../../core/session/arrival';
 import { Session } from '../../core/session/session';
 import { RequestLink } from '../../shared/access/request-link';
+import { Invitations } from './invitations';
 
 /** Where the link of an invitation leads. Its secret comes after the #. */
 @Component({
@@ -16,7 +15,7 @@ import { RequestLink } from '../../shared/access/request-link';
   templateUrl: './join-page.html',
 })
 export class JoinPage {
-  private readonly api = inject(Api);
+  private readonly invitations = inject(Invitations);
   private readonly session = inject(Session);
   private readonly router = inject(Router);
 
@@ -34,7 +33,7 @@ export class JoinPage {
   protected readonly offer = resource({
     params: () => this.invitation() ?? undefined,
     loader: async ({ params: invitation }) => {
-      const offer = await this.api.invoke(previewInvitation, { body: { invitation } });
+      const offer = await this.invitations.read(invitation);
       // Whoever signs in to join has already decided, so there is no need to ask again.
       if (offer.alreadyIn || (this.me() && this.arrival.justSignedIn)) {
         await this.join();
@@ -47,8 +46,7 @@ export class JoinPage {
     this.joining.set(true);
     this.problem.set('');
     try {
-      const body = { invitation: this.invitation()! };
-      const { campaign } = await this.api.invoke(acceptInvitation, { body });
+      const campaign = await this.invitations.accept(this.invitation()!);
       await this.router.navigate(['/campanas', campaign], { replaceUrl: true });
     } catch (error) {
       this.problem.set(explain(error));

@@ -5,6 +5,7 @@ import { Shield } from '../../shared/codex/shield';
 import { DeleteAccount } from './delete-account';
 import { NameForm } from './name-form';
 import { OpenSessions } from './open-sessions';
+import { OwnAccount } from './own-account';
 import { PasswordForm } from './password-form';
 
 @Component({
@@ -12,6 +13,7 @@ import { PasswordForm } from './password-form';
   imports: [Shield, NameForm, PasswordForm, OpenSessions, DeleteAccount],
   templateUrl: './account-page.html',
   styleUrl: './account-page.scss',
+  providers: [OwnAccount],
 })
 export class AccountPage {
   private readonly session = inject(Session);

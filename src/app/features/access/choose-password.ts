@@ -1,10 +1,8 @@
 import { Component, inject, input, resource, signal } from '@angular/core';
 import { FormField, FormRoot, readonly } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { Api } from '../../core/api/api';
-import { checkEmailLink, resetPassword } from '../../core/api/functions';
 import { explain } from '../../core/problems/problems';
-import { Session } from '../../core/session/session';
+import { Access } from '../../shared/access/access';
 import { NEW_PASSWORD_HINT, newPassword } from '../../shared/access/new-password';
 import { FormProblem } from '../../shared/forms/form-problem';
 import { sendingForm } from '../../shared/forms/sending-form';
@@ -44,8 +42,7 @@ import { TextField } from '../../shared/forms/text-field';
 export class ChoosePassword {
   readonly secret = input.required<string>();
 
-  private readonly api = inject(Api);
-  private readonly session = inject(Session);
+  private readonly access = inject(Access);
   private readonly router = inject(Router);
 
   protected readonly hint = NEW_PASSWORD_HINT;
@@ -54,7 +51,7 @@ export class ChoosePassword {
   protected readonly link = resource({
     params: () => this.secret(),
     loader: async ({ params: secret }) => {
-      const link = await this.api.invoke(checkEmailLink, { body: { secret } });
+      const link = await this.access.readLink(secret);
       this.form.email().value.set(link.email);
       return link;
     },
@@ -66,10 +63,8 @@ export class ChoosePassword {
       readonly(path.email);
       newPassword(path.password);
     },
-
     async ({ password }) => {
-      await this.api.invoke(resetPassword, { body: { secret: this.secret(), password } });
-      this.session.forget();
+      await this.access.resetPassword(this.secret(), password);
       await this.router.navigateByUrl('/entrar', {
         replaceUrl: true,
         state: { passwordChanged: true },
