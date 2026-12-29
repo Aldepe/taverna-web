@@ -63,14 +63,9 @@
     </section>
   </div>
 
-  <app-dialog #edition title="Editar la campaña">
+  <app-dialog #edition title="Editar la campaña" (closed)="campaign.reload()">
     <ng-template>
-      <app-campaign-form
-        action="Guardar"
-        [text]="it"
-        [save]="edit(it.version)"
-        (cancelled)="edition.close()"
-      />
+      <app-campaign-form action="Guardar" [text]="it" [save]="edit" (cancelled)="edition.close()" />
     </ng-template>
   </app-dialog>
 
@@ -95,7 +90,7 @@
     </ng-template>
   </app-dialog>
 
-  <app-dialog #removal title="¿Quitar de la campaña?">
+  <app-dialog #removal title="¿Quitar de la campaña?" (closed)="campaign.reload()">
     <ng-template>
       <app-confirmation action="Quitar" [confirm]="remove" (cancelled)="removal.close()">
         <strong>{{ leaving()?.name }}</strong> está en la mesa desde el

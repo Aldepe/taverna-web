@@ -1,5 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { Answers, campaign, invitation, lucia, nerea, pretend } from './pretend-taverna';
+import {
+  Answers,
+  campaign,
+  invitation,
+  jon,
+  lucia,
+  nerea,
+  pretend,
+  Refusal,
+} from './pretend-taverna';
 
 const here = `/campanas/${campaign.id}`;
 
@@ -59,6 +68,45 @@ test('somebody new opens the link and ends up in the campaign', async ({ page })
 
   await expect(page).toHaveURL(here);
   await expect(page.getByRole('button', { name: 'Dejar la campaña…' })).toBeVisible();
+});
+
+test('what a DM changes is seen at once', async ({ page }) => {
+  const withJon = { ...campaign, members: [...campaign.members, jon] };
+  const read = `GET /campaigns/${campaign.id}`;
+  const write = `PUT /campaigns/${campaign.id}`;
+  const answers: Answers = {
+    'GET /session': { account: nerea, firstAccount: false },
+    [read]: withJon,
+    [write]: new Refusal(409, 'CHANGED_MEANWHILE'),
+    [`DELETE /campaigns/${campaign.id}/players/${jon.account}`]: null,
+  };
+  await pretend(page, answers);
+  await page.goto(here);
+
+  // The same campaign was open in another tab, and there it has another name now.
+  await page.getByRole('button', { name: 'Editar' }).click();
+  await page.getByLabel('Nombre').fill('La luz del faro');
+  answers[read] = { ...withJon, name: 'El faro', version: 1 };
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('alert')).toContainText('ha cambiado desde que la abriste');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading', { name: 'El faro' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Editar' }).click();
+  await page.getByLabel('Nombre').fill('La luz del faro');
+  answers[read] = { ...withJon, name: 'La luz del faro', version: 2 };
+  answers[write] = null;
+  const sent = page.waitForRequest((request) => request.method() === 'PUT');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  expect((await sent).postDataJSON()).toMatchObject({ name: 'La luz del faro', version: 1 });
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'La luz del faro' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Quitar a Jon' }).click();
+  answers[read] = campaign;
+  await page.getByRole('button', { name: 'Quitar', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Quitar a Jon' })).toBeHidden();
 });
 
 test('a campaign is only deleted after writing its name', async ({ page }) => {

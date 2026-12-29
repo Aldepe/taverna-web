@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, effect, inject, input, resource, signal } from '@angular/core';
+import { Component, effect, inject, input, resource, signal, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/api/api';
@@ -40,6 +40,8 @@ export class CampaignPage {
 
   private readonly api = inject(Api);
   private readonly router = inject(Router);
+  private readonly edition = viewChild<Dialog>('edition');
+  private readonly removal = viewChild<Dialog>('removal');
 
   protected readonly explain = explain;
   protected readonly campaign = resource({
@@ -58,16 +60,16 @@ export class CampaignPage {
     });
   }
 
-  protected edit(version: number) {
-    return async (text: CampaignText): Promise<void> => {
-      await this.api.invoke(editCampaign, { id: this.id(), body: { ...text, version } });
-      this.campaign.reload();
-    };
-  }
+  protected readonly edit = async (text: CampaignText): Promise<void> => {
+    // The version says which text was on the page, so that nobody's changes are lost without noticing.
+    const { id, version } = this.campaign.value()!;
+    await this.api.invoke(editCampaign, { id, body: { ...text, version } });
+    this.edition()!.close();
+  };
 
   protected readonly remove = async (): Promise<void> => {
     await this.api.invoke(removePlayer, { id: this.id(), account: this.leaving()!.account });
-    this.campaign.reload();
+    this.removal()!.close();
   };
 
   protected readonly leave = async (): Promise<void> => {

@@ -4,6 +4,7 @@ import {
   contentChild,
   ElementRef,
   input,
+  output,
   signal,
   TemplateRef,
   viewChild,
@@ -19,7 +20,7 @@ let dialogs = 0;
   selector: 'app-dialog',
   imports: [NgTemplateOutlet],
   template: `
-    <dialog #dialog class="deed" [attr.aria-labelledby]="id" (close)="isOpen.set(false)">
+    <dialog #dialog class="deed" [attr.aria-labelledby]="id" (close)="hasClosed()">
       <h2 [id]="id">{{ title() }}</h2>
       @if (isOpen()) {
         <ng-container [ngTemplateOutlet]="content()" />
@@ -70,6 +71,8 @@ let dialogs = 0;
 })
 export class Dialog {
   readonly title = input.required<string>();
+  /** It does not matter how: with a button, with Escape or because there is nothing left to do in it. */
+  readonly closed = output();
 
   protected readonly id = `dialog-${++dialogs}`;
   protected readonly isOpen = signal(false);
@@ -83,5 +86,10 @@ export class Dialog {
 
   close(): void {
     this.dialog().nativeElement.close();
+  }
+
+  protected hasClosed(): void {
+    this.isOpen.set(false);
+    this.closed.emit();
   }
 }
