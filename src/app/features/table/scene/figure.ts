@@ -1,0 +1,220 @@
+import {
+  type BufferGeometry,
+  ExtrudeGeometry,
+  Group,
+  Mesh,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
+  PlaneGeometry,
+  ShaderMaterial,
+  Shape,
+  ShapeGeometry,
+  type Texture,
+} from 'three';
+import { type Mood } from './mood';
+import { overshoot } from './motion';
+import { disc, ring, turned } from './shapes';
+
+const WIDE = 0.82;
+const HIGH = 1.06;
+/** How thick the base is. The plate stands on it. */
+const BASE = 0.1;
+/** Up to where a figure of one square goes. */
+export const TALL = BASE + HIGH + 0.03;
+
+/** What all the figures are made of. They are made once, for a token of one square. */
+export class Workshop {
+  readonly side: BufferGeometry;
+  readonly enamel = ring(0.253, 0.421, BASE);
+  readonly top = disc(0.258, BASE);
+  readonly plate: BufferGeometry;
+  readonly front: BufferGeometry;
+  readonly shade = new PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+  private readonly materials = new Map<string, MeshStandardMaterial>();
+
+  constructor(private readonly mood: Mood) {
+    const r = 0.442;
+    this.side = turned([
+      ...([
+        [0, 0],
+        [r * 0.93, 0],
+        [r * 0.985, 0.012],
+        [r, 0.03],
+      ] as [number, number][]),
+      ...([
+        [r, BASE - 0.03],
+        [r * 0.985, BASE - 0.008],
+        [r * 0.95, BASE],
+      ] as [number, number][]),
+    ]);
+    const arch = new Shape();
+    arch.moveTo(-WIDE / 2, 0);
+    arch.lineTo(WIDE / 2, 0);
+    arch.lineTo(WIDE / 2, HIGH - WIDE / 2);
+    arch.absarc(0, HIGH - WIDE / 2, WIDE / 2, 0, Math.PI, false);
+    arch.lineTo(-WIDE / 2, 0);
+    this.plate = new ExtrudeGeometry(arch, {
+      depth: 0.05,
+      bevelSize: 0.022,
+      bevelThickness: 0.02,
+      bevelSegments: 3,
+      curveSegments: 40,
+    }).translate(0, 0, -0.03);
+    this.front = new ShapeGeometry(arch, 40);
+    const [at, uv] = [this.front.attributes['position'], this.front.attributes['uv']];
+    for (let i = 0; i < at.count; i++) {
+      uv.setXY(i, (at.getX(i) / HIGH) * 0.98 + 0.5, (at.getY(i) / HIGH) * 0.98 + 0.01);
+    }
+    this.front.scale(0.9, 0.945, 1).translate(0, HIGH * 0.027, 0.0415);
+  }
+
+  gold(hidden: boolean): MeshStandardMaterial {
+    return this.material(
+      `gold ${hidden}`,
+      hidden,
+      () =>
+        new MeshStandardMaterial({
+          color: '#f0bd4e',
+          metalness: 1,
+          roughness: 0.24,
+          envMapIntensity: 1.9,
+        }),
+    );
+  }
+
+  paint(color: string, hidden: boolean): MeshStandardMaterial {
+    return this.material(
+      `paint ${color} ${hidden}`,
+      hidden,
+      () =>
+        new MeshPhysicalMaterial({
+          color,
+          roughness: 0.25,
+          clearcoat: 1,
+          clearcoatRoughness: 0.12,
+          envMapIntensity: 0.7,
+        }),
+    );
+  }
+
+  picture(face: Texture, hidden: boolean): MeshStandardMaterial {
+    return this.material(
+      `picture ${face.uuid} ${hidden}`,
+      hidden,
+      () =>
+        new MeshPhysicalMaterial({
+          map: face,
+          roughness: 0.7,
+          clearcoat: 0.3,
+          clearcoatRoughness: 0.25,
+          envMapIntensity: 0.4,
+        }),
+    );
+  }
+
+  dispose(): void {
+    const { side, enamel, top, plate, front, shade } = this;
+    for (const each of [side, enamel, top, plate, front, shade]) {
+      each.dispose();
+    }
+    this.materials.forEach((material) => material.dispose());
+  }
+
+  /** Two tokens that look the same share it. */
+  private material(
+    name: string,
+    hidden: boolean,
+    make: () => MeshStandardMaterial,
+  ): MeshStandardMaterial {
+    let material = this.materials.get(name);
+    if (!material) {
+      material = this.mood.light(make());
+      material.transparent = hidden;
+      material.opacity = hidden ? 0.45 : 1;
+      this.materials.set(name, material);
+    }
+    return material;
+  }
+}
+
+/** How a token looks on the table: a plate standing on a base. It was lying on the page, and it stands up. */
+export class Figure {
+  readonly group = new Group();
+  private readonly base: Mesh[];
+  private readonly plate = new Group();
+  private readonly gold: Mesh;
+  private readonly front: Mesh;
+  private readonly enamel: Mesh;
+  readonly shade: Mesh<BufferGeometry, ShaderMaterial>;
+  private dark = 1;
+
+  constructor(private readonly workshop: Workshop) {
+    const { side, enamel, top, plate, front, shade } = workshop;
+    const gold = workshop.gold(false);
+    this.enamel = new Mesh(enamel, gold);
+    this.base = [new Mesh(side, gold), new Mesh(top, gold)];
+    this.gold = new Mesh(plate, gold);
+    this.front = new Mesh(front, gold);
+    this.plate.position.y = BASE;
+    this.plate.add(this.gold, this.front);
+    this.group.add(...this.base, this.enamel, this.plate);
+    this.shade = new Mesh(shade, shadeMaterial());
+    this.shade.renderOrder = 1;
+  }
+
+  /** The meshes that a finger can touch. */
+  get solid(): Mesh[] {
+    return [...this.base, this.gold];
+  }
+
+  dress(face: Texture, owner: string, hidden: boolean): void {
+    const { workshop } = this;
+    const gold = workshop.gold(hidden);
+    for (const mesh of [...this.base, this.gold]) {
+      mesh.material = gold;
+    }
+    this.enamel.material = workshop.paint(owner, hidden);
+    this.front.material = workshop.picture(face, hidden);
+    this.group.traverse((each) => {
+      each.castShadow = !hidden;
+      each.receiveShadow = true;
+    });
+    this.dark = hidden ? 0.4 : 1;
+  }
+
+  /** From 0, lying on the page, to 1, standing on the table. */
+  stand(amount: number, height: number): void {
+    this.group.visible = this.shade.visible = amount > 0.001;
+    const risen = overshoot(amount);
+    this.plate.rotation.x = (-Math.PI / 2) * (1 - risen);
+    this.group.scale.setScalar(0.5 + 0.5 * amount);
+    const { up, dark } = this.shade.material.uniforms;
+    up.value = Math.min(1, height);
+    dark.value = this.dark * amount;
+  }
+
+  dispose(): void {
+    this.shade.material.dispose();
+  }
+}
+
+/** The dark that a thing has right under it. It gets softer when the thing goes up. */
+const shadeMaterial = () =>
+  new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { up: { value: 0 }, dark: { value: 1 } },
+    vertexShader: /* glsl */ `
+      varying vec2 at;
+      void main() {
+        at = position.xz;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: /* glsl */ `
+      varying vec2 at;
+      uniform float up, dark;
+      void main() {
+        float amount = smoothstep(0.98, 0.66 - up * 0.3, length(at)) * (0.62 - up * 0.3);
+        gl_FragColor = vec4(0.05, 0.025, 0.01, amount * dark);
+      }`,
+  });

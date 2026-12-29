@@ -60,6 +60,23 @@ export function next(grid: GridView, from: Place, size: number, dx: number, dy: 
   return snap(grid, { x: from.x + dx * step, y: from.y + dy * step }, size);
 }
 
+/** The nearest square to a place that has nobody in it, looking around in bigger and bigger rings. */
+export function freePlace(grid: GridView, around: Place, taken: readonly Place[]): Place {
+  const isFree = (place: Place) =>
+    taken.every((other) => Math.hypot(other.x - place.x, other.y - place.y) > grid.size * 0.6);
+  for (let ring = 0; ring < 8; ring++) {
+    for (let y = -ring; y <= ring; y++) {
+      for (let x = -ring; x <= ring; x++) {
+        const place = snap(grid, { x: around.x + x * grid.size, y: around.y + y * grid.size }, 1);
+        if (Math.max(Math.abs(x), Math.abs(y)) === ring && isFree(place)) {
+          return place;
+        }
+      }
+    }
+  }
+  return snap(grid, around, 1);
+}
+
 /** The column and the row, counting from the corner of the map, for whoever listens to it. */
 export function squareAt(grid: GridView, { x, y }: Place): { column: number; row: number } {
   const [wide, high] =
