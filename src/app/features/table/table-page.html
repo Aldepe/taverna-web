@@ -10,7 +10,7 @@
       <h1>{{ name() }}</h1>
       <a [routerLink]="['/campanas', table.campaign]">
         <span aria-hidden="true">← </span><span class="spoken">Volver a la campaña </span
-        >{{ campaign.value() || 'La campaña' }}
+        >{{ campaign.name() || 'La campaña' }}
       </a>
     </div>
     <app-people />

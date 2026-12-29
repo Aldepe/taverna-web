@@ -3,13 +3,31 @@ import { DOCUMENT, inject, Injectable, InjectionToken, OnDestroy, signal } from 
 import { Router } from '@angular/router';
 import { Client, IStompSocket, ReconnectionTimeMode } from '@stomp/stompjs';
 import { Subject } from 'rxjs';
-import { AnswerMessage, PresenceMessage, TableMessage } from '../api/models';
+import {
+  AnswerMessage,
+  PersonView,
+  PresenceMessage,
+  StoryMessage,
+  TableMessage,
+} from '../api/models';
 import { newId } from '../new-id';
 import { ConnectionLost, Refusal } from '../problems/problems';
 import { Session } from '../session/session';
 import { askToSignIn } from '../session/session-ended';
 
-export type LiveMessage = TableMessage | PresenceMessage;
+/** What happens in the campaign. Who comes and goes is not here: it is in the list of people. */
+export type LiveMessage = TableMessage | StoryMessage;
+const ABOUT_THE_STORY: readonly string[] = [
+  'PAGE',
+  'PAGE_GONE',
+  'STAGE',
+  'NOTE',
+  'NOTE_GONE',
+] satisfies StoryMessage['type'][];
+
+export const isAboutTheTable = (message: LiveMessage): message is TableMessage =>
+  !ABOUT_THE_STORY.includes(message.type);
+
 export type LiveStatus = 'connecting' | 'open' | 'lost';
 
 /** The server closes with this one when the session has ended, for example from another device. */
@@ -45,7 +63,11 @@ export class Live implements OnDestroy {
   private readonly waiting = new Map<string, (problem?: Error) => void>();
   private client?: Client;
 
+  private readonly everybody = signal<readonly PersonView[]>([]);
+
   readonly status = this.now.asReadonly();
+  /** Everybody in the campaign, and whether they have it open now. */
+  readonly people = this.everybody.asReadonly();
   readonly messages = new Subject<LiveMessage>();
   readonly inside = new Subject<void>();
   /** It is not possible to enter: there is no such campaign, or they are not in it. */
@@ -130,7 +152,7 @@ export class Live implements OnDestroy {
       answer?.(done ? undefined : new Refusal(reason));
     });
     client.subscribe('/user/queue/news', ({ body }) =>
-      this.messages.next(JSON.parse(body) as LiveMessage),
+      this.hear(JSON.parse(body) as LiveMessage | PresenceMessage),
     );
     try {
       await this.send(client, `/campaigns/${campaign}/enter`);
@@ -142,6 +164,23 @@ export class Live implements OnDestroy {
         this.refused.next(problem);
       }
     }
+  }
+
+  private hear(message: LiveMessage | PresenceMessage): void {
+    switch (message.type) {
+      case 'PEOPLE':
+        this.everybody.set(message.people);
+        break;
+      case 'OUT':
+        void this.router.navigateByUrl('/campanas');
+        break;
+      default:
+        this.messages.next(message);
+    }
+  }
+
+  nameOf(account: string): string {
+    return this.everybody().find((person) => person.account === account)?.name ?? 'Alguien';
   }
 
   private cut(code: number): void {

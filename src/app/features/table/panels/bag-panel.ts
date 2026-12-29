@@ -3,13 +3,13 @@ import { CreatureView, TokenImageResponse } from '../../../core/api/models';
 import { explain } from '../../../core/problems/problems';
 import { Confirmation } from '../../../shared/dialog/confirmation';
 import { Dialog } from '../../../shared/dialog/dialog';
-import { Icon } from '../around/icon';
-import { address } from '../board/table-images';
+import { Icon } from '../../../shared/codex/icon';
+import { address } from '../../../shared/images/address';
 import { Characters } from '../creature/characters';
-import { Portrait } from '../creature/portrait';
+import { Portrait } from '../../../shared/codex/portrait';
 import { Place } from '../geometry/grid';
+import { NewMedal } from '../../../shared/images/new-medal';
 import { TokenImages } from '../token-images';
-import { NewTokenImage } from './new-token-image';
 import { Panel } from './panel';
 
 /** What is on its way to the map: an image of the bag, or a token that only has its letter. */
@@ -29,7 +29,7 @@ const OUT = 8;
 /** The tokens that the DM can put on the map. */
 @Component({
   selector: 'app-bag-panel',
-  imports: [Panel, Dialog, Confirmation, Icon, Portrait, NewTokenImage],
+  imports: [Panel, Dialog, Confirmation, Icon, Portrait, NewMedal],
   template: `
     <app-panel title="Fichas">
       <p class="hint">Arrastra una al mapa, o tócala para dejarla en el centro.</p>
@@ -122,7 +122,7 @@ const OUT = 8;
 
     <app-dialog #addition title="Una ficha nueva">
       <ng-template>
-        <app-new-token-image (done)="addition.close()" />
+        <app-new-medal [save]="add" (cancelled)="addition.close()" />
       </ng-template>
     </app-dialog>
 
@@ -301,6 +301,7 @@ export class BagPanel {
   protected readonly leaving = signal<TokenImageResponse | undefined>(undefined);
   protected readonly carried = signal<Pick | undefined>(undefined);
   protected readonly dismissed = signal<CreatureView | undefined>(undefined);
+  private readonly addition = viewChild.required<Dialog>('addition');
   private readonly removal = viewChild.required<Dialog>('removal');
   private readonly dismissal = viewChild.required<Dialog>('dismissal');
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
@@ -364,6 +365,11 @@ export class BagPanel {
     );
     coin.addEventListener('pointercancel', end, { signal });
   }
+
+  protected readonly add = async (name: string, image: Blob): Promise<void> => {
+    await this.images.add(name, image);
+    this.addition().close();
+  };
 
   protected readonly remove = async (): Promise<void> => {
     await this.images.delete(this.leaving()!.id);

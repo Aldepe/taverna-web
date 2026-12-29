@@ -1,10 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Initial } from '../../../shared/codex/initial';
-import { CampaignName } from '../campaign-name';
+import { CampaignInfo } from '../../../core/story/campaign-info';
 import { Table } from '../table';
 import { Panel, Tool, Tools } from '../tools';
-import { Icon } from './icon';
+import { Icon } from '../../../shared/codex/icon';
 
 /** What a person can do with the map, with the key that each thing has. */
 export const TOOLS: readonly { tool: Tool; name: string; key: string }[] = [
@@ -29,7 +29,7 @@ const PANELS: readonly { panel: Panel & ('combat' | 'bag' | 'maps' | 'grid'); na
   template: `
     @if (tools.tilted()) {
       <a class="home" [routerLink]="['/campanas', table.campaign]" data-name="Volver a la campaña">
-        <app-initial [of]="campaign.value()" [seed]="table.campaign" />
+        <app-initial [of]="campaign.name()" [seed]="table.campaign" />
         <span class="spoken">Volver a la campaña</span>
       </a>
     }
@@ -92,7 +92,7 @@ const PANELS: readonly { panel: Panel & ('combat' | 'bag' | 'maps' | 'grid'); na
 export class Toolbar {
   protected readonly table = inject(Table);
   protected readonly tools = inject(Tools);
-  protected readonly campaign = inject(CampaignName);
+  protected readonly campaign = inject(CampaignInfo);
   protected readonly all = TOOLS;
   protected readonly panels = PANELS;
 }

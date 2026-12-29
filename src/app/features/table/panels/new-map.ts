@@ -17,7 +17,7 @@ import { TextField } from '../../../shared/forms/text-field';
 import { prepareMap, PreparedMap, readImage } from '../../../shared/images/prepare-image';
 import { guess } from '../geometry/map-name';
 import { Maps } from '../maps';
-import { FileButton } from './file-button';
+import { FileButton } from '../../../shared/images/file-button';
 import { paintGrid } from './paint-grid';
 
 /** How big the preview is, in pixels. */

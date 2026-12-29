@@ -11,7 +11,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { Icon } from '../around/icon';
+import { Icon } from '../../../shared/codex/icon';
 import { Table } from '../table';
 import { Tools } from '../tools';
 import { Arch } from './arch';

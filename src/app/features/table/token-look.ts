@@ -1,6 +1,7 @@
 import { CreatureView, TokenView } from '../../core/api/models';
 import { newId } from '../../core/new-id';
 import { armsOf } from '../../shared/codex/arms';
+import { familyOf } from '../../shared/codex/pick';
 
 /** The ones that only the DM moves. */
 const NOBODYS = '#a01f18';
@@ -23,9 +24,6 @@ export const SIZES: readonly { size: number; name: string }[] = [
   { size: 4, name: 'Gargantuesca (4 × 4)' },
   { size: 6, name: 'Gargantuesca (6 × 6)' },
 ];
-
-/** Several goblins are of the same one, so the number at the end does not count. */
-export const familyOf = (name: string): string => name.replace(/\s+\d+$/, '') || name;
 
 /** "Trasgo" and "Trasgo 2" give "Trasgo 3", so that nobody has to number them. */
 export function nextName(name: string, others: Iterable<TokenView>): string {

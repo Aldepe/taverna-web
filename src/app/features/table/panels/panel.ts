@@ -1,5 +1,5 @@
 import { Component, inject, input } from '@angular/core';
-import { Icon } from '../around/icon';
+import { Icon } from '../../../shared/codex/icon';
 import { Tools } from '../tools';
 
 let panels = 0;

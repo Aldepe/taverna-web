@@ -8,7 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { TokenView } from '../../../core/api/models';
-import { Icon } from '../around/icon';
+import { Icon } from '../../../shared/codex/icon';
 import { ConditionPicker } from '../creature/condition-picker';
 import { Creatures } from '../creature/creatures';
 import { healthOf } from '../creature/health';

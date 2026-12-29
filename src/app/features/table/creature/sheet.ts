@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { HealthShown, TokenView } from '../../../core/api/models';
 import { newId } from '../../../core/new-id';
-import { Icon } from '../around/icon';
+import { Icon } from '../../../shared/codex/icon';
 import { Combat } from '../combat/combat';
 import { freePlace, snap } from '../geometry/grid';
 import { Table } from '../table';
@@ -21,7 +21,7 @@ import { CONDITIONS } from './conditions';
 import { Creatures, Look, Numbers, numbersOf } from './creatures';
 import { healthOf, partOf, SHOWN } from './health';
 import { Life } from './life';
-import { Portrait } from './portrait';
+import { Portrait } from '../../../shared/codex/portrait';
 import { Seal } from './seal';
 import { Strike } from './strike';
 

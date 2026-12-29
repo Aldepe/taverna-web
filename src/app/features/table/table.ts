@@ -1,6 +1,5 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, OnDestroy, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { Subject } from 'rxjs';
 import { Api } from '../../core/api/api';
 import { getMap, getTable, letPlayersDraw, showHealth } from '../../core/api/functions';
@@ -8,14 +7,13 @@ import {
   CombatCommand,
   DrawingView,
   HealthRulesView,
-  PersonView,
   TableCommand,
   TableMessage,
   TableResponse,
   TokenView,
 } from '../../core/api/models';
-import { Live, LiveMessage } from '../../core/live/live';
-import { ConnectionLost, explain, reasonOf } from '../../core/problems/problems';
+import { isAboutTheTable, Live, LiveMessage } from '../../core/live/live';
+import { ConnectionLost, explain, isACut, reasonOf } from '../../core/problems/problems';
 import { Session } from '../../core/session/session';
 import { Place } from './geometry/grid';
 import { after, NOTHING, opened, TableState, withOne, without } from './table-state';
@@ -59,7 +57,6 @@ const AGAIN = 1_000;
 export class Table implements OnDestroy {
   private readonly api = inject(Api);
   private readonly live = inject(Live);
-  private readonly router = inject(Router);
   private readonly account = inject(Session).account;
 
   readonly campaign = inject(ActivatedRoute).snapshot.params['id'] as string;
@@ -70,7 +67,6 @@ export class Table implements OnDestroy {
   /** The DM can have one open that is not on the table. */
   private readonly chosen = signal<string | undefined>(undefined);
   private readonly inHand = signal<({ token: string } & Place) | undefined>(undefined);
-  private readonly everybody = signal<readonly PersonView[]>([]);
   private readonly failure = signal<unknown>(undefined);
   private readonly words = signal<{ text: string } | undefined>(undefined);
 
@@ -79,7 +75,7 @@ export class Table implements OnDestroy {
   readonly problem = this.failure.asReadonly();
   /** Something to tell this person that is gone after a moment. */
   readonly notice = this.words.asReadonly();
-  readonly people = this.everybody.asReadonly();
+  readonly people = this.live.people;
   readonly me = computed(() => this.account()?.id);
 
   readonly ready = computed(() => !!this.answer());
@@ -150,7 +146,7 @@ export class Table implements OnDestroy {
   }
 
   nameOf(account: string): string {
-    return this.everybody().find((person) => person.account === account)?.name ?? 'Alguien';
+    return this.live.nameOf(account);
   }
 
   obeys(token: TokenView): boolean {
@@ -489,19 +485,13 @@ export class Table implements OnDestroy {
   // What the server says
 
   private hear(message: LiveMessage): void {
-    switch (message.type) {
-      case 'PEOPLE':
-        this.everybody.set(message.people);
-        break;
-      case 'OUT':
-        void this.router.navigateByUrl('/campanas');
-        break;
-      default:
-        if (this.heard) {
-          this.heard.push(message);
-        } else {
-          this.understand(message);
-        }
+    if (!isAboutTheTable(message)) {
+      return;
+    }
+    if (this.heard) {
+      this.heard.push(message);
+    } else {
+      this.understand(message);
     }
   }
 
@@ -605,6 +595,3 @@ function isTheSame(one: unknown, other: unknown): boolean {
 
 const isAnObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
-
-/** It is only a matter of asking again, so there is nothing to say. */
-const isACut = (problem: unknown) => problem instanceof HttpErrorResponse && problem.status === 0;

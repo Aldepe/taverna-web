@@ -8,7 +8,7 @@ import { People } from './around/people';
 import { Toolbar, TOOLS } from './around/toolbar';
 import { ViewRail } from './around/view-rail';
 import { Board } from './board/board';
-import { CampaignName } from './campaign-name';
+import { CampaignInfo } from '../../core/story/campaign-info';
 import { Combat } from './combat/combat';
 import { CombatPanel } from './combat/combat-panel';
 import { Frieze } from './combat/frieze';
@@ -42,7 +42,7 @@ const NOTICE = 5_000;
   styleUrl: './table-page.scss',
   providers: [
     ...[Live, Table, Tools, Creatures, Characters, Combat],
-    ...[Maps, TokenImages, CampaignName],
+    ...[Maps, TokenImages, CampaignInfo],
   ],
   host: {
     '[class.tilted]': 'tools.tilted()',
@@ -58,7 +58,7 @@ export class TablePage {
   protected readonly tools = inject(Tools);
   protected readonly combat = inject(Combat);
   protected readonly maps = inject(Maps);
-  protected readonly campaign = inject(CampaignName);
+  protected readonly campaign = inject(CampaignInfo);
   private readonly board = viewChild(Board);
 
   protected readonly explain = explain;

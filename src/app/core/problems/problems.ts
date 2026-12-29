@@ -1,7 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { AccountProblem, CampaignProblem, ImageProblem, TabletopProblem } from '../api/models';
+import {
+  AccountProblem,
+  CampaignProblem,
+  ImageProblem,
+  StoryProblem,
+  TabletopProblem,
+} from '../api/models';
 
-export type Reason = AccountProblem | CampaignProblem | ImageProblem | TabletopProblem;
+export type Reason =
+  AccountProblem | CampaignProblem | ImageProblem | StoryProblem | TabletopProblem;
 
 /** The server has said no to a command. Without a reason, something has failed there. */
 export class Refusal extends Error {
@@ -72,6 +79,26 @@ export const WORDS: Record<Reason, string> = {
   DRAWING_NOT_VALID: 'Este dibujo es demasiado corto o demasiado largo.',
   NOT_YOUR_DRAWING: 'Este dibujo es de otra persona.',
   TOO_MANY_THINGS: 'No cabe nada más en este mapa. Quita algo antes.',
+  PAGE_NOT_FOUND: 'Esta página ya no está.',
+  PAGE_NOT_VALID: 'Esto no puede ir ahí.',
+  PAGE_TITLE_NOT_VALID: 'El título necesita entre 1 y 120 letras.',
+  PAGE_CHANGED: 'Esta página ha cambiado en otra ventana. Vuelve a abrirla.',
+  TAGS_NOT_VALID: 'Caben 12 etiquetas, de hasta 30 letras cada una.',
+  TOO_MANY_PAGES: 'Esta campaña no puede tener más páginas. Borra alguna antes.',
+  PIECE_NOT_FOUND: 'Esto ya no está en la página.',
+  PIECE_NOT_VALID: 'El título de esto es demasiado largo.',
+  PIECE_CHANGED: 'Esto ha cambiado en otra ventana mientras escribías.',
+  TEXT_TOO_LONG: 'Cada texto puede tener hasta 8000 letras. Sigue en otro.',
+  TOO_MANY_PIECES: 'En esta página no cabe nada más. Sigue en otra.',
+  NEVER_SHOWN: 'Las notas y las tareas son solo para ti.',
+  READER_NOT_FOUND: 'Esta persona ya no juega en la campaña.',
+  NOT_A_SCENE: 'Solo se puede poner en pantalla una escena.',
+  NOT_A_SESSION: 'Esto no es una sesión.',
+  NOTE_NOT_FOUND: 'Esta nota ya no está.',
+  NOTE_TITLE_NOT_VALID: 'El título puede tener hasta 120 letras.',
+  NOTE_CHANGED: 'Otra persona ha cambiado esta nota mientras escribías.',
+  NOT_YOUR_NOTE: 'Esta nota es de otra persona.',
+  TOO_MANY_NOTES: 'No puedes tener más de 300 notas en una campaña.',
 };
 
 /** Why a rule of the server refused something, if that is what happened. */
@@ -96,6 +123,10 @@ function bodyOf({ error }: HttpErrorResponse): { reason?: string } | null {
     return null;
   }
 }
+
+/** The server has not been reached. It is only a matter of asking again. */
+export const isACut = (problem: unknown): boolean =>
+  problem instanceof HttpErrorResponse && problem.status === 0;
 
 /** What went wrong, said to a person. */
 export function explain(error: unknown): string {
