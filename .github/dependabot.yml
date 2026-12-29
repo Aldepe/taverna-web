@@ -8,6 +8,13 @@ updates:
     groups:
       minor:
         update-types: [minor, patch]
+    ignore:
+      # Each version of Angular only accepts some versions of TypeScript, so they go up together and by hand.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # The types have to be the ones of the Node that is used.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     target-branch: develop
