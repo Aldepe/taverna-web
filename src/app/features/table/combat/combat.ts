@@ -63,7 +63,7 @@ export class Combat {
       .map(({ token }) => token),
   );
 
-  /** For a blow that reaches several at once: who gets it, and how much of it. While nobody is choosing, there is none. */
+  /** Who gets a blow that reaches several at once, and how much of it. Only while somebody is choosing. */
   readonly targets = signal<ReadonlyMap<string, Share> | undefined>(undefined);
 
   has(token: string): boolean {

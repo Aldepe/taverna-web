@@ -164,8 +164,22 @@ describe('a combat', () => {
     expect(document.activeElement).toBe(web.find('#arch-ogre button'));
     expect(reachable()).toEqual(['arch-ogre']);
     await web.key('#arch-ogre button', 'ArrowRight');
+    expect(document.activeElement).toBe(web.find('#arch-ogre button'));
     await web.key('#arch-ogre button', 'Home');
     expect(reachable()).toEqual(['arch-aldric']);
+  });
+
+  it('does not touch the token that is chosen with the keys of the map', async () => {
+    const web = await sit({ combat: fighting() });
+    web.find('button.token').focus();
+    await web.settle();
+    expect(web.find<HTMLInputElement>('app-creature-sheet .name').value).toBe('Sir Aldric');
+
+    for (const key of ['Delete', 'r', 'ArrowRight', 'End', 'ArrowRight']) {
+      await web.key('#arch-ogre button', key);
+    }
+
+    expect(web.live.commands).toEqual([]);
   });
 
   it('lets somebody go, and they come back with their place when it is undone', async () => {

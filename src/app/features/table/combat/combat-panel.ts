@@ -9,7 +9,7 @@ import { Tools } from '../tools';
 import { Combat } from './combat';
 import { EndCombat } from './end-combat';
 
-/** Where the DM begins a combat, adds somebody to it, and decides what the players see of the health of the others. */
+/** Where the DM begins a combat, adds somebody to it, and decides how much of the health the players see. */
 @Component({
   selector: 'app-combat-panel',
   imports: [Panel, Portrait, EndCombat],

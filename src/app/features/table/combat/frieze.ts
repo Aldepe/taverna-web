@@ -91,10 +91,12 @@ export class Frieze {
       this.combat.order();
       this.slide(items);
     });
+    // Only with another turn, so that nobody loses what they were looking at each time that something else changes.
+    const playing = computed(() => this.combat.playing()?.id);
     afterRenderEffect(() => {
-      const playing = this.combat.playing()?.id;
+      const arch = `arch-${playing()}`;
       const item = untracked(this.items).find(
-        ({ nativeElement: { id } }) => id === `arch-${playing}`,
+        ({ nativeElement: { id } }) => id === arch,
       )?.nativeElement;
       if (item) {
         const list = this.list().nativeElement;
@@ -127,14 +129,14 @@ export class Frieze {
     const places: Record<string, number> = {
       ...{ ArrowLeft: now - 1, ArrowRight: now + 1, Home: 0, End: order.length - 1 },
     };
-    const next = order[places[event.key]];
-    if (next) {
+    if (event.key in places) {
+      // Also at the ends, or the map would move instead.
       event.preventDefault();
-      this.focus(next.token.id);
+      this.focus(order[places[event.key]]?.token.id);
     }
   }
 
-  private focus(token: string): void {
+  private focus(token?: string): void {
     this.host.nativeElement.querySelector<HTMLElement>(`#arch-${token} button`)?.focus();
   }
 

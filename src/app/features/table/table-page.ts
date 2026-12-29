@@ -121,6 +121,10 @@ export class TablePage {
       void this.combat.next();
       return;
     }
+    // The others are for the token that is chosen, which may not be the one of the arch.
+    if (target.closest('app-frieze')) {
+      return;
+    }
     const tool = TOOLS.find(({ key }) => key === event.key.toUpperCase());
     if (tool) {
       event.preventDefault();

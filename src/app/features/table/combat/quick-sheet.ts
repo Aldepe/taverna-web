@@ -16,7 +16,7 @@ import { Strike } from '../creature/strike';
 import { Table } from '../table';
 import { Combat, Fighter } from './combat';
 
-/** What is needed in the middle of a combat, hanging from the arch of somebody: points, states and their place in the order. */
+/** What is needed in the middle of a combat, hanging from an arch: points, states and the place in the order. */
 @Component({
   selector: 'app-quick-sheet',
   imports: [Icon, Strike, ConditionPicker],
