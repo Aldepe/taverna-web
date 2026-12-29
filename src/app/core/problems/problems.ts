@@ -1,7 +1,17 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { AccountProblem, CampaignProblem } from '../api/models';
+import { AccountProblem, CampaignProblem, ImageProblem, TabletopProblem } from '../api/models';
 
-export type Reason = AccountProblem | CampaignProblem;
+export type Reason = AccountProblem | CampaignProblem | ImageProblem | TabletopProblem;
+
+/** The server has said no to a command. Without a reason, something has failed there. */
+export class Refusal extends Error {
+  constructor(readonly reason?: string) {
+    super(reason);
+  }
+}
+
+/** The connection was lost before the answer arrived, so nobody knows whether it was done. */
+export class ConnectionLost extends Error {}
 
 /** If the server gets a new reason, this does not compile until it has its words here. */
 export const WORDS: Record<Reason, string> = {
@@ -30,11 +40,36 @@ export const WORDS: Record<Reason, string> = {
   INVITATION_NOT_VALID:
     'Esta invitación ya no sirve: ha caducado, se ha gastado o la han anulado. Pide otra a tu DM.',
   INVITATION_LIMITS: 'Una invitación dura de 1 a 30 días y sirve para entre 1 y 20 personas.',
+  IMAGE_NOT_FOUND: 'Esta imagen ya no está.',
+  NOT_AN_IMAGE: 'Este archivo no es una imagen que se pueda usar.',
+  IMAGE_TOO_BIG: 'La imagen es demasiado grande.',
+  IMAGE_NAME_NOT_VALID: 'El nombre de la imagen está vacío o es demasiado largo.',
+  TOO_MANY_IMAGES: 'Esta campaña no puede tener más imágenes. Borra alguna antes.',
+  MAP_NOT_FOUND: 'Este mapa ya no está en la mesa.',
+  MAP_NAME_NOT_VALID: 'El nombre del mapa está vacío o es demasiado largo.',
+  MAP_CHANGED: 'El mapa ha cambiado desde que lo abriste. Prueba otra vez.',
+  GRID_NOT_VALID: 'Las casillas son demasiado pequeñas o demasiado grandes para este mapa.',
+  PLACE_NOT_VALID: 'Ese sitio no está en el mapa.',
+  TOKEN_NOT_FOUND: 'Esta ficha ya no está en el mapa.',
+  TOKEN_NOT_VALID: 'La ficha necesita un nombre de hasta 40 caracteres.',
+  TOKEN_OWNER_NOT_FOUND: 'Esta persona ya no está en la campaña.',
+  NOT_YOUR_TOKEN: 'Esta ficha la lleva otra persona.',
+  TOKEN_IN_ANOTHER_HAND: 'Otra persona tiene esta ficha en la mano.',
+  TOKEN_CHANGED: 'Alguien ha sido más rápido con esta ficha.',
+  PLAYERS_CANNOT_DRAW: 'Tu DM no deja dibujar ahora.',
+  DRAWING_NOT_VALID: 'Este dibujo es demasiado corto o demasiado largo.',
+  NOT_YOUR_DRAWING: 'Este dibujo es de otra persona.',
+  TOO_MANY_THINGS: 'No cabe nada más en este mapa. Quita algo antes.',
 };
 
 /** Why a rule of the server refused something, if that is what happened. */
 export function reasonOf(error: unknown): Reason | undefined {
-  const reason = error instanceof HttpErrorResponse ? bodyOf(error)?.reason : undefined;
+  const reason =
+    error instanceof Refusal
+      ? error.reason
+      : error instanceof HttpErrorResponse
+        ? bodyOf(error)?.reason
+        : undefined;
   return reason !== undefined && Object.hasOwn(WORDS, reason) ? (reason as Reason) : undefined;
 }
 
@@ -56,9 +91,14 @@ export function explain(error: unknown): string {
   if (reason) {
     return WORDS[reason];
   }
+  if (error instanceof ConnectionLost) {
+    return 'Se ha cortado la conexión antes de guardar esto.';
+  }
   switch (error instanceof HttpErrorResponse ? error.status : undefined) {
     case 0:
       return 'Taverna no responde. Comprueba que está encendida y que sigues en la misma red.';
+    case 413:
+      return WORDS.IMAGE_TOO_BIG;
     case 429:
       return 'Demasiados intentos seguidos. Espera un cuarto de hora y prueba otra vez.';
     case 503:

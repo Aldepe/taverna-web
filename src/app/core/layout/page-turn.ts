@@ -9,6 +9,7 @@ const ORDER = [
   'cuenta-nueva',
   'campanas',
   'campanas/:id',
+  'campanas/:id/mesa',
   'cuenta',
 ];
 

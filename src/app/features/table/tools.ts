@@ -1,0 +1,102 @@
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { Colour, DrawingKind, GridView, Thickness } from '../../core/api/models';
+import { Table } from './table';
+
+export type Tool = 'move' | 'draw' | 'erase' | 'measure' | 'point';
+/** What is open next to the tools. Only one at a time, because they share the place. */
+export type Panel = 'ink' | 'eraser' | 'bag' | 'maps' | 'grid';
+
+const TILTED = 'table-tilted';
+
+/** What this person is using. The server does not need to know any of it. */
+@Injectable()
+export class Tools {
+  private readonly table = inject(Table);
+  private readonly wanted = signal<Tool>('move');
+  private readonly opened = signal<Panel | undefined>(undefined);
+  private readonly picked = signal<string | undefined>(undefined);
+
+  readonly panel = computed(() =>
+    this.opened() === 'ink' && !this.table.canDraw() ? undefined : this.opened(),
+  );
+  /** If the DM stops the players while one is drawing, the pen falls from the hand. */
+  readonly tool = computed<Tool>(() =>
+    this.wanted() === 'draw' && !this.table.canDraw() ? 'move' : this.wanted(),
+  );
+
+  readonly kind = signal<DrawingKind>('FREEHAND');
+  readonly colour = signal<Colour>('RED');
+  readonly thickness = signal<Thickness>('MEDIUM');
+  readonly filled = signal(false);
+  /** Only the DM can draw something that the others do not see. */
+  readonly secret = signal(false);
+
+  /** The grid while the DM adjusts it. Nobody else sees it until it is saved. */
+  readonly trial = signal<GridView | undefined>(undefined);
+  /** The next finger marks on the map where its squares are. */
+  readonly marking = signal(false);
+
+  /** A token that has just been made up, and still has to get its name. */
+  readonly unnamed = signal<string | undefined>(undefined);
+
+  /** The token that is chosen, for as long as it is on the map. */
+  readonly chosen = computed(() => {
+    const id = this.picked();
+    return id === undefined ? undefined : this.table.tokens().get(id);
+  });
+
+  /** Whether this person looks at the table from the chair. Their browser remembers it. */
+  readonly tilted = signal(wasTilted());
+
+  use(tool: Tool): void {
+    if (tool === 'draw' && !this.table.canDraw()) {
+      this.table.say('Ahora solo dibuja tu DM.');
+      return;
+    }
+    this.wanted.set(tool);
+    this.opened.set(tool === 'draw' ? 'ink' : tool === 'erase' ? 'eraser' : undefined);
+    if (tool !== 'move') {
+      this.picked.set(undefined);
+    }
+  }
+
+  toggle(panel: Panel): void {
+    const open = this.panel() !== panel;
+    this.wanted.set('move');
+    this.opened.set(open ? panel : undefined);
+  }
+
+  /** The tool stays in the hand. */
+  close(): void {
+    this.opened.set(undefined);
+  }
+
+  choose(token?: string): void {
+    this.picked.set(token);
+  }
+
+  tilt(): void {
+    this.tilted.update((tilted) => !tilted);
+    remember(this.tilted());
+  }
+}
+
+function wasTilted(): boolean {
+  try {
+    return localStorage.getItem(TILTED) !== null;
+  } catch {
+    return false;
+  }
+}
+
+function remember(tilted: boolean): void {
+  try {
+    if (tilted) {
+      localStorage.setItem(TILTED, 'yes');
+    } else {
+      localStorage.removeItem(TILTED);
+    }
+  } catch {
+    // It lasts until the page is closed.
+  }
+}

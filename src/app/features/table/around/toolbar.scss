@@ -1,0 +1,239 @@
+@use '../small' as *;
+
+// On the page, each tool is a small illuminated square in the margin. On the table, all of them are on one board.
+:host {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--top) - 12px);
+  left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: calc(100dvh - var(--top) - 0.5rem);
+  transition: top 0.6s cubic-bezier(0.6, 0, 0.3, 1);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--gold);
+    border-radius: 4px;
+    outline: 1.5px solid var(--outline);
+    background: linear-gradient(#24499ff2, #132c78f2);
+    box-shadow: 0 6px 18px #000a;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+}
+
+[role='group'] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+button {
+  position: relative;
+  flex: 0 1 3.25rem;
+  width: 3.25rem;
+  min-height: 2.1rem;
+  padding: 0;
+  overflow: visible;
+  border: 4px solid;
+  border-image: linear-gradient(135deg, #f9e39a, #dba634 40%, #f4d377 58%, #b57d1c) 1;
+  border-radius: 0;
+  outline: 1.5px solid var(--outline);
+  color: #fff8e2;
+  background: var(--paint, #1b3a93);
+  transition:
+    background 0.4s,
+    border-color 0.4s,
+    outline-color 0.4s,
+    transform 0.15s;
+
+  &:nth-child(3n + 2) {
+    --paint: #a01f18;
+  }
+
+  &:nth-child(3n) {
+    --paint: #2a663b;
+  }
+
+  &:hover {
+    transform: scale(1.06);
+  }
+
+  &:disabled,
+  &[aria-disabled] {
+    color: #fff8e266;
+    filter: saturate(0.4);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--red);
+    outline-offset: 2px;
+  }
+
+  &[aria-pressed='true'],
+  &[aria-expanded='true'] {
+    color: #1f1a14;
+    background: #fff8e2;
+  }
+
+  &[aria-pressed='true'] {
+    box-shadow: 0 0 0 4px var(--red);
+  }
+
+  // What it opens would be right under its name.
+  &[aria-pressed='true']::before,
+  &[aria-expanded='true']::before {
+    display: none;
+  }
+
+  // The gold of the usual buttons shines here through the square, and not over it.
+  &::after {
+    display: none;
+  }
+}
+
+app-icon {
+  width: 1.75rem;
+}
+
+// What each one is called. It goes out to the side, over the map.
+button::before,
+.home::before {
+  content: attr(data-name);
+  position: absolute;
+  z-index: 3;
+  left: calc(100% + 0.9rem);
+  padding: 0 0.6rem 0.1rem;
+  border-radius: 3px;
+  color: #fff8e2;
+  background: #1f1a14;
+  font: 600 1.1rem/1.5 var(--text-font);
+  text-shadow: none;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+@media (hover: hover) {
+  button:hover::before,
+  .home:hover::before {
+    opacity: 1;
+  }
+}
+
+button:focus-visible::before,
+.home:focus-visible::before {
+  opacity: 1;
+}
+
+.home {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.2rem;
+
+  app-initial {
+    width: 3.25rem;
+  }
+}
+
+:host(.tilted) {
+  top: 0.9rem;
+  left: 0.9rem;
+  gap: 3px;
+  padding: 0.6rem 0.45rem;
+
+  &::before {
+    opacity: 1;
+  }
+
+  [role='group'] {
+    gap: 3px;
+  }
+
+  [role='group'] + [role='group'] {
+    margin-top: 0.35rem;
+    padding-top: 0.5rem;
+    border-top: 1.5px solid #e8bb4c88;
+  }
+
+  button {
+    border-color: transparent;
+    border-image: none;
+    border-radius: 6px;
+    outline-color: transparent;
+    color: #f6dc9a;
+    background: none;
+
+    &:focus-visible {
+      outline-color: #ffe9a8;
+    }
+
+    &:disabled,
+    &[aria-disabled] {
+      color: #f6dc9a66;
+    }
+
+    &[aria-pressed='true'],
+    &[aria-expanded='true'] {
+      color: #1f1a14;
+      background: linear-gradient(135deg, #f9e39a, #dba634 45%, #f4d377 60%, #c08a26);
+      box-shadow: 0 0 0 1.5px var(--outline);
+    }
+  }
+}
+
+@include small {
+  :host,
+  :host(.tilted) {
+    inset: auto 0.4rem 0.6rem;
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 5px;
+    max-height: none;
+    transition: none;
+
+    [role='group'] {
+      flex-direction: row;
+      gap: 5px;
+    }
+
+    button {
+      flex: none;
+      width: 2.75rem;
+      height: 2.75rem;
+      border-width: 3px;
+    }
+
+    .home {
+      display: none;
+    }
+
+    button::before {
+      top: -2.4rem;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+  }
+
+  :host(.tilted) {
+    inset: auto auto 0.6rem 50%;
+    width: max-content;
+    max-width: calc(100vw - 0.8rem);
+    padding: 0.3rem;
+    transform: translateX(-50%);
+
+    [role='group'] + [role='group'] {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+  }
+}

@@ -11,7 +11,9 @@ import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Observable, defer, delay, of, throwError } from 'rxjs';
 import { appConfig } from '../app/app.config';
+import { LIVE_SOCKET } from '../app/core/live/live';
 import { Reason } from '../app/core/problems/problems';
+import { PretendLive } from './pretend-live';
 
 type Answer = (body: unknown) => unknown;
 
@@ -23,11 +25,14 @@ export function refuses(status: number, reason?: Reason): Answer {
 /** A server for the tests. It answers what they tell it, and everything else of the web is the real thing. */
 export class PretendServer implements HttpBackend {
   readonly requests: { what: string; body: unknown }[] = [];
+  /** What happens in the campaigns while they are open. */
+  readonly live = new PretendLive();
   private readonly answers = new Map<string, Answer>();
 
   readonly providers: (Provider | EnvironmentProviders)[] = [
     ...appConfig.providers,
     { provide: HttpBackend, useValue: this },
+    { provide: LIVE_SOCKET, useValue: this.live.open },
   ];
 
   /** The address has to be exact: //api/v1/status would ask another host. */

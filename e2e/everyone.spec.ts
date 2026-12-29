@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { expectForEveryone } from './for-everyone';
 import { Answers, campaign, invitation, lucia, nerea, pretend } from './pretend-taverna';
 
 const visitor: Answers = {
@@ -54,12 +54,6 @@ for (const [address, answers, button] of pages) {
       await expect(page.getByRole('dialog')).toBeVisible();
     }
 
-    for (const colorScheme of ['light', 'dark'] as const) {
-      await page.emulateMedia({ colorScheme });
-      expect((await new AxeBuilder({ page }).analyze()).violations, colorScheme).toEqual([]);
-    }
-    // Nothing sticks out at the side.
-    const extra = () => document.documentElement.scrollWidth - innerWidth;
-    expect(await page.evaluate(extra)).toBeLessThanOrEqual(0);
+    await expectForEveryone(page);
   });
 }

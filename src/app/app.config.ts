@@ -19,6 +19,7 @@ import {
 import { routes } from './app.routes';
 import { provideApiConfiguration } from './core/api/api-configuration';
 import { turnThePage } from './core/layout/page-turn';
+import { notForever } from './core/problems/not-forever';
 import { sessionEnded } from './core/session/session-ended';
 
 registerLocaleData(spanish);
@@ -37,7 +38,7 @@ export const appConfig: ApplicationConfig = {
         () => new RedirectCommand(inject(Router).parseUrl('/estado'), { skipLocationChange: true }),
       ),
     ),
-    provideHttpClient(withInterceptors([sessionEnded])),
+    provideHttpClient(withInterceptors([sessionEnded, notForever])),
     // The paths already start with a slash. With the default they would become //api, which is another host.
     provideApiConfiguration(''),
   ],

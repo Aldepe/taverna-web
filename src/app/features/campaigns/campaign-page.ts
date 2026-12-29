@@ -9,7 +9,7 @@ import { Shield } from '../../shared/codex/shield';
 import { Dialog } from '../../shared/dialog/dialog';
 import { CampaignForm } from './campaign-form';
 import { CampaignText } from './campaigns';
-import { Confirmation } from './confirmation';
+import { Confirmation } from '../../shared/dialog/confirmation';
 import { InvitationDeed } from './invitation-deed';
 import { OpenCampaign } from './open-campaign';
 
