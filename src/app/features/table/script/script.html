@@ -45,7 +45,7 @@
                     type="button"
                     class="choice"
                     [attr.aria-current]="each.id === at() ? true : null"
-                    (click)="at.set(each.id); close()"
+                    (click)="go(each.id); close()"
                   >
                     {{ each.title }}
                   </button>
@@ -91,7 +91,7 @@
       <p class="empty">
         @if (scene()) {
           No hay nada escrito en esta escena.
-        } @else {
+        } @else if (!all().length) {
           Todavía no has preparado ninguna escena. Se escriben en
           <a [routerLink]="['/campanas', story.campaign]">la página de la campaña</a>.
         }

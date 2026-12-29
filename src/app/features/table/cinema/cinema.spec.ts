@@ -33,8 +33,8 @@ const theStory = (me: string) =>
     })
     .add('SESSION', 'four', 'Sesión 4', {
       pieces: [
-        piece('LINK', 'plan1', { link: 'light', done: true }),
-        piece('LINK', 'plan2', { link: 'door' }),
+        piece('LINK', 'plan1', { link: 'door', done: true }),
+        piece('LINK', 'plan2', { link: 'light' }),
       ],
     });
 
@@ -224,19 +224,21 @@ describe('the script', () => {
   it('begins at the next scene of the session, and nobody knows where the DM is', async () => {
     const web = await sit('nerea', (story) => story.play('four'));
 
+    // It is not the first scene of the story, because that one has already been played.
     await web.press('Guion');
-    expect(web.read('app-script h2')).toBe('La puerta del faro');
+    expect(web.read('app-script h2')).toBe('Arriba, la luz');
     expect(web.read('app-script')).toContain('Sesión 4 · Escena 2 de 2');
-    expect(web.read('app-script')).toContain('Solo para mí.');
 
     await web.press('Escena anterior');
-    expect(web.read('app-script h2')).toBe('Arriba, la luz');
+    expect(web.read('app-script h2')).toBe('La puerta del faro');
+    expect(web.read('app-script')).toContain('Solo para mí.');
     expect(web.server.requests.filter(({ what }) => what.startsWith('PUT'))).toEqual([]);
   });
 
   it('shows the scene and what is in it, one thing at a time', async () => {
     const web = await sit('nerea', (story) => story.play('four'));
     await web.press('Guion');
+    await web.press('Escena anterior');
 
     web.find('app-script .present')!.click();
     await web.settle();

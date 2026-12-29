@@ -52,8 +52,14 @@ test('a player sees each thing when the DM shows it', async ({ page }) => {
   await expectForEveryone(page);
   await page.keyboard.press('Escape');
   await expect(letter).toBeHidden();
-  await expect(page.getByRole('button', { name: 'El cuaderno del faro' })).toBeVisible();
   await expectForEveryone(page);
+
+  // It stays at hand, and whoever uses the keyboard goes on from where they were.
+  const kept = page.getByRole('button', { name: 'El cuaderno del faro' });
+  await kept.press('Enter');
+  await expect(letter).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(kept).toBeFocused();
 });
 
 test('something held up over the map does not take the token from the hand', async ({ page }) => {

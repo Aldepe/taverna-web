@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, linkedSignal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { CoverView } from '../../../core/api/models';
 import { explain } from '../../../core/problems/problems';
 import { Story } from '../../../core/story/story';
 import { scenesInOrder } from '../../../core/story/story-state';
@@ -29,7 +30,7 @@ export class Script {
   protected readonly session = computed(() =>
     this.story.known().get(this.story.stage().session ?? ''),
   );
-  private readonly all = computed(() => scenesInOrder(this.story.covers()));
+  protected readonly all = computed(() => scenesInOrder(this.story.covers()));
   /** The ones that the DM wanted to play today, if there is a session. */
   private readonly plan = computed(() => {
     const pieces = this.story.page(this.session()?.id ?? '')?.page.pieces ?? [];
@@ -38,14 +39,26 @@ export class Script {
       return cover?.kind === 'SCENE' ? [{ cover, done }] : [];
     });
   });
-  /** With the scene on the screen, or else with the next one. After that, wherever the DM goes. */
-  protected readonly at = linkedSignal<string | undefined, string | undefined>({
-    source: () => this.story.stage().scene,
-    computation: (scene, before) => {
-      const next = this.plan().find(({ done }) => !done)?.cover ?? this.all()[0];
-      return scene ?? before?.value ?? next?.id;
-    },
+  /** The next one that is left to play. Until the plan of the session arrives, nobody knows which one it is. */
+  private readonly next = computed(() => {
+    const session = this.session();
+    if (session && !this.story.page(session.id)) {
+      return undefined;
+    }
+    const plan = this.plan();
+    const isLeft = ({ status }: CoverView) => status !== 'DONE';
+    return (
+      (plan.find(({ done }) => !done) ?? plan.at(-1))?.cover ??
+      this.all().find(isLeft) ??
+      this.all()[0]
+    );
   });
+  /** The scene on the screen, and from there wherever the DM goes. */
+  private readonly chosen = linkedSignal<string | undefined, string | undefined>({
+    source: () => this.story.stage().scene,
+    computation: (scene, before) => scene ?? before?.value,
+  });
+  protected readonly at = computed(() => this.chosen() ?? this.next()?.id);
   protected readonly scene = computed(() => this.story.known().get(this.at() ?? ''));
   /** The way that the arrows follow. A scene that was not in the plan goes on with the story. */
   protected readonly way = computed(() => {
@@ -87,11 +100,12 @@ export class Script {
     effect(() => this.story.bring(session()));
   }
 
+  protected go(scene: string): void {
+    this.chosen.set(scene);
+  }
+
   protected step(step: 1 | -1): void {
-    const next = this.way()[this.place() + step];
-    if (next) {
-      this.at.set(next.id);
-    }
+    this.go(this.way()[this.place() + step].id);
   }
 
   protected present(): void {
