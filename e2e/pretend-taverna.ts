@@ -1,4 +1,5 @@
-import { Page } from '@playwright/test';
+import { Page, Request } from '@playwright/test';
+import { PretendStory } from '../src/testing/pretend-story';
 
 export type Answers = Record<string, unknown>;
 
@@ -48,8 +49,11 @@ export const invitation = {
   works: true,
 };
 
-/** The page talks to this instead of a server. The answers can change while the test goes on. */
-export async function pretend(page: Page, answers: Answers): Promise<void> {
+/**
+ * The page talks to this instead of a server. The answers can change while the test goes on, and whatever is about the
+ * story of the campaign is asked to it.
+ */
+export async function pretend(page: Page, answers: Answers, story?: PretendStory): Promise<void> {
   let knowsTheSession = false;
   await page.route('**/api/v1/**', async (route) => {
     const request = route.request();
@@ -60,10 +64,18 @@ export async function pretend(page: Page, answers: Answers): Promise<void> {
       await route.fulfill({ status: 403, json: { status: 403 } });
       return;
     }
-    if (!(what in answers)) {
+    const told =
+      what in answers
+        ? undefined
+        : story?.answer(what.replace(`/campaigns/${campaign.id}`, ''), jsonOf(request));
+    if (!(what in answers) && !told) {
       throw new Error(`The test did not expect ${what}`);
     }
-    const answer = answers[what];
+    const answer = told
+      ? told.refused
+        ? new Refusal(told.refused.status, told.refused.reason)
+        : (told.body ?? null)
+      : answers[what];
     if (answer instanceof Refusal) {
       const { status, reason } = answer;
       await route.fulfill({ status, json: { status, reason } });
@@ -71,4 +83,10 @@ export async function pretend(page: Page, answers: Answers): Promise<void> {
       await route.fulfill({ status: answer === null ? 204 : 200, json: answer ?? undefined });
     }
   });
+}
+
+/** The images travel in another way, and nobody reads them here. */
+function jsonOf(request: Request): unknown {
+  const isJson = request.headers()['content-type']?.includes('json');
+  return isJson ? (request.postDataJSON() as unknown) : undefined;
 }

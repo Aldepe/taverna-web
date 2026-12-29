@@ -1,0 +1,306 @@
+@let it = cover();
+@let backstage = it.backstage!;
+
+<article (appSort)="sort($event)">
+  <div class="row top">
+    <div class="main">
+      <header>
+        @if (it.kind === 'PERSON') {
+          <button type="button" class="face" (click)="faces.open()">
+            <app-emblem [of]="it" />
+            <span class="spoken">Cambiar el retrato</span>
+          </button>
+        } @else {
+          <app-emblem [of]="it" [drawn]="true" />
+        }
+        <div>
+          <p class="over">
+            {{ kind().one }}
+            @if (parent(); as parent) {
+              · <a [routerLink]="story.way(parent.id)">{{ parent.title }}</a>
+            }
+          </p>
+          <h1>
+            <app-line
+              #title
+              label="Título"
+              [needed]="true"
+              [most]="120"
+              [value]="it.title"
+              [save]="writeTitle"
+            />
+          </h1>
+          <div class="meta">
+            @if (it.status; as status) {
+              <select
+                #chosen
+                aria-label="Cómo va"
+                [class]="status"
+                [value]="status"
+                (change)="edit({ status: asStatus(chosen.value) })"
+              >
+                @for (each of possible(); track each) {
+                  <option [value]="each" [selected]="each === status">{{ statuses[each] }}</option>
+                }
+              </select>
+            }
+            <app-show-button
+              what="esta página"
+              [verb]="it.kind === 'DOCUMENT' ? 'Mostrarlo entero' : 'Mostrar'"
+              [readers]="backstage.readers"
+              [players]="story.players()"
+              (changed)="show($event)"
+            />
+            <app-menu label="Más opciones de la página">
+              <ng-template let-close="close">
+                @if (hasOrder()) {
+                  <button
+                    type="button"
+                    class="choice"
+                    [disabled]="place() === 0"
+                    (click)="go(-1); close()"
+                  >
+                    <app-icon name="up" /> Subir en el índice
+                  </button>
+                  <button
+                    type="button"
+                    class="choice"
+                    [disabled]="place() === row().length - 1"
+                    (click)="go(1); close()"
+                  >
+                    <app-icon name="down" /> Bajar en el índice
+                  </button>
+                }
+                <button type="button" class="choice danger" (click)="close(); removal.open()">
+                  <app-icon name="close" /> Borrar la página…
+                </button>
+              </ng-template>
+            </app-menu>
+            <span class="saving" role="status" [class]="story.saving()">
+              @switch (story.saving()) {
+                @case ('saved') {
+                  <app-icon name="check" /> Guardado
+                }
+                @case ('saving') {
+                  Guardando…
+                }
+                @case ('waiting') {
+                  Sin conexión. Se guardará al volver
+                }
+                @case ('rejected') {
+                  Hay algo sin guardar
+                }
+              }
+            </span>
+          </div>
+        </div>
+      </header>
+      @if (it.kind !== 'PERSON') {
+        <app-picture-box [cover]="it" />
+      }
+    </div>
+
+    <aside class="margin" aria-label="Sobre esta página">
+      <div class="field">
+        <span aria-hidden="true">Los jugadores verán</span>
+        <app-line
+          label="Título para los jugadores"
+          [hint]="it.title"
+          [most]="120"
+          [value]="backstage.playersTitle"
+          [save]="writePlayersTitle"
+        />
+      </div>
+      @if (it.kind === 'SCENE') {
+        <div class="field">
+          <label for="map">Mapa</label>
+          @if (map(); as map) {
+            <img [src]="small(map.image)" alt="" />
+          }
+          <select #place id="map" (change)="edit({ map: place.value || undefined })">
+            <option value="">Ninguno</option>
+            @for (each of table.maps.value() ?? []; track each.id) {
+              <option [value]="each.id" [selected]="each.id === backstage.map">
+                {{ each.name }}
+              </option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label for="weather">En el aire</label>
+          <select #air id="weather" (change)="edit({ weather: asWeather(air.value) })">
+            @for (each of weathers; track each[0]) {
+              <option [value]="each[0]" [selected]="each[0] === it.weather">{{ each[1] }}</option>
+            }
+          </select>
+        </div>
+      }
+      @if (it.kind === 'SESSION') {
+        <div class="field">
+          <label for="day">Día</label>
+          <input
+            #day
+            id="day"
+            type="date"
+            class="plain"
+            [value]="it.heldOn ?? ''"
+            (change)="edit({ heldOn: day.value || undefined })"
+          />
+        </div>
+      }
+      @if (homes().length) {
+        <div class="field">
+          <label for="home">{{
+            it.kind === 'PLACE' ? 'Está en' : it.kind === 'SCENE' ? 'Capítulo' : 'Acto'
+          }}</label>
+          <select #home id="home" (change)="moveTo(home.value)">
+            <option value="">Ninguno</option>
+            @for (each of homes(); track each.id) {
+              <option [value]="each.id" [selected]="each.id === it.parent">{{ each.title }}</option>
+            }
+          </select>
+        </div>
+      }
+    </aside>
+  </div>
+
+  @if (it.kind === 'SESSION') {
+    <app-session-bar [cover]="it" [guests]="answer()?.page?.guests ?? []" />
+    <section class="group" aria-labelledby="plan">
+      <h2 id="plan">Qué vais a jugar</h2>
+      <ng-container *ngTemplateOutlet="list; context: { $implicit: plan() }" />
+      <button type="button" class="quiet" (click)="links.open()">+ Escena</button>
+    </section>
+    <section class="group" aria-labelledby="tasks">
+      <h2 id="tasks">Por preparar</h2>
+      <ng-container *ngTemplateOutlet="list; context: { $implicit: tasks() }" />
+      <button type="button" class="quiet" (click)="add('TASK')">+ Tarea</button>
+    </section>
+  }
+  @if (it.kind === 'QUEST') {
+    <section class="group" aria-labelledby="goals">
+      <h2 id="goals">Objetivos</h2>
+      <ng-container *ngTemplateOutlet="list; context: { $implicit: goals() }" />
+      <button type="button" class="quiet" (click)="add('GOAL')">+ Objetivo</button>
+    </section>
+  }
+
+  <div data-list="" data-of="PIECE">
+    @for (row of rows(); track row.piece.id) {
+      <div class="row">
+        <ng-container *ngTemplateOutlet="one; context: { $implicit: row.piece, group: flat() }" />
+        @if (row.notes.length) {
+          <div class="margin">
+            @for (note of row.notes; track note.id) {
+              <ng-container *ngTemplateOutlet="one; context: { $implicit: note, group: flat() }" />
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="adder" role="group" aria-label="Añadir a la página">
+    <span aria-hidden="true">+</span>
+    @for (each of additions; track each.kind) {
+      @if (each.kind === 'PICTURE') {
+        <button type="button" class="quiet" [disabled]="uploading()" (click)="file.click()">
+          {{ uploading() ? 'Subiendo…' : each.name }}
+        </button>
+      } @else if (each.kind !== 'LINK' || it.kind !== 'SESSION') {
+        <button type="button" class="quiet" (click)="add(each.kind)">{{ each.name }}</button>
+      }
+    }
+    <input
+      #file
+      type="file"
+      class="spoken"
+      tabindex="-1"
+      accept="image/png,image/jpeg,image/webp"
+      aria-label="Elegir una imagen para la página"
+      (change)="addPicture(file.files); file.value = ''"
+    />
+  </div>
+
+  <footer>
+    <app-tags [tags]="backstage.tags" [save]="writeTags" />
+    @if (mentions().length) {
+      <div class="field">
+        <h2>Sale en</h2>
+        <ul>
+          @for (each of mentions(); track each.id) {
+            <li>
+              <a [routerLink]="story.way(each.id)">{{ each.title }}</a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </footer>
+
+  <app-page-notes [page]="it.id" />
+</article>
+
+<ng-template #one let-piece let-group="group">
+  <app-piece-desk
+    data-kind="PIECE"
+    [attr.data-sort]="piece.id"
+    [piece]="piece"
+    [page]="it"
+    [names]="names()"
+    [isFirst]="piece === group[0]"
+    [isLast]="piece === group.at(-1)"
+    (moved)="step(piece, group, $event)"
+    (deleted)="askToDelete(piece)"
+  />
+</ng-template>
+
+<ng-template #list let-all>
+  <div data-list="" data-of="PIECE">
+    @for (piece of all; track piece.id) {
+      <ng-container *ngTemplateOutlet="one; context: { $implicit: piece, group: all }" />
+    }
+  </div>
+</ng-template>
+
+<app-dialog #links [title]="it.kind === 'SESSION' ? 'Una escena para esta sesión' : 'Un enlace'">
+  <ng-template>
+    <app-link-picker
+      [page]="it.id"
+      [only]="it.kind === 'SESSION' ? 'SCENE' : undefined"
+      [without]="linked()"
+      (picked)="link($event)"
+    />
+  </ng-template>
+</app-dialog>
+
+<app-dialog #faces title="Su retrato">
+  <ng-template>
+    <app-face-chooser [cover]="it" [save]="chooseFace" (cancelled)="faces.close()" />
+  </ng-template>
+</app-dialog>
+
+<app-dialog #removal title="¿Borrar esta página?">
+  <ng-template>
+    <app-confirmation
+      action="Borrarla para siempre"
+      [confirm]="deletePage"
+      (cancelled)="removal.close()"
+    >
+      <strong>{{ it.title }}</strong> desaparece con todo lo que tiene escrito y sus imágenes,
+      también para los jugadores.
+      @if (it.kind === 'ACT' || it.kind === 'CHAPTER') {
+        Lo que hay dentro no se borra: se queda suelto en el índice.
+      }
+    </app-confirmation>
+  </ng-template>
+</app-dialog>
+
+<app-dialog #deletion title="¿Borrar esto?">
+  <ng-template>
+    <app-confirmation action="Borrarlo" [confirm]="deletePiece" (cancelled)="deletion.close()">
+      Desaparece de la página, también para los jugadores que ya lo hubieran visto. No se puede
+      deshacer.
+    </app-confirmation>
+  </ng-template>
+</app-dialog>

@@ -1,0 +1,45 @@
+// How a text looks, both when it is read and when it is written.
+@mixin text {
+  > * + * {
+    margin-top: 0.7em;
+  }
+
+  p,
+  h3,
+  ul,
+  ol {
+    margin-bottom: 0;
+  }
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  h3 {
+    color: var(--title);
+    font-size: 1.2em;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.4em;
+  }
+
+  li + li {
+    margin-top: 0.2em;
+  }
+
+  li::marker {
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  strong {
+    font-weight: 750;
+  }
+
+  .italic,
+  em {
+    font-style: italic;
+  }
+}

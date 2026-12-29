@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { sessionKnown, signedIn, signedOut } from './core/session/guards';
+import { KINDS, SECTIONS } from './core/story/kinds';
 
 /** Each feature is a separate file that the browser only downloads when it is opened. */
 export const routes: Routes = [
@@ -42,6 +43,47 @@ export const routes: Routes = [
     loadComponent: () => import('./features/table/table-page').then((m) => m.TablePage),
   },
   {
+    // The index stays where it is, and only the page changes.
+    path: 'campanas/:id',
+    canActivate: [signedIn],
+    loadComponent: () => import('./features/story/story-shell').then((m) => m.StoryShell),
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        title: 'Campaña · Taverna',
+        loadComponent: () => import('./features/story/summary-page').then((m) => m.SummaryPage),
+      },
+      {
+        path: 'pagina/:page',
+        title: 'Campaña · Taverna',
+        loadComponent: () => import('./features/story/page/open-page').then((m) => m.OpenPage),
+      },
+      ...SECTIONS.map((kind) => ({
+        path: KINDS[kind].path,
+        title: `${KINDS[kind].many} · Taverna`,
+        data: { kind },
+        loadComponent: () => import('./features/story/section-page').then((m) => m.SectionPage),
+      })),
+      {
+        path: 'secretos',
+        title: 'Secretos · Taverna',
+        loadComponent: () => import('./features/story/secrets-page').then((m) => m.SecretsPage),
+      },
+      {
+        path: 'notas',
+        title: 'Notas · Taverna',
+        loadComponent: () => import('./features/story/notes/notes-page').then((m) => m.NotesPage),
+      },
+      {
+        path: 'jugadores',
+        title: 'Jugadores · Taverna',
+        loadComponent: () =>
+          import('./features/campaigns/campaign-page').then((m) => m.CampaignPage),
+      },
+    ],
+  },
+  {
     path: '',
     loadComponent: () => import('./core/layout/book').then((m) => m.Book),
     children: [
@@ -51,13 +93,6 @@ export const routes: Routes = [
         canActivate: [signedIn],
         loadComponent: () =>
           import('./features/campaigns/campaigns-page').then((m) => m.CampaignsPage),
-      },
-      {
-        path: 'campanas/:id',
-        title: 'Campaña · Taverna',
-        canActivate: [signedIn],
-        loadComponent: () =>
-          import('./features/campaigns/campaign-page').then((m) => m.CampaignPage),
       },
       {
         path: 'cuenta',

@@ -1,0 +1,86 @@
+// A page of the campaign has a column to write in and a margin for the notes, as a codex. When there is no room for
+// the margin, what is in it goes below.
+$wide: 84rem;
+
+@mixin with-margin {
+  @media (min-width: $wide) {
+    @content;
+  }
+}
+
+@mixin leaf {
+  display: block;
+  max-width: 66rem;
+  margin: 0 auto;
+  padding: 1.7rem max(3vw, 1.2rem) 5rem max(3vw, 2.2rem);
+}
+
+@mixin row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  @include with-margin {
+    grid-template-columns: minmax(0, 1fr) 15.5rem;
+    gap: 0 2.6rem;
+  }
+}
+
+@mixin head {
+  display: flex;
+  align-items: center;
+  gap: 1.3rem;
+
+  > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  app-emblem {
+    flex: none;
+    width: 6.6rem;
+  }
+
+  app-emblem[data-look='ribbon'] {
+    width: 4.6rem;
+  }
+
+  h1 {
+    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  }
+
+  // What can be done with the page goes under its name, and takes the whole width.
+  @media (max-width: 47.5rem) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0 0.9rem;
+
+    > :first-child {
+      grid-row: 1 / 3;
+    }
+
+    > div {
+      display: contents;
+    }
+
+    .over,
+    h1 {
+      grid-column: 2;
+    }
+
+    .meta {
+      grid-column: 1 / -1;
+    }
+
+    app-emblem,
+    app-emblem[data-look='ribbon'] {
+      width: 3.9rem;
+    }
+  }
+}
+
+.over {
+  color: var(--soft);
+  font-weight: 600;
+  line-height: 1.3;
+}

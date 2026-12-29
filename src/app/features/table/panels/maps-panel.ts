@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, signal, viewChild } from '@angular
 import { explain } from '../../../core/problems/problems';
 import { Confirmation } from '../../../shared/dialog/confirmation';
 import { Dialog } from '../../../shared/dialog/dialog';
-import { smallAddress } from '../board/table-images';
+import { smallAddress } from '../../../shared/images/address';
 import { Maps } from '../maps';
 import { Table } from '../table';
 import { NewMap } from './new-map';

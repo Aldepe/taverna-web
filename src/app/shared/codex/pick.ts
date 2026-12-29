@@ -11,3 +11,6 @@ export function pick(text: string, options: number): number {
 export function initialOf(name: string): string {
   return (/[\p{L}\p{N}]/u.exec(name.normalize('NFC'))?.[0] ?? '✶').toLocaleUpperCase('es');
 }
+
+/** Several goblins are of the same one, so the number at the end does not count. */
+export const familyOf = (name: string): string => name.replace(/\s+\d+$/, '') || name;

@@ -1,0 +1,154 @@
+@use './text' as *;
+
+app-editor {
+  position: relative;
+  display: block;
+
+  .ProseMirror {
+    position: relative;
+    min-height: 1.5em;
+    padding: 0.1rem 0;
+    outline: none;
+    overflow-wrap: anywhere;
+    white-space: break-spaces;
+    font-variant-ligatures: none;
+
+    @include text;
+
+    a {
+      cursor: pointer;
+    }
+
+    // The hint goes where the first letter will be.
+    &.nothing::before {
+      content: attr(data-hint);
+      position: absolute;
+      color: var(--soft);
+      pointer-events: none;
+    }
+  }
+
+  .ProseMirror-selectednode {
+    border-radius: 2px;
+    outline: 2px solid var(--blue);
+  }
+
+  // It only takes up room when somebody is writing.
+  .tools {
+    position: absolute;
+    z-index: 3;
+    right: 0;
+    bottom: calc(100% + 0.3rem);
+    display: flex;
+    visibility: hidden;
+    border: 2px solid var(--line);
+    border-radius: 3px;
+    background: var(--field);
+    box-shadow: 0 3px 10px #0004;
+    opacity: 0;
+    transition:
+      opacity 0.2s,
+      visibility 0.2s;
+
+    button {
+      display: grid;
+      place-items: center;
+      width: 2.4rem;
+      min-height: 2.2rem;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      outline: 0;
+      color: var(--ink);
+      background: none;
+      text-shadow: none;
+
+      &::after {
+        display: none;
+      }
+
+      &:hover {
+        background: color-mix(in srgb, var(--gold) 25%, transparent);
+      }
+
+      &[aria-pressed='true'] {
+        color: var(--on-lapis);
+        background: var(--lapis);
+      }
+
+      &:focus-visible {
+        outline: 3px solid var(--red);
+        outline-offset: -3px;
+      }
+    }
+
+    app-icon {
+      width: 1.3rem;
+    }
+  }
+
+  &:focus-within .tools {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .names {
+    position: absolute;
+    z-index: 5;
+    width: 15rem;
+    margin: 0;
+    padding: 0.2rem;
+    border: 2px solid var(--line);
+    color: var(--ink);
+    background: var(--field);
+    box-shadow: 0 6px 16px #0006;
+    font: 600 1.1rem/1.2 var(--text-font);
+    list-style: none;
+    animation: names 0.2s;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin: 0;
+      padding: 0.35rem 0.5rem;
+      cursor: pointer;
+
+      &:hover,
+      &[aria-selected='true'] {
+        background: color-mix(in srgb, var(--gold) 28%, transparent);
+
+        small {
+          color: inherit;
+        }
+      }
+    }
+
+    app-icon {
+      flex: none;
+      width: 1.6rem;
+      padding: 0.2rem;
+      border-radius: 3px;
+      color: #fff8e2;
+    }
+
+    span {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    small {
+      color: var(--soft);
+      font-size: 0.95rem;
+    }
+  }
+}
+
+@keyframes names {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}

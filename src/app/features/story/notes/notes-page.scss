@@ -1,0 +1,33 @@
+:host {
+  display: block;
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1.7rem max(3vw, 1.2rem) 4rem;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+}
+
+.hint {
+  max-width: 60ch;
+  margin-top: 0.4rem;
+  color: var(--soft);
+}
+
+section {
+  margin-top: 1.6rem;
+}
+
+h2 {
+  margin-bottom: 0.7rem;
+}
+
+.notes {
+  display: grid;
+  gap: 1rem;
+}

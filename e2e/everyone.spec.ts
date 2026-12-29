@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { expectForEveryone } from './for-everyone';
-import { Answers, campaign, invitation, lucia, nerea, pretend } from './pretend-taverna';
+import { Answers, campaign, lucia, nerea, pretend } from './pretend-taverna';
 
 const visitor: Answers = {
   'GET /session': { firstAccount: false },
@@ -21,7 +21,6 @@ const member: Answers = {
     { ...campaign, dm: 'Nerea', players: 4 },
     { ...campaign, id: '8', role: 'PLAYER', dm: 'Iker', players: 2 },
   ],
-  [`GET /campaigns/${campaign.id}`]: { ...campaign, invitation },
   'GET /account/sessions': [
     { ...seen, id: 'a', current: true, browser: 'Windows Chrome' },
     { ...seen, id: 'b', current: false, browser: 'iPad Safari' },
@@ -37,8 +36,6 @@ const pages: [string, Answers, string?][] = [
   ['/no-existe', visitor],
   ['/campanas', member],
   ['/campanas', member, 'Crear una campaña'],
-  [`/campanas/${campaign.id}`, member],
-  [`/campanas/${campaign.id}`, member, 'Borrar la campaña…'],
   ['/cuenta', member],
 ];
 

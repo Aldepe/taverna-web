@@ -8,6 +8,7 @@ export type Panel = 'ink' | 'eraser' | 'bag' | 'maps' | 'grid' | 'combat' | 'sev
 
 const TILTED = 'table-tilted';
 const QUIET = 'table-quiet';
+const SCRIPT = 'table-script';
 
 /** What this person is using. The server does not need to know any of it. */
 @Injectable()
@@ -50,6 +51,8 @@ export class Tools {
   readonly tilted = signal(isRemembered(TILTED));
   /** Whether nothing sounds when it is their turn. */
   readonly quiet = signal(isRemembered(QUIET));
+  /** Whether the DM has the script next to the map. */
+  readonly script = signal(isRemembered(SCRIPT));
 
   use(tool: Tool): void {
     if (tool === 'draw' && !this.table.canDraw()) {
@@ -81,6 +84,11 @@ export class Tools {
   tilt(): void {
     this.tilted.update((tilted) => !tilted);
     remember(TILTED, this.tilted());
+  }
+
+  openScript(open: boolean): void {
+    this.script.set(open);
+    remember(SCRIPT, open);
   }
 
   hush(): void {

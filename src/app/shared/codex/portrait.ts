@@ -1,13 +1,11 @@
 import { Component, computed, input } from '@angular/core';
-import { CreatureView } from '../../../core/api/models';
-import { armsOf } from '../../../shared/codex/arms';
-import { initialOf } from '../../../shared/codex/pick';
-import { address } from '../board/table-images';
-import { familyOf } from '../token-look';
+import { address } from '../images/address';
+import { armsOf } from './arms';
+import { familyOf, initialOf } from './pick';
 
 let portraits = 0;
 
-/** The medal of a creature, the same one that it has on the map: its image, or its letter over its colours. */
+/** The medal of somebody, the same one that they have on the map: their image, or their letter over their colours. */
 @Component({
   selector: 'app-portrait',
   template: `
@@ -56,7 +54,7 @@ let portraits = 0;
   `,
 })
 export class Portrait {
-  readonly of = input.required<CreatureView>();
+  readonly of = input.required<{ name: string; image?: string }>();
 
   protected readonly address = address;
   protected readonly clip = `portrait-${++portraits}`;

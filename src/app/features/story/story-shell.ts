@@ -1,0 +1,79 @@
+import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
+import { Header } from '../../core/layout/header';
+import { Live } from '../../core/live/live';
+import { explain } from '../../core/problems/problems';
+import { CampaignInfo } from '../../core/story/campaign-info';
+import { Story } from '../../core/story/story';
+import { Icon } from '../../shared/codex/icon';
+import { Draft } from '../../shared/writing/draft';
+import { Contents } from './contents';
+import { FromTheTable } from './from-the-table';
+import { Notes } from './notes/notes';
+import { Notice } from './notice';
+import { SearchDialog } from './search-dialog';
+
+/** A campaign: its index on one side, and one of its pages. It is the same for the DM and for the players. */
+@Component({
+  selector: 'app-story-shell',
+  imports: [RouterLink, RouterOutlet, Header, Icon, Contents, SearchDialog],
+  templateUrl: './story-shell.html',
+  styleUrl: './story-shell.scss',
+  providers: [Live, Story, Notes, Notice, CampaignInfo, FromTheTable],
+  host: {
+    '(document:keydown)': 'press($event)',
+    '(document:visibilitychange)': 'save()',
+    '(window:beforeunload)': 'leave($event)',
+  },
+})
+export class StoryShell {
+  protected readonly story = inject(Story);
+  private readonly live = inject(Live);
+  private readonly search = viewChild(SearchDialog);
+
+  protected readonly notice = inject(Notice).text;
+  protected readonly explain = explain;
+  protected readonly status = this.live.status;
+  /** In a narrow screen the index is out of sight until somebody asks for it. */
+  protected readonly unfolded = signal(false);
+  protected readonly scene = computed(() => this.story.known().get(this.story.stage().scene ?? ''));
+
+  constructor() {
+    const router = inject(Router);
+    const address = toSignal(inject(ActivatedRoute).params.pipe(map(({ id }) => id as string)));
+    this.live.enter(this.story.campaign);
+    router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
+      this.unfolded.set(false);
+    });
+    effect(() => {
+      // The history can go straight to another campaign, and nothing of this one is any good for it.
+      if (address() !== this.story.campaign) {
+        const { url } = router;
+        void router
+          .navigateByUrl('/campanas', { skipLocationChange: true })
+          .then(() => router.navigateByUrl(url));
+      }
+    });
+  }
+
+  protected readonly save = () => Draft.flushAll();
+
+  /** The last words may be on their way. */
+  protected leave(event: BeforeUnloadEvent): void {
+    this.save();
+    if (this.story.saving() !== 'saved') {
+      event.preventDefault();
+    }
+  }
+
+  protected press(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      this.search()?.open();
+    } else if (event.key === 'Escape' && this.unfolded()) {
+      this.unfolded.set(false);
+    }
+  }
+}

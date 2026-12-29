@@ -1,0 +1,63 @@
+@let scene = showing.scene()!;
+
+<!-- Another scene is another shot: the one before goes away while the new one comes. -->
+@for (shot of [scene]; track shot.id) {
+  <div class="shot" animate.enter="coming" animate.leave="going">
+    @if (shot.picture; as picture) {
+      <img
+        [src]="address(picture)"
+        alt=""
+        [style.object-position]="shot.focus.x + '% ' + shot.focus.y + '%'"
+      />
+    } @else {
+      <div class="night"></div>
+    }
+  </div>
+}
+<div class="mist"></div>
+<div class="mist far"></div>
+@if (scene.weather; as weather) {
+  <app-air [weather]="weather" />
+}
+<div class="shade" [class]="size()"></div>
+
+<header>
+  @for (shot of [scene]; track shot.id) {
+    <h1>{{ theirTitle(shot) }}</h1>
+  }
+  @if (!story.dm()) {
+    <a [routerLink]="['/campanas', story.campaign]">
+      <span aria-hidden="true">← </span>{{ info.name() || 'La campaña' }}
+    </a>
+  }
+</header>
+
+<div class="foot">
+  <div class="words" role="log" aria-label="Lo que se ha leído" tabindex="0" [class]="size()">
+    @for (text of texts(); track text.id) {
+      <div class="text" [class.now]="$last" [class.secret]="text.kind === 'SECRET'">
+        @if (story.whisper(text); as whisper) {
+          <p class="aside">{{ whisper }}</p>
+        }
+        <app-said
+          [class.still]="!showing.isFresh(text.id)"
+          [text]="text.text"
+          [title]="text.kind === 'SECRET' ? text.title : ''"
+        />
+      </div>
+    }
+  </div>
+
+  @if (showing.cast().length) {
+    <app-cast />
+  }
+</div>
+
+@if (showing.kept().length) {
+  <app-kept />
+}
+
+@for (secret of breaking(); track secret.id) {
+  <app-breaking-seal />
+}
+<div class="edge"></div>

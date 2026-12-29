@@ -3,27 +3,26 @@ import {
   Component,
   computed,
   ElementRef,
-  inject,
+  input,
   output,
   signal,
   viewChild,
 } from '@angular/core';
 import { FormField, FormRoot, maxLength, required } from '@angular/forms/signals';
-import { FormProblem } from '../../../shared/forms/form-problem';
-import { sendingForm } from '../../../shared/forms/sending-form';
-import { TextField } from '../../../shared/forms/text-field';
-import { Cut, prepareToken, readImage } from '../../../shared/images/prepare-image';
-import { guess } from '../geometry/map-name';
-import { TokenImages } from '../token-images';
+import { FormProblem } from '../forms/form-problem';
+import { sendingForm } from '../forms/sending-form';
+import { TextField } from '../forms/text-field';
 import { FileButton } from './file-button';
+import { nameOf } from './file-name';
+import { Cut, prepareToken, readImage } from './prepare-image';
 
 /** How big the round window is on the screen, in pixels. */
 const WINDOW = 240;
 const NEAREST = 6;
 
-/** Chooses which part of an image goes on a token. */
+/** Chooses which part of an image goes on a medal, which is what a token and the portrait of somebody are. */
 @Component({
-  selector: 'app-new-token-image',
+  selector: 'app-new-medal',
   imports: [FormRoot, FormField, TextField, FormProblem, FileButton],
   template: `
     @if (image()) {
@@ -53,13 +52,15 @@ const NEAREST = 6;
             />
           </label>
         </div>
-        <app-text-field label="Nombre" [formField]="form.name" />
+        @if (!name()) {
+          <app-text-field label="Nombre" [formField]="form.name" />
+        }
         <app-form-problem [of]="form" />
         <div class="actions">
           <button type="submit" [disabled]="form().submitting()">
             {{ form().submitting() ? 'Guardando…' : 'Guardar' }}
           </button>
-          <button type="button" class="quiet" (click)="done.emit()">Mejor no</button>
+          <button type="button" class="quiet" (click)="cancelled.emit()">Mejor no</button>
         </div>
       </form>
     } @else {
@@ -110,9 +111,11 @@ const NEAREST = 6;
     }
   `,
 })
-export class NewTokenImage {
-  private readonly images = inject(TokenImages);
-  readonly done = output();
+export class NewMedal {
+  /** Whose it is. Without it, it is asked for, and the name of the file is a good beginning. */
+  readonly name = input<string>();
+  readonly save = input.required<(name: string, image: Blob) => Promise<void>>();
+  readonly cancelled = output();
 
   protected readonly size = WINDOW;
   protected readonly nearest = NEAREST;
@@ -139,8 +142,7 @@ export class NewTokenImage {
       maxLength(path.name, 40, { message: 'Puede tener hasta 40 letras.' });
     },
     async ({ name }) => {
-      await this.images.add(name.trim(), await prepareToken(this.image()!, this.cut()));
-      this.done.emit();
+      await this.save()(name.trim(), await prepareToken(this.image()!, this.cut()));
     },
   );
 
@@ -162,7 +164,7 @@ export class NewTokenImage {
       const { width, height } = image;
       // Portraits usually have the face near the top.
       this.middle.set({ x: width / 2, y: height > width ? width / 2 : height / 2 });
-      this.form.name().value.set(guess(file.name, width, height).name.slice(0, 40));
+      this.form.name().value.set((this.name() ?? nameOf(file.name)).slice(0, 40));
       this.image.set(image);
     } catch (problem) {
       this.problem.set((problem as Error).message);

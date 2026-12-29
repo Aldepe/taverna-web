@@ -19,7 +19,7 @@ import { Tools } from '../tools';
     header {
       position: absolute;
       z-index: 1;
-      inset: 0 0 auto;
+      inset: 0 0 auto var(--script, 0rem);
       display: flex;
       align-items: center;
       justify-content: space-between;

@@ -1,0 +1,144 @@
+:host {
+  display: block;
+  max-width: 66rem;
+  margin: 0 auto;
+  padding: 1.7rem max(3vw, 1.2rem) 4rem;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+
+  .quiet {
+    min-height: 2rem;
+    margin: 0;
+    padding: 0 0.8rem;
+    border-radius: 99px;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--gold) 28%, transparent);
+    font-size: 1.1rem;
+    text-decoration: none;
+
+    &[aria-pressed='true'] {
+      color: var(--on-lapis);
+      background: var(--lapis);
+    }
+  }
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  gap: 0.5rem 2rem;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0.6rem 0;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+
+  > div {
+    min-width: 0;
+  }
+
+  &:hover h2 {
+    color: var(--blue);
+  }
+
+  &:hover app-emblem {
+    transform: rotate(-2deg) scale(1.03);
+  }
+}
+
+app-emblem {
+  flex: none;
+  width: 4rem;
+  transition: transform 0.3s;
+
+  &[data-look='picture'] {
+    width: 7.5rem;
+    height: 4.5rem;
+  }
+}
+
+h2 {
+  color: var(--title);
+  font-size: 1.4rem;
+  transition: color 0.2s;
+}
+
+p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
+  color: var(--soft);
+  font-size: 1.1rem;
+  line-height: 1.3;
+}
+
+.shown {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+
+  app-icon {
+    width: 1.1rem;
+  }
+}
+
+.live {
+  color: var(--red);
+  font-weight: 700;
+}
+
+// The people are seen better in a row of medals, with the name below.
+.PERSON,
+.FACTION {
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 1.6rem 1rem;
+
+  a {
+    flex-direction: column;
+    gap: 0.6rem;
+    text-align: center;
+  }
+
+  app-emblem,
+  app-emblem[data-look='picture'] {
+    width: 6.6rem;
+    height: auto;
+  }
+
+  h2 {
+    font-size: 1.2rem;
+  }
+
+  p {
+    justify-content: center;
+    font-size: 1rem;
+  }
+}
+
+.nothing {
+  grid-column: 1 / -1;
+  max-width: 46ch;
+  color: var(--soft);
+  font-size: 1.3rem;
+}
