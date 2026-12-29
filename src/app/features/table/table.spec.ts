@@ -171,6 +171,35 @@ describe('a token', () => {
     expect(place()).toEqual([450, 250]);
   });
 
+  it('can be changed before the server has said that it is there', async () => {
+    const { live, table } = await sit(nerea);
+    const skeleton = { ...goblin, id: 'skeleton', name: 'Esqueleto' };
+    live.judge = ({ type }) => {
+      if (type === 'PUT_TOKEN') {
+        live.says({ type: 'TOKEN', map: 'coast', stamp: 11, by: 'nerea', token: skeleton });
+      }
+      return undefined;
+    };
+
+    table.put(skeleton);
+    void table.edit('skeleton', { size: 2 });
+    expect(table.tokens().get('skeleton')?.size).toBe(2);
+
+    await settle();
+    expect(live.commands).toMatchObject([
+      { type: 'PUT_TOKEN', id: 'skeleton', size: 1 },
+      { type: 'EDIT_TOKEN', token: 'skeleton', size: 2, version: 0 },
+    ]);
+  });
+
+  it('says whether a change was done', async () => {
+    const { live, table } = await sit(nerea);
+
+    expect(await table.edit('goblin', { hidden: true })).toBe(true);
+    live.judge = () => 'TOKEN_CHANGED';
+    expect(await table.edit('goblin', { name: 'Jefe' })).toBe(false);
+  });
+
   it('is only taken by whoever plays with it', async () => {
     const { table } = await sit();
 
@@ -263,11 +292,25 @@ describe('after losing the connection', () => {
     expect(live.commands.at(-1)).toMatchObject({ type: 'DRAW', id: 'other' });
   });
 
+  it('sends what was left before anything new', async () => {
+    const { live, table } = await sit();
+    live.cut();
+    table.move('aldric', { x: 350, y: 250 });
+    await settle();
+
+    // It is connected again, but it still does not know how the map is.
+    await vi.waitFor(() => expect(live.connections).toBe(2));
+    table.move('aldric', { x: 450, y: 250 });
+
+    await vi.waitFor(() => expect(live.commands).toHaveLength(2));
+    expect(live.commands.map(({ x }) => x)).toEqual([350, 450]);
+  });
+
   it('asks for the password when the session has ended somewhere else', async () => {
     const { server, live } = await sit();
     server.on('GET /api/v1/session', { firstAccount: false });
 
-    live.cut(4001);
+    live.cut(4401);
 
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/entrar'));
     expect(live.connections).toBe(1);

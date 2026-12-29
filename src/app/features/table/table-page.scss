@@ -82,9 +82,13 @@ header app-theme-switch {
   display: flex;
   align-items: baseline;
   gap: 1rem;
-  transition:
-    opacity 0.4s,
-    visibility 0.4s;
+
+  h1,
+  a {
+    transition:
+      opacity 0.4s,
+      visibility 0.4s;
+  }
 
   h1 {
     overflow: hidden;
@@ -113,8 +117,17 @@ header app-theme-switch {
   }
 
   .title {
-    visibility: hidden;
-    opacity: 0;
+    pointer-events: none;
+
+    // Whoever listens to the page still wants to know which map it is.
+    h1 {
+      opacity: 0;
+    }
+
+    a {
+      visibility: hidden;
+      opacity: 0;
+    }
   }
 }
 
@@ -165,6 +178,12 @@ app-view-rail {
 
   :host(.tilted) & {
     top: 1rem;
+  }
+
+  // Not over the panel that is open.
+  :host(.open) & {
+    left: calc(50% + 10rem);
+    max-width: calc(100vw - 34rem);
   }
 }
 
@@ -264,18 +283,25 @@ app-view-rail {
     }
 
     .title {
-      visibility: visible;
-      opacity: 1;
+      pointer-events: auto;
       text-shadow: 0 1px 4px #000;
 
       h1,
       a {
+        visibility: visible;
         color: #fff3d2;
+        opacity: 1;
       }
     }
 
     .notices {
       top: 4rem;
     }
+  }
+
+  // Here the panels are under the map.
+  :host(.open) .notices {
+    left: 50%;
+    max-width: calc(100vw - 2rem);
   }
 }

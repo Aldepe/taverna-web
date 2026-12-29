@@ -101,14 +101,21 @@ export class Table implements OnDestroy {
   /** What arrives while a map is on its way waits here. */
   private heard?: TableMessage[];
   private loads = 0;
-  /** The changes of a token wait for each other, because each one needs the version that the last one left. */
+  /**
+   * What is done with a token waits for what was done before with it: each change needs the version that the last one
+   * left, and none of them can arrive before the token itself.
+   */
   private readonly turns = new Map<string, Promise<boolean>>();
+  /** After a cut, what was left without an answer goes before anything new. */
+  private catchingUp = Promise.resolve();
   private lastCarry = 0;
   private carryLater?: ReturnType<typeof setTimeout>;
 
   constructor() {
     this.live.messages.subscribe((message) => this.hear(message));
-    this.live.inside.subscribe(() => void this.load().then(() => this.sendAgain()));
+    this.live.inside.subscribe(() => {
+      this.catchingUp = this.load().then(() => this.sendAgain());
+    });
     this.live.refused.subscribe((problem) => this.failure.set(problem));
     this.live.enter(this.campaign);
   }
@@ -234,8 +241,12 @@ export class Table implements OnDestroy {
     }
   }
 
-  edit(id: string, changes: Partial<Omit<EditTokenCommand, 'type' | 'token' | 'version'>>): void {
-    void this.change(
+  /** Whether it could be done. */
+  edit(
+    id: string,
+    changes: Partial<Omit<EditTokenCommand, 'type' | 'token' | 'version'>>,
+  ): Promise<boolean> {
+    return this.change(
       id,
       (token) => ({ ...token, ...changes }),
       ({ name, image, size, owner, hidden, version }) => ({
@@ -323,7 +334,7 @@ export class Table implements OnDestroy {
 
   private putDown(token: TokenView): Promise<boolean> {
     const { id, name, image, x, y, size, rotation, owner, hidden } = token;
-    return this.do({
+    return this.inTurn(id, {
       command: () =>
         this.said().tokens.has(id)
           ? undefined
@@ -333,7 +344,7 @@ export class Table implements OnDestroy {
   }
 
   private takeAway(id: string): Promise<boolean> {
-    return this.do({
+    return this.inTurn(id, {
       command: () => (this.said().tokens.has(id) ? { type: 'REMOVE_TOKEN', token: id } : undefined),
       tokens: (tokens) => without(tokens, [id]),
     });
@@ -379,9 +390,15 @@ export class Table implements OnDestroy {
         return token ? withOne(tokens, how(token)) : tokens;
       },
     };
+    return this.inTurn(id, step);
+  }
+
+  private inTurn(id: string, step: Step): Promise<boolean> {
     this.steps.update((steps) => [...steps, step]);
-    const turn = (this.turns.get(id) ?? Promise.resolve(true)).then(() => this.finish(step));
+    const before: Promise<unknown> = this.turns.get(id) ?? this.catchingUp;
+    const turn = before.then(() => this.finish(step));
     this.turns.set(id, turn);
+    void turn.then(() => this.turns.get(id) === turn && this.turns.delete(id));
     return turn;
   }
 

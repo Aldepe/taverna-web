@@ -68,6 +68,11 @@ const NEAREST = 6;
     }
   `,
   styles: `
+    :host {
+      display: grid;
+      gap: 1rem;
+    }
+
     .cut {
       display: flex;
       flex-wrap: wrap;

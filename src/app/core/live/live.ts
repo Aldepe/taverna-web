@@ -13,9 +13,9 @@ export type LiveMessage = TableMessage | PresenceMessage;
 export type LiveStatus = 'connecting' | 'open' | 'lost';
 
 /** The server closes with this one when the session has ended, for example from another device. */
-const SIGNED_OUT = 4001;
+const SIGNED_OUT = 4401;
 /** The same as in the server, in milliseconds. */
-const HEARTBEAT = 5_000;
+const HEARTBEAT = 3_000;
 const FIRST_RETRY = 400;
 const LONGEST_RETRY = 6_000;
 
@@ -54,6 +54,8 @@ export class Live implements OnDestroy {
       webSocketFactory: this.socket,
       heartbeatIncoming: HEARTBEAT,
       heartbeatOutgoing: HEARTBEAT,
+      // If the network has gone, nobody answers the goodbye either, so there is no point in waiting for it.
+      discardWebsocketOnCommFailure: true,
       reconnectDelay: FIRST_RETRY,
       maxReconnectDelay: LONGEST_RETRY,
       reconnectTimeMode: ReconnectionTimeMode.EXPONENTIAL,

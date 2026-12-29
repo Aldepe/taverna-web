@@ -28,8 +28,8 @@
 <div class="near blur" aria-hidden="true"></div>
 
 <div class="captions" aria-hidden="true">
-  @for (tag of tags(); track tag.id) {
-    <span #label class="label" [attr.data-token]="tag.id" [style.--owner]="tag.colour">
+  @for (tag of tags(); track tag.key) {
+    <span #label class="label" [style.--owner]="tag.colour">
       {{ tag.name }}
       @if (tag.by) {
         <i>{{ tag.by }}</i>

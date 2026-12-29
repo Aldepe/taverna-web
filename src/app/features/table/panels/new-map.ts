@@ -79,6 +79,11 @@ const FEET = 5;
     }
   `,
   styles: `
+    :host {
+      display: grid;
+      gap: 1rem;
+    }
+
     canvas {
       justify-self: center;
       max-width: 100%;
@@ -89,7 +94,7 @@ const FEET = 5;
 
     .pair {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
       align-items: end;
       gap: 1rem;
     }

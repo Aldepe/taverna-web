@@ -36,6 +36,7 @@ const NOTICE = 5_000;
   host: {
     '[class.tilted]': 'tools.tilted()',
     '[class.dm]': 'table.dm()',
+    '[class.open]': '!!tools.panel()',
     '(keydown)': 'press($event)',
   },
 })

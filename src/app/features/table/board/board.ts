@@ -29,13 +29,16 @@ import { Actions, Measured, TAP } from './actions';
 import { Action, Gestures } from './gestures';
 import { tableImages } from './table-images';
 
-/** A name that goes with a token for as long as somebody is interested in it. */
+/** A name over the map, for as long as somebody is interested in it. */
 interface Tag {
-  id: string;
+  key: string | number;
   name: string;
   colour: string;
   /** Who has it in the hand. */
   by?: string;
+  /** It goes with a token, or it stays in a place. */
+  token?: string;
+  place?: Place;
 }
 
 const ARROWS: Record<string, [number, number]> = {
@@ -47,6 +50,8 @@ const ARROWS: Record<string, [number, number]> = {
 
 /** How much each step of the buttons and of the keyboard brings the map nearer. */
 const NEARER = 0.72;
+/** How long it is said who has pointed, in milliseconds. */
+const POINTED = 2_100;
 const EIGHTH = 45;
 
 /** The map, with everything that can be done on it. */
@@ -82,6 +87,8 @@ export class Board {
   protected readonly said = signal('');
   private readonly hovered = signal<string | undefined>(undefined);
   private readonly dragging = signal(false);
+  private readonly pointed = signal<readonly Tag[]>([]);
+  private points = 0;
   private readonly tries = signal(0);
   private shows = 0;
 
@@ -103,15 +110,17 @@ export class Board {
     const shown = new Set([...hands.keys(), this.tools.chosen()?.id, this.hovered()]);
     // Whoever carries one knows which one it is, and the ruler goes there.
     shown.delete(this.table.mine()?.token);
-    return this.tokens()
+    const names = this.tokens()
       .filter(({ id }) => shown.has(id))
-      .map((token) => {
-        const by = hands.get(token.id)?.by;
+      .map((token): Tag => {
+        const { id, name } = token;
+        const by = hands.get(id)?.by;
         return {
-          ...{ id: token.id, name: token.name, colour: ringOf(token) },
+          ...{ key: id, token: id, name, colour: ringOf(token) },
           by: by && by !== this.table.me() ? this.table.nameOf(by) : undefined,
         };
       });
+    return [...names, ...this.pointed()];
   });
 
   constructor() {
@@ -379,15 +388,14 @@ export class Board {
     if (!stage) {
       return;
     }
-    const flat = 1 - stage.amountStanding;
-    for (const { nativeElement } of this.labels()) {
-      const at = stage.placeOf(nativeElement.dataset['token']!);
+    const tags = this.tags();
+    this.labels().forEach(({ nativeElement }, i) => {
+      const at = tags[i] && this.over(stage, tags[i]);
       nativeElement.hidden = !at;
       if (at) {
-        const y = at.y - (flat * at.size) / 2 - 8;
-        nativeElement.style.transform = `translate(${at.x}px, ${y}px) translate(-50%, -100%)`;
+        nativeElement.style.transform = `translate(${at.x}px, ${at.y}px) translate(-50%, -100%)`;
       }
-    }
+    });
     const [ruler, measured] = [this.ruler()?.nativeElement, this.measured()];
     if (ruler && measured) {
       const { x, y } = stage.eye.over(measured.at);
@@ -401,6 +409,22 @@ export class Board {
       words.style.fontSize = `${Math.min(64, Math.max(18, high * 0.8))}px`;
       words.style.color = INKS[this.tools.colour()];
     }
+  }
+
+  /** Where a name goes, on the screen. */
+  private over(stage: Stage, { token, place }: Tag): Place | undefined {
+    if (place) {
+      // If somebody points out of what is seen, at least one knows to which side.
+      const { left, right, top, bottom } = this.margins();
+      const { width, height } = this.size();
+      const { x, y } = stage.eye.over(place);
+      return {
+        x: Math.min(width - right - 40, Math.max(left + 40, x)),
+        y: Math.min(height - bottom - 8, Math.max(top + 40, y - stage.eye.scaleAt(place) - 6)),
+      };
+    }
+    const at = stage.placeOf(token!);
+    return at && { x: at.x, y: at.y - ((1 - stage.amountStanding) * at.size) / 2 - 8 };
   }
 
   // The fingers
@@ -503,7 +527,7 @@ export class Board {
   private tell(news: TableMessage): void {
     switch (news.type) {
       case 'POINTED':
-        this.stage()?.point(news, colourOf(news.by));
+        this.showWhoPoints(news);
         this.said.set(`${this.table.nameOf(news.by)} señala ${this.square(news)}.`);
         break;
       case 'TOKEN':
@@ -514,6 +538,16 @@ export class Board {
         break;
       case 'DRAWING':
         this.said.set(this.drawn(news.drawing));
+    }
+  }
+
+  private showWhoPoints({ by, x, y }: { by: string } & Place): void {
+    const colour = colourOf(by);
+    this.stage()?.point({ x, y }, colour);
+    if (by !== this.table.me()) {
+      const tag = { key: ++this.points, name: this.table.nameOf(by), colour, place: { x, y } };
+      this.pointed.update((all) => [...all, tag]);
+      setTimeout(() => this.pointed.update((all) => all.filter((each) => each !== tag)), POINTED);
     }
   }
 
