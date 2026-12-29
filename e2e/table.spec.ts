@@ -5,8 +5,8 @@ import { jon, PICTURE, sitDown, token } from './pretend-table';
 const aldric = () => token('aldric', 'Sir Aldric', 8, 8, { owner: jon.id });
 const dragon = () => token('dragon', 'Dragón verde', 14, 5);
 
-test.use({ contextOptions: { reducedMotion: 'reduce' } });
-// Where there is no graphics card, the processor has to draw the map.
+// Without a graphics card, the processor has to draw the map, and it notices how many pixels there are.
+test.use({ contextOptions: { reducedMotion: 'reduce' }, deviceScaleFactor: 1 });
 test.slow();
 
 test('a token goes where it is left, and back when it is undone', async ({ page }) => {
