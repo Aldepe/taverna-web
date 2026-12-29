@@ -80,7 +80,7 @@ export class Board {
 
   /** Without a graphics card that can draw it, or if the browser does not let use it. */
   protected readonly cannotDraw = signal(false);
-  protected readonly picture = signal<'coming' | 'here' | 'lost'>('here');
+  protected readonly picture = signal<'coming' | 'here' | 'lost'>('coming');
   protected readonly measured = signal<Measured | undefined>(undefined);
   /** Where a text is being written. */
   protected readonly writing = signal<Place | undefined>(undefined);
@@ -93,7 +93,7 @@ export class Board {
   private shows = 0;
 
   protected readonly tokens = computed(() => [...this.table.tokens().values()]);
-  private readonly map = computed<OpenMap | undefined>(() => {
+  protected readonly map = computed<OpenMap | undefined>(() => {
     const [map, trial] = [this.table.map(), this.tools.trial()];
     return map && trial ? { ...map, grid: trial } : map;
   });

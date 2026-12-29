@@ -65,7 +65,7 @@
     <p>No se ha podido cargar la imagen del mapa.</p>
     <button type="button" (click)="tryAgain()">Volver a intentarlo</button>
   </div>
-} @else if (picture() === 'coming') {
+} @else if (map() && picture() === 'coming') {
   <p class="notice waiting">Desenrollando el mapa…</p>
 }
 
