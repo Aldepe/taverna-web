@@ -13,6 +13,7 @@
     "api": "ng-openapi-gen",
     "api:update": "node scripts/update-contract.mjs && npm run api",
     "duel:models": "node tools/duel/sculpt.ts",
+    "duel:pictures": "node tools/duel/pictures.ts",
     "postinstall": "npm run api"
   },
   "private": true,
