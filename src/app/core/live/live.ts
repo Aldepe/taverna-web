@@ -1,0 +1,173 @@
+import { HttpXsrfTokenExtractor } from '@angular/common/http';
+import { DOCUMENT, inject, Injectable, InjectionToken, OnDestroy, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { Client, IStompSocket, ReconnectionTimeMode } from '@stomp/stompjs';
+import { Subject } from 'rxjs';
+import { AnswerMessage, PresenceMessage, TableMessage } from '../api/models';
+import { newId } from '../new-id';
+import { ConnectionLost, Refusal } from '../problems/problems';
+import { Session } from '../session/session';
+import { askToSignIn } from '../session/session-ended';
+
+export type LiveMessage = TableMessage | PresenceMessage;
+export type LiveStatus = 'connecting' | 'open' | 'lost';
+
+/** The server closes with this one when the session has ended, for example from another device. */
+const SIGNED_OUT = 4001;
+/** The same as in the server, in milliseconds. */
+const HEARTBEAT = 5_000;
+const FIRST_RETRY = 400;
+const LONGEST_RETRY = 6_000;
+
+/** Opens the connection. The tests put another one here. */
+export const LIVE_SOCKET = new InjectionToken<() => IStompSocket>('LIVE_SOCKET', {
+  factory: () => {
+    const { protocol, host } = inject(DOCUMENT).location;
+    const address = `${protocol === 'https:' ? 'wss' : 'ws'}://${host}/api/v1/live`;
+    return () => answeringHeartbeats(new WebSocket(address, ['v12.stomp']));
+  },
+});
+
+/**
+ * The connection with what happens in a campaign. It comes back by itself after a cut, and each time that it is inside
+ * it says so, because whatever was on the screen may be old.
+ */
+@Injectable()
+export class Live implements OnDestroy {
+  private readonly session = inject(Session);
+  private readonly router = inject(Router);
+  private readonly token = inject(HttpXsrfTokenExtractor);
+  private readonly socket = inject(LIVE_SOCKET);
+  private readonly now = signal<LiveStatus>('connecting');
+  /** The commands without an answer yet. */
+  private readonly waiting = new Map<string, (problem?: Error) => void>();
+  private client?: Client;
+
+  readonly status = this.now.asReadonly();
+  readonly messages = new Subject<LiveMessage>();
+  readonly inside = new Subject<void>();
+  /** It is not possible to enter: there is no such campaign, or they are not in it. */
+  readonly refused = new Subject<Error>();
+
+  enter(campaign: string): void {
+    const client: Client = new Client({
+      webSocketFactory: this.socket,
+      heartbeatIncoming: HEARTBEAT,
+      heartbeatOutgoing: HEARTBEAT,
+      reconnectDelay: FIRST_RETRY,
+      maxReconnectDelay: LONGEST_RETRY,
+      reconnectTimeMode: ReconnectionTimeMode.EXPONENTIAL,
+      beforeConnect: () => this.introduce(client),
+      onConnect: () => void this.go(client, campaign),
+      onWebSocketClose: (event: CloseEvent) => this.cut(event.code),
+    });
+    this.client = client;
+    client.activate();
+  }
+
+  /** Asks for something and waits until it is done. If it cannot be, the promise says why. */
+  ask(destination: string, body: object = {}): Promise<void> {
+    const { client } = this;
+    if (!client?.connected) {
+      return Promise.reject(new ConnectionLost());
+    }
+    return new Promise((done, failed) => {
+      const command = newId();
+      this.waiting.set(command, (problem) => (problem ? failed(problem) : done()));
+      client.publish({
+        destination: `/app${destination}`,
+        headers: { 'command-id': command, 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    });
+  }
+
+  /** For what is only worth something now. If it gets lost, the next one will do. */
+  tell(destination: string, body: object): void {
+    if (this.client?.connected) {
+      this.client.publish({
+        destination: `/app${destination}`,
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    }
+  }
+
+  ngOnDestroy(): void {
+    void this.client?.deactivate();
+    this.client = undefined;
+    this.forgetWhatWasAsked();
+  }
+
+  /** Connecting needs the same header as the forms. After a cut, the session may not be there any more. */
+  private async introduce(client: Client): Promise<void> {
+    if (this.now() === 'lost') {
+      try {
+        if (!(await this.session.isStillOpen())) {
+          this.signOut();
+          return;
+        }
+      } catch {
+        // The server does not answer yet. Trying to connect will say the same.
+      }
+    }
+    client.connectHeaders = { 'X-XSRF-TOKEN': this.token.getToken() ?? '' };
+  }
+
+  private async go(client: Client, campaign: string): Promise<void> {
+    client.subscribe('/user/queue/answers', ({ body }) => {
+      const { command, done, reason } = JSON.parse(body) as AnswerMessage;
+      const answer = this.waiting.get(command);
+      this.waiting.delete(command);
+      answer?.(done ? undefined : new Refusal(reason));
+    });
+    client.subscribe('/user/queue/news', ({ body }) =>
+      this.messages.next(JSON.parse(body) as LiveMessage),
+    );
+    try {
+      await this.ask(`/campaigns/${campaign}/enter`);
+      this.now.set('open');
+      this.inside.next();
+    } catch (problem) {
+      if (problem instanceof Refusal) {
+        void client.deactivate();
+        this.refused.next(problem);
+      }
+    }
+  }
+
+  private cut(code: number): void {
+    this.forgetWhatWasAsked();
+    if (code === SIGNED_OUT) {
+      this.signOut();
+    } else if (this.client) {
+      this.now.set('lost');
+    }
+  }
+
+  private signOut(): void {
+    void this.client?.deactivate();
+    this.client = undefined;
+    askToSignIn(this.session, this.router);
+  }
+
+  private forgetWhatWasAsked(): void {
+    for (const answer of this.waiting.values()) {
+      answer(new ConnectionLost());
+    }
+    this.waiting.clear();
+  }
+}
+
+/**
+ * When a tab has been behind another one for a while, the browser slows down its clocks, and the server would think that
+ * nobody is there. But it still delivers the messages, so each heartbeat of the server gets one back.
+ */
+function answeringHeartbeats(socket: WebSocket): IStompSocket {
+  socket.addEventListener('message', ({ data }) => {
+    if (data === '\n' && socket.readyState === WebSocket.OPEN) {
+      socket.send('\n');
+    }
+  });
+  return socket;
+}
