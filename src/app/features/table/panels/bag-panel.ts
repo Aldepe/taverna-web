@@ -1,10 +1,12 @@
 import { Component, ElementRef, inject, output, signal, viewChild } from '@angular/core';
-import { TokenImageResponse } from '../../../core/api/models';
+import { CreatureView, TokenImageResponse } from '../../../core/api/models';
 import { explain } from '../../../core/problems/problems';
 import { Confirmation } from '../../../shared/dialog/confirmation';
 import { Dialog } from '../../../shared/dialog/dialog';
 import { Icon } from '../around/icon';
 import { address } from '../board/table-images';
+import { Characters } from '../creature/characters';
+import { Portrait } from '../creature/portrait';
 import { Place } from '../geometry/grid';
 import { TokenImages } from '../token-images';
 import { NewTokenImage } from './new-token-image';
@@ -14,6 +16,8 @@ import { Panel } from './panel';
 export interface Pick {
   name: string;
   image?: string;
+  /** A character of the campaign, as it is now. */
+  creature?: CreatureView;
   /** Where it has been let go, in the window. Without it, it goes to the middle. */
   at?: Place;
 }
@@ -25,10 +29,38 @@ const OUT = 8;
 /** The tokens that the DM can put on the map. */
 @Component({
   selector: 'app-bag-panel',
-  imports: [Panel, Dialog, Confirmation, Icon, NewTokenImage],
+  imports: [Panel, Dialog, Confirmation, Icon, Portrait, NewTokenImage],
   template: `
     <app-panel title="Fichas">
       <p class="hint">Arrastra una al mapa, o tócala para dejarla en el centro.</p>
+      @if (characters.waiting().length) {
+        <h3>Personajes</h3>
+        <ul>
+          @for (creature of characters.waiting(); track creature.id) {
+            <li>
+              <button
+                type="button"
+                class="coin"
+                [attr.aria-label]="'Poner a ' + creature.name"
+                (pointerdown)="grab($event, { name: creature.name, creature })"
+                (click)="take({ name: creature.name, creature })"
+              >
+                <app-portrait [of]="creature" />
+              </button>
+              <span class="name" aria-hidden="true">{{ creature.name }}</span>
+              <button
+                type="button"
+                class="quiet delete"
+                [attr.aria-label]="'Borrar a ' + creature.name"
+                (click)="dismissed.set(creature); dismissal.open()"
+              >
+                <app-icon name="close" />
+              </button>
+            </li>
+          }
+        </ul>
+        <h3>Nuevas</h3>
+      }
       <ul #list>
         <li>
           <button
@@ -74,11 +106,13 @@ const OUT = 8;
     @if (carried(); as it) {
       <div
         class="coin ghost"
-        [class.letter]="!it.image"
+        [class.letter]="!it.image && !it.creature"
         [style.left.px]="it.at!.x"
         [style.top.px]="it.at!.y"
       >
-        @if (it.image) {
+        @if (it.creature) {
+          <app-portrait [of]="it.creature" />
+        } @else if (it.image) {
           <img [src]="address(it.image)" alt="" />
         } @else {
           <span>A</span>
@@ -100,12 +134,32 @@ const OUT = 8;
         </app-confirmation>
       </ng-template>
     </app-dialog>
+
+    <app-dialog #dismissal title="¿Borrar este personaje?">
+      <ng-template>
+        <app-confirmation action="Borrarlo" [confirm]="dismiss" (cancelled)="dismissal.close()">
+          <strong>{{ dismissed()?.name }}</strong> desaparece de todos los mapas, con su vida y con
+          lo que hayas apuntado. No se puede deshacer.
+        </app-confirmation>
+      </ng-template>
+    </app-dialog>
   `,
   styles: `
     @use '../small' as *;
 
     .hint {
       color: var(--soft);
+    }
+
+    h3 {
+      margin-bottom: -0.4rem;
+      font-size: 1.2rem;
+    }
+
+    app-portrait {
+      width: 100%;
+      border: 0;
+      box-shadow: none;
     }
 
     ul {
@@ -238,6 +292,7 @@ const OUT = 8;
 })
 export class BagPanel {
   protected readonly images = inject(TokenImages);
+  protected readonly characters = inject(Characters);
   readonly picked = output<Pick>();
 
   protected readonly explain = explain;
@@ -245,10 +300,17 @@ export class BagPanel {
   protected readonly letter = LETTER;
   protected readonly leaving = signal<TokenImageResponse | undefined>(undefined);
   protected readonly carried = signal<Pick | undefined>(undefined);
+  protected readonly dismissed = signal<CreatureView | undefined>(undefined);
   private readonly removal = viewChild.required<Dialog>('removal');
+  private readonly dismissal = viewChild.required<Dialog>('dismissal');
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
   /** The click that comes after letting go of it is not another one. */
   private justLetGo = false;
+
+  constructor() {
+    // Somebody can have changed since the last time that the bag was open.
+    this.characters.all.reload();
+  }
 
   protected asPick({ id, name }: TokenImageResponse): Pick {
     return { image: id, name };
@@ -306,6 +368,11 @@ export class BagPanel {
   protected readonly remove = async (): Promise<void> => {
     await this.images.delete(this.leaving()!.id);
     this.removal().close();
+  };
+
+  protected readonly dismiss = async (): Promise<void> => {
+    await this.characters.delete(this.dismissed()!.id);
+    this.dismissal().close();
   };
 
   /** Whoever changes their mind puts it back. */

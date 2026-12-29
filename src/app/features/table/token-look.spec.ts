@@ -2,7 +2,7 @@ import { TokenView } from '../../core/api/models';
 import { nextName } from './token-look';
 
 describe('the name of a new token', () => {
-  const named = (...names: string[]) => names.map((name) => ({ name }) as TokenView);
+  const named = (...names: string[]) => names.map((name) => ({ creature: { name } }) as TokenView);
 
   it('goes on counting the ones of its kind', () => {
     expect(nextName('Trasgo', [])).toBe('Trasgo');

@@ -4,23 +4,22 @@ import { DrawingView, MapResponse, TokenView } from '../../core/api/models';
 import { Live } from '../../core/live/live';
 import { Session } from '../../core/session/session';
 import { PretendServer, refuses } from '../../../testing/pretend-server';
+import { pretendToken } from '../../../testing/pretend-token';
+import { Creatures } from './creature/creatures';
 import { Table } from './table';
 
 const nerea = { id: 'nerea', email: 'nerea@example.com', name: 'Nerea' };
 const jon = { id: 'jon', email: 'jon@example.com', name: 'Jon' };
 
-const aldric: TokenView = {
-  ...{ id: 'aldric', name: 'Sir Aldric', x: 150, y: 250, size: 1, rotation: 0 },
-  ...{ owner: 'jon', hidden: false, version: 0 },
-};
-const goblin: TokenView = { ...aldric, id: 'goblin', name: 'Trasgo', owner: undefined };
+const aldric = pretendToken('aldric', 'Sir Aldric', { x: 150, y: 250, owner: 'jon', points: 44 });
+const goblin = pretendToken('goblin', 'Trasgo', { x: 150, y: 250, points: 7 });
 const line: DrawingView = {
   ...{ id: 'line', author: 'jon', kind: 'LINE', points: [1, 2, 3, 4] },
   ...{ colour: 'RED', thickness: 'MEDIUM', filled: false, hidden: false },
 };
 const coast: MapResponse = {
   ...{ id: 'coast', name: 'La costa', image: 'i', width: 2400, height: 1500, version: 0 },
-  grid: { kind: 'SQUARE', size: 100, x: 0, y: 0, visible: true, feet: 5 },
+  grid: { kind: 'SQUARE', size: 100, x: 0, y: 0, visible: true, metres: 1.5 },
   tokens: [aldric, goblin],
   drawings: [],
   stamp: 10,
@@ -39,6 +38,7 @@ async function sit(as = jon) {
     .on('GET /api/v1/session', { account: as, firstAccount: false })
     .on('GET /api/v1/campaigns/7/table', {
       ...{ map: 'coast', playersDraw: true, dm: as === nerea, stamp: 10 },
+      healthShown: { enemies: 'WORD', companions: 'WORD' },
     })
     .on('GET /api/v1/campaigns/7/maps/coast', coast)
     .on('GET /api/v1/campaigns/7/maps/cave', cave);
@@ -48,6 +48,7 @@ async function sit(as = jon) {
       { provide: ActivatedRoute, useValue: { snapshot: { params: { id: '7' } } } },
       Live,
       Table,
+      Creatures,
     ],
   });
   await TestBed.inject(Session).known();
@@ -76,7 +77,8 @@ describe('the table', () => {
     await settle();
     expect(place()).toEqual([350, 250]);
 
-    moved(aldric, 950, 950, 11);
+    // It came with the map, so it is already there.
+    moved(aldric, 950, 950, 10);
     live.says({ type: 'TOKEN_GONE', map: 'cave', stamp: 12, by: 'nerea', token: 'aldric' });
     await settle();
     expect(place()).toEqual([350, 250]);
@@ -86,6 +88,16 @@ describe('the table', () => {
     await settle();
     expect([...table.tokens().keys()]).toEqual(['aldric']);
     expect([...table.drawings().keys()]).toEqual(['line']);
+  });
+
+  it('hears all the parts of one change, although they have the same number', async () => {
+    const { table, place, moved } = await sit();
+    moved(aldric, 350, 250, 11);
+    moved(goblin, 550, 250, 11);
+    await settle();
+
+    expect(place()).toEqual([350, 250]);
+    expect(table.tokens().get('goblin')!.x).toBe(550);
   });
 
   it('does not miss what happens while the map is on its way', async () => {
@@ -173,7 +185,8 @@ describe('a token', () => {
 
   it('can be changed before the server has said that it is there', async () => {
     const { live, table } = await sit(nerea);
-    const skeleton = { ...goblin, id: 'skeleton', name: 'Esqueleto' };
+    const creatures = TestBed.inject(Creatures);
+    const skeleton = pretendToken('skeleton', 'Esqueleto');
     live.judge = ({ type }) => {
       if (type === 'PUT_TOKEN') {
         live.says({ type: 'TOKEN', map: 'coast', stamp: 11, by: 'nerea', token: skeleton });
@@ -182,22 +195,24 @@ describe('a token', () => {
     };
 
     table.put(skeleton);
-    void table.edit('skeleton', { size: 2 });
-    expect(table.tokens().get('skeleton')?.size).toBe(2);
+    void creatures.look('skeleton', { size: 2 });
+    expect(table.tokens().get('skeleton')?.creature.size).toBe(2);
 
     await settle();
     expect(live.commands).toMatchObject([
-      { type: 'PUT_TOKEN', id: 'skeleton', size: 1 },
-      { type: 'EDIT_TOKEN', token: 'skeleton', size: 2, version: 0 },
+      { type: 'PUT_TOKEN', id: 'skeleton', creature: { name: 'Esqueleto', size: 1 } },
+      { type: 'EDIT_CREATURE', token: 'skeleton', size: 2, version: 0 },
     ]);
   });
 
   it('says whether a change was done', async () => {
-    const { live, table } = await sit(nerea);
+    const { live } = await sit(nerea);
+    const creatures = TestBed.inject(Creatures);
 
-    expect(await table.edit('goblin', { hidden: true })).toBe(true);
+    expect(await creatures.hide('goblin', true)).toBe(true);
     live.judge = () => 'TOKEN_CHANGED';
-    expect(await table.edit('goblin', { name: 'Jefe' })).toBe(false);
+    expect(await creatures.look('goblin', { name: 'Jefe' })).toBe(false);
+    expect(await creatures.look('nobody', { name: 'Jefe' })).toBe(false);
   });
 
   it('is only taken by whoever plays with it', async () => {

@@ -75,9 +75,9 @@ let panels = 0;
     }
 
     :host(.tilted) {
-      top: 0.9rem;
+      top: calc(0.9rem + var(--over));
       left: 6.4rem;
-      max-height: calc(100dvh - 1.8rem);
+      max-height: calc(100dvh - 1.8rem - var(--over));
     }
 
     @include small {

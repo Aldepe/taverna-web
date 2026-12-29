@@ -3,10 +3,11 @@ import { computed, inject, Injectable, OnDestroy, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { Api } from '../../core/api/api';
-import { getMap, getTable, letPlayersDraw } from '../../core/api/functions';
+import { getMap, getTable, letPlayersDraw, showHealth } from '../../core/api/functions';
 import {
+  CombatCommand,
   DrawingView,
-  EditTokenCommand,
+  HealthRulesView,
   PersonView,
   TableCommand,
   TableMessage,
@@ -20,17 +21,27 @@ import { Place } from './geometry/grid';
 import { after, NOTHING, opened, TableState, withOne, without } from './table-state';
 
 /** What somebody has done and the server has not answered yet. The screen already shows it. */
-interface Step {
+export interface Step {
   /** What has to be asked. After a cut it can turn out that there is nothing left to ask. */
-  command: () => TableCommand | undefined;
+  command: () => TableCommand | CombatCommand | undefined;
+  /** The ones about the combat go to another address. */
+  to?: typeof COMBAT;
   tokens?: (tokens: ReadonlyMap<string, TokenView>) => ReadonlyMap<string, TokenView>;
   drawings?: (drawings: ReadonlyMap<string, DrawingView>) => ReadonlyMap<string, DrawingView>;
 }
+
+const COMBAT = '/combat';
 
 /** Something that can be undone, and done again after that. */
 interface Deed {
   undo: () => Promise<boolean>;
   redo: () => Promise<boolean>;
+}
+
+/** The token and the sheet of its creature change each on its own. */
+export interface Versions {
+  token: number;
+  sheet: number;
 }
 
 /** Carrying a token tells the others where it is twenty times each second, and once in a while if it is still. */
@@ -75,6 +86,8 @@ export class Table implements OnDestroy {
   readonly dm = computed(() => !!this.answer()?.dm);
   readonly playersDraw = computed(() => !!this.answer()?.playersDraw);
   readonly canDraw = computed(() => this.dm() || this.playersDraw());
+  /** What the players see of the health of the others. */
+  readonly healthShown = computed(() => this.answer()?.healthShown);
   readonly onTable = computed(() => this.answer()?.map);
   readonly map = computed(() => this.said().map);
   /** The players are looking at another one, or at none. */
@@ -83,6 +96,8 @@ export class Table implements OnDestroy {
   readonly tokens = computed(() =>
     this.steps().reduce((tokens, step) => step.tokens?.(tokens) ?? tokens, this.said().tokens),
   );
+  /** The server does the sums of a combat, so nothing in here is guessed. */
+  readonly combat = computed(() => this.said().combat);
   readonly drawings = computed(() =>
     this.steps().reduce(
       (drawings, step) => step.drawings?.(drawings) ?? drawings,
@@ -138,8 +153,12 @@ export class Table implements OnDestroy {
     return this.everybody().find((person) => person.account === account)?.name ?? 'Alguien';
   }
 
-  obeys({ owner }: TokenView): boolean {
-    return this.dm() || (!!owner && owner === this.me());
+  obeys(token: TokenView): boolean {
+    return this.dm() || this.isMine(token);
+  }
+
+  isMine({ creature: { owner } }: TokenView): boolean {
+    return !!owner && owner === this.me();
   }
 
   canErase({ author }: DrawingView): boolean {
@@ -154,6 +173,10 @@ export class Table implements OnDestroy {
     return this.orSay(
       this.api.invoke(letPlayersDraw, { campaign: this.campaign, body: { allowed } }),
     );
+  }
+
+  showHealth(rules: HealthRulesView): Promise<void> {
+    return this.orSay(this.api.invoke(showHealth, { campaign: this.campaign, body: rules }));
   }
 
   // Tokens
@@ -245,21 +268,6 @@ export class Table implements OnDestroy {
     }
   }
 
-  /** Whether it could be done. */
-  edit(
-    id: string,
-    changes: Partial<Omit<EditTokenCommand, 'type' | 'token' | 'version'>>,
-  ): Promise<boolean> {
-    return this.change(
-      id,
-      (token) => ({ ...token, ...changes }),
-      ({ name, image, size, owner, hidden, version }) => ({
-        ...{ type: 'EDIT_TOKEN', token: id, name, image, size, owner, hidden, version },
-        ...changes,
-      }),
-    );
-  }
-
   // Drawings
 
   draw(drawing: DrawingView): void {
@@ -311,7 +319,8 @@ export class Table implements OnDestroy {
     }
   }
 
-  private async deed(redo: Deed['redo'], undo: Deed['undo']): Promise<void> {
+  /** Something that can be undone later, with what does it and what undoes it. Each one says whether it could be. */
+  async deed(redo: Deed['redo'], undo: Deed['undo']): Promise<void> {
     if (await redo()) {
       this.done.update((deeds) => [...deeds.slice(1 - DEEDS), { redo, undo }]);
       this.undone.set([]);
@@ -324,7 +333,7 @@ export class Table implements OnDestroy {
     return this.change(
       id,
       (token) => ({ ...token, x, y }),
-      ({ version }) => ({ type: 'MOVE_TOKEN', token: id, x, y, version }),
+      ({ token: version }) => ({ type: 'MOVE_TOKEN', token: id, x, y, version }),
     );
   }
 
@@ -332,22 +341,22 @@ export class Table implements OnDestroy {
     return this.change(
       id,
       (token) => ({ ...token, rotation }),
-      ({ version }) => ({ type: 'TURN_TOKEN', token: id, rotation, version }),
+      ({ token: version }) => ({ type: 'TURN_TOKEN', token: id, rotation, version }),
     );
   }
 
-  private putDown(token: TokenView): Promise<boolean> {
-    const { id, name, image, x, y, size, rotation, owner, hidden } = token;
+  putDown(token: TokenView): Promise<boolean> {
+    const { id, creature, x, y, rotation, hidden } = token;
     return this.inTurn(id, {
       command: () =>
         this.said().tokens.has(id)
           ? undefined
-          : { type: 'PUT_TOKEN', id, name, image, x, y, size, rotation, owner, hidden },
+          : { type: 'PUT_TOKEN', id, creature, x, y, rotation, hidden },
       tokens: (tokens) => (tokens.has(id) ? tokens : withOne(tokens, token)),
     });
   }
 
-  private takeAway(id: string): Promise<boolean> {
+  takeAway(id: string): Promise<boolean> {
     return this.inTurn(id, {
       command: () => (this.said().tokens.has(id) ? { type: 'REMOVE_TOKEN', token: id } : undefined),
       tokens: (tokens) => without(tokens, [id]),
@@ -373,21 +382,21 @@ export class Table implements OnDestroy {
   }
 
   /** The screen changes now, and the command goes when the one before has its answer. */
-  private change(
+  change(
     id: string,
     how: (token: TokenView) => TokenView,
-    command: (token: TokenView) => TableCommand,
+    command: (versions: Versions) => TableCommand,
   ): Promise<boolean> {
-    // Always the version of the first time, so that after a cut the server can tell whether somebody was quicker.
-    let version: number | undefined;
+    // Always the ones of the first time, so that after a cut the server can tell whether somebody was quicker.
+    let versions: Versions | undefined;
     const step: Step = {
       command: () => {
         const token = this.said().tokens.get(id);
         if (!token || isTheSame(token, how(token))) {
           return undefined;
         }
-        version ??= token.version;
-        return command({ ...token, version });
+        versions ??= { token: token.version, sheet: token.creature.sheet?.version ?? 0 };
+        return command(versions);
       },
       tokens: (tokens) => {
         const token = tokens.get(id);
@@ -395,6 +404,15 @@ export class Table implements OnDestroy {
       },
     };
     return this.inTurn(id, step);
+  }
+
+  /**
+   * Something about the combat. The screen waits for the answer, which is what everybody else sees. If it is about one
+   * token, it goes after whatever was being done with it.
+   */
+  fight(command: CombatCommand, token?: string): Promise<boolean> {
+    const step: Step = { command: () => command, to: COMBAT };
+    return token === undefined ? this.do(step) : this.inTurn(token, step);
   }
 
   private inTurn(id: string, step: Step): Promise<boolean> {
@@ -419,7 +437,7 @@ export class Table implements OnDestroy {
       return false;
     }
     try {
-      await this.ask(command);
+      await this.ask(command, step.to);
       this.forget(step);
       return true;
     } catch (problem) {
@@ -491,8 +509,8 @@ export class Table implements OnDestroy {
     if (message.type === 'TABLE') {
       const before = this.answer();
       if (before && message.stamp > before.stamp) {
-        const { map, playersDraw, stamp } = message;
-        this.answer.set({ ...before, map, playersDraw, stamp });
+        const { map, playersDraw, healthShown, stamp } = message;
+        this.answer.set({ ...before, map, playersDraw, healthShown, stamp });
         if (map !== before.map) {
           this.followTheTable(map);
         }
@@ -560,8 +578,8 @@ export class Table implements OnDestroy {
     return `/campaigns/${this.campaign}/maps/${this.map()?.id}`;
   }
 
-  private ask(command: TableCommand): Promise<void> {
-    return this.live.ask(this.address(), command);
+  private ask(command: TableCommand | CombatCommand, to = ''): Promise<void> {
+    return this.live.ask(this.address() + to, command);
   }
 
   private explain(problem: unknown): void {
@@ -577,8 +595,16 @@ export class Table implements OnDestroy {
   }
 }
 
-const isTheSame = (one: TokenView, other: TokenView) =>
-  (Object.keys(other) as (keyof TokenView)[]).every((name) => one[name] === other[name]);
+/** Whether a token would be left just as it was. */
+function isTheSame(one: unknown, other: unknown): boolean {
+  if (!isAnObject(one) || !isAnObject(other)) {
+    return one === other;
+  }
+  return Object.keys({ ...one, ...other }).every((name) => isTheSame(one[name], other[name]));
+}
+
+const isAnObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
 
 /** It is only a matter of asking again, so there is nothing to say. */
 const isACut = (problem: unknown) => problem instanceof HttpErrorResponse && problem.status === 0;

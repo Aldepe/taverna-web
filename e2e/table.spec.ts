@@ -35,7 +35,7 @@ test('what the others do is seen at once', async ({ page }) => {
   await expect(page.locator('.label')).toContainText('Sir Aldric');
   await expect(page.locator('.label')).toContainText('Jon');
 
-  const moved = { ...aldric(), x: 1950, y: 1050, size: 1, rotation: 0, hidden: false, version: 1 };
+  const moved = { ...aldric(), x: 1950, y: 1050, version: 1 };
   table.says({ type: 'TOKEN', token: moved });
   table.says({ type: 'TOKEN_LET_GO', token: 'aldric' });
   await expect(
@@ -77,7 +77,10 @@ test('a player draws only when the DM lets them', async ({ page }) => {
   await draw.click({ force: true });
   await expect(page.getByText('Ahora solo dibuja tu DM.')).toBeVisible();
 
-  table.says({ type: 'TABLE', map: '55555555-0000-4000-8000-000000000001', playersDraw: true });
+  table.says({
+    ...{ type: 'TABLE', map: '55555555-0000-4000-8000-000000000001', playersDraw: true },
+    healthShown: { enemies: 'WORD', companions: 'WORD' },
+  });
   await expect(draw).not.toHaveAttribute('aria-disabled');
   await draw.click();
   await page.getByRole('radio', { name: 'Rectángulo' }).check({ force: true });
@@ -100,6 +103,7 @@ test('the DM changes a token, and sees when it was not possible', async ({ page 
   const seat = await table.seat(14, 5);
   await page.mouse.click(seat.x, seat.y);
 
+  await page.getByText('Quién la lleva y cómo es').click();
   await page.getByLabel('La lleva').selectOption('Jon');
   await expect(page.getByRole('button', { name: /^Dragón verde/ })).toHaveAccessibleName(/de Jon$/);
 

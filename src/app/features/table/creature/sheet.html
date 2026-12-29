@@ -1,0 +1,246 @@
+@let it = token();
+@if (it && !table.mine() && !combat.targets()) {
+  @let creature = it.creature;
+  @let known = numbers();
+  <section class="deed" [class.whole]="whole()" [attr.aria-label]="'Ficha: ' + creature.name">
+    <header>
+      <app-portrait [of]="creature" />
+      <div class="who">
+        @if (table.dm()) {
+          <input
+            #name
+            class="name"
+            aria-label="Nombre de la ficha"
+            maxlength="40"
+            [value]="creature.name"
+            (change)="look(it, 'name', name.value.trim() || creature.name, name)"
+            (keydown.enter)="name.blur()"
+          />
+        } @else {
+          <h2>{{ creature.name }}</h2>
+        }
+        <p>{{ bearer(it) }}</p>
+      </div>
+      @if (table.obeys(it)) {
+        <label class="armor" title="Clase de armadura">
+          <span class="spoken">Clase de armadura</span>
+          <svg viewBox="0 0 88 104" aria-hidden="true">
+            <path d="M4 4H84V50Q82 84 44 100Q6 84 4 50Z" />
+          </svg>
+          <input
+            #armor
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="2"
+            placeholder="CA"
+            [value]="inBox('armorClass', known)"
+            (change)="write(it, 'armorClass', armor)"
+          />
+        </label>
+      }
+    </header>
+
+    <div class="health">
+      @if (table.obeys(it)) {
+        @if (creature.health; as health) {
+          @if (health.type === 'NUMBERS') {
+            <b>{{ health.current }}</b>
+            @if (health.temporary) {
+              <em title="Temporales">+{{ health.temporary }}</em>
+            }
+          }
+        }
+        <label>
+          {{ creature.health ? 'de' : 'Puntos de golpe' }}
+          <input
+            #most
+            class="line"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="4"
+            placeholder="?"
+            aria-label="Puntos de golpe máximos"
+            [value]="inBox('maxHealth', known)"
+            (change)="write(it, 'maxHealth', most)"
+          />
+        </label>
+      } @else if (health()) {
+        <b class="word">{{ health() }}</b>
+      }
+      @if (part() !== undefined) {
+        <app-life [part]="part()!" />
+      }
+    </div>
+    @if (table.obeys(it) && creature.health) {
+      <app-strike
+        [who]="creature.name"
+        (struck)="creatures.strike($event.kind, $event.amount, [{ token: it.id, half: false }])"
+      />
+    }
+
+    @if (creature.states.length) {
+      <ul class="states">
+        @for (state of creature.states; track state.condition) {
+          @let about = conditions[state.condition];
+          @let left = combat.turnsLeft(state, it.id);
+          <li>
+            <app-seal [of]="state.condition" [level]="state.level" />
+            <p>
+              <b>{{ about.name }}</b>
+              @if (left) {
+                <small>{{ left === 1 ? 'un asalto más' : left + ' asaltos más' }}</small>
+              }
+              <br />{{ about.what }}
+            </p>
+            @if (table.obeys(it)) {
+              <button
+                type="button"
+                class="quiet"
+                [attr.aria-label]="'Quitar ' + about.name"
+                (click)="creatures.takeStateAway(it.id, state.condition)"
+              >
+                <app-icon name="close" />
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    @if (table.obeys(it)) {
+      <div class="numbers">
+        <label>
+          Iniciativa
+          <input
+            #bonus
+            class="line"
+            autocomplete="off"
+            maxlength="3"
+            [value]="inBox('initiativeBonus', known)"
+            (change)="write(it, 'initiativeBonus', bonus)"
+          />
+        </label>
+        <label>
+          Velocidad
+          <input
+            #speed
+            class="line"
+            autocomplete="off"
+            maxlength="60"
+            placeholder="9 m"
+            [value]="known.speed"
+            (change)="write(it, 'speed', speed)"
+          />
+        </label>
+      </div>
+      <details name="more">
+        <summary>Ponerle un estado</summary>
+        <app-condition-picker [token]="it" />
+      </details>
+    }
+
+    @if (table.dm()) {
+      <details name="more">
+        <summary>Quién la lleva y cómo es</summary>
+        <div class="fields">
+          <label for="token-owner">La lleva</label>
+          <select
+            #owner
+            id="token-owner"
+            (change)="look(it, 'owner', owner.value || undefined, owner)"
+          >
+            <option value="">Solo tú</option>
+            @for (person of players(); track person.account) {
+              <option [value]="person.account" [selected]="person.account === creature.owner">
+                {{ person.name }}
+              </option>
+            }
+          </select>
+          <label for="token-size">Tamaño</label>
+          <select #size id="token-size" (change)="resize(it, +size.value, size)">
+            @for (each of sizes; track each.size) {
+              <option [value]="each.size" [selected]="each.size === creature.size">
+                {{ each.name }}
+              </option>
+            }
+          </select>
+          <label for="token-image">Imagen</label>
+          <select
+            #image
+            id="token-image"
+            (change)="look(it, 'image', image.value || undefined, image)"
+          >
+            <option value="">Su letra</option>
+            @for (each of images.all.value() ?? []; track each.id) {
+              <option [value]="each.id" [selected]="each.id === creature.image">
+                {{ each.name }}
+              </option>
+            }
+          </select>
+          <label for="token-shown">Su vida</label>
+          <select #how id="token-shown" (change)="showHealth(it, how)">
+            <option value="">La ven como la de los demás</option>
+            @for (each of shown; track each.is) {
+              <option [value]="each.is" [selected]="each.is === creature.sheet?.secrets?.shown">
+                Ven: {{ each.name.toLowerCase() }}
+              </option>
+            }
+          </select>
+        </div>
+      </details>
+      <details name="more" [open]="!!creature.sheet?.secrets?.notes">
+        <summary>Apuntes, solo para ti</summary>
+        <textarea
+          #notes
+          class="notes"
+          rows="4"
+          maxlength="4000"
+          [attr.aria-label]="'Apuntes sobre ' + creature.name"
+          [value]="creature.sheet?.secrets?.notes ?? ''"
+          (change)="note(it, notes)"
+        ></textarea>
+      </details>
+      <label class="check">
+        <input #hidden type="checkbox" [checked]="it.hidden" (change)="hide(it, hidden)" />
+        Que no la vean los jugadores
+      </label>
+    }
+
+    <div class="row">
+      @if (table.obeys(it)) {
+        <button
+          type="button"
+          class="quiet turn"
+          aria-label="Girar a la izquierda"
+          title="Girar a la izquierda"
+          (click)="table.turn(it.id, -eighth)"
+        >
+          <app-icon name="left" />
+        </button>
+        <button
+          type="button"
+          class="quiet turn"
+          aria-label="Girar a la derecha"
+          title="Girar a la derecha (R)"
+          (click)="table.turn(it.id, eighth)"
+        >
+          <app-icon name="right" />
+        </button>
+      }
+      @if (table.dm()) {
+        <button type="button" class="quiet" (click)="duplicate(it)">Duplicar</button>
+        <button type="button" class="quiet danger" (click)="combat.remove(it)">Quitar</button>
+      }
+      @if (table.obeys(it) || creature.states.length) {
+        <button
+          type="button"
+          class="quiet more"
+          [attr.aria-expanded]="whole()"
+          (click)="whole.set(!whole())"
+        >
+          {{ whole() ? 'Menos' : 'Más' }}
+        </button>
+      }
+    </div>
+  </section>
+}

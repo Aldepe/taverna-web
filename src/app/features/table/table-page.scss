@@ -6,6 +6,8 @@
   --right: 7.2rem;
   --bottom: 1.7rem;
   --left: 6.6rem;
+  // On the table, what the frieze takes from the top.
+  --over: 0rem;
 
   position: fixed;
   inset: 0;
@@ -22,6 +24,17 @@
   }
 }
 
+// In a combat, the frieze takes the place of the header.
+:host(.fighting) {
+  --top: 12.5rem;
+  --over: 8.4rem;
+
+  @include small {
+    --top: 11.9rem;
+    --over: 8.1rem;
+  }
+}
+
 // The DM has more tools, and in a phone they need two rows.
 :host(.dm) {
   @media (max-width: 33rem) {
@@ -33,50 +46,10 @@
   background: #1a110b;
 }
 
-header {
-  position: absolute;
-  z-index: 1;
-  inset: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 4rem;
-  padding: 0 1.4rem;
-  border-bottom: 6px solid var(--gold);
-  background: var(--stars), linear-gradient(#24499f, var(--lapis-deep));
-  box-shadow:
-    0 1.5px 0 var(--outline),
-    inset 0 -1.5px 0 var(--outline);
-  // The clear sky around the letters must not paint over the gold line.
-  overflow: clip;
-  transition:
-    transform 0.6s cubic-bezier(0.6, 0, 0.3, 1),
-    visibility 0.6s;
-
-  :focus-visible {
-    outline-color: #ffe9a8;
-  }
-}
-
-// A clear bit of sky, so that no star gets in the way.
-.logo,
-header app-theme-switch {
-  border-radius: 8px;
-  background: #1c3b8b;
-  box-shadow: 0 0 12px 12px #1c3b8b;
-}
-
-.logo {
-  color: #ffe9a8;
-  font: 750 2rem/1.2 var(--title-font);
-  text-decoration: none;
-  text-shadow: 0 2px 0 #0f2464;
-}
-
 .title {
   position: absolute;
   z-index: 1;
-  top: 4.45rem;
+  top: calc(var(--top) - 3.55rem);
   right: var(--right);
   left: calc(var(--left) - 1rem);
   display: flex;
@@ -111,11 +84,6 @@ header app-theme-switch {
 
 // On the table the name of the map is on the parchment, and the way back is over the tools.
 :host(.tilted) {
-  header {
-    visibility: hidden;
-    transform: translateY(-110%);
-  }
-
   .title {
     pointer-events: none;
 
@@ -177,7 +145,7 @@ app-view-rail {
   transform: translateX(-50%);
 
   :host(.tilted) & {
-    top: 1rem;
+    top: calc(1rem + var(--over));
   }
 
   // Not over the panel that is open.
@@ -238,11 +206,6 @@ app-view-rail {
 }
 
 @include small {
-  header {
-    height: 3.4rem;
-    padding: 0 0.9rem;
-  }
-
   .top {
     position: absolute;
     z-index: 2;
@@ -250,7 +213,23 @@ app-view-rail {
     display: flex;
     align-items: center;
     gap: 0.8rem;
-    height: calc(var(--top) - 3.4rem - 0.7rem);
+    height: calc(7rem - 3.4rem - 0.7rem);
+  }
+
+  // The way to pass the turn needs the place of the people.
+  :host(.fighting) {
+    .top {
+      top: 8.4rem;
+      right: 3.6rem;
+    }
+
+    app-people {
+      display: none;
+    }
+  }
+
+  :host(.fighting:is(.dm, .turn)) .top {
+    right: 12.4rem;
   }
 
   .title {
@@ -279,7 +258,7 @@ app-view-rail {
   // There is no board for the way back, so it stays here.
   :host(.tilted) {
     .top {
-      top: 0.3rem;
+      top: calc(0.3rem + var(--over));
     }
 
     .title {
@@ -295,7 +274,7 @@ app-view-rail {
     }
 
     .notices {
-      top: 4rem;
+      top: calc(4rem + var(--over));
     }
   }
 

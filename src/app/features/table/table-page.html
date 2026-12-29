@@ -1,7 +1,8 @@
-<header>
-  <a class="logo" routerLink="/">Taverna</a>
-  <app-theme-switch />
-</header>
+@if (combat.on()) {
+  <app-frieze (sought)="board.seek($event)" />
+} @else {
+  <app-heading />
+}
 
 <main>
   <div class="top">
@@ -41,8 +42,14 @@
       @case ('grid') {
         <app-grid-panel />
       }
+      @case ('combat') {
+        <app-combat-panel />
+      }
+      @case ('several') {
+        <app-several-panel />
+      }
     }
-    <app-token-card />
+    <app-creature-sheet />
     <app-view-rail (zoomed)="board.zoom($event)" (all)="board.showAll()" />
 
     @if (!table.map()) {
@@ -62,6 +69,8 @@
 
   <!-- It is the last one, so that nobody has to go through all the tokens to get to the tools. -->
   <app-board #board />
+
+  <app-your-turn />
 
   <div class="notices">
     @if (table.status() === 'lost' && !table.problem()) {

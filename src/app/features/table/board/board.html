@@ -24,22 +24,19 @@
 </div>
 
 <div class="frame" aria-hidden="true"></div>
-<div class="far blur" aria-hidden="true"></div>
+@if (!combat.on()) {
+  <!-- The frieze would be over it, and it is the one that costs more to paint. -->
+  <div class="far blur" aria-hidden="true"></div>
+}
 <div class="near blur" aria-hidden="true"></div>
 
-<div class="captions" aria-hidden="true">
-  @for (tag of tags(); track tag.key) {
-    <span #label class="label" [style.--owner]="tag.colour">
-      {{ tag.name }}
-      @if (tag.by) {
-        <i>{{ tag.by }}</i>
-      }
-    </span>
-  }
-  @if (measured(); as it) {
-    <span #ruler class="ruler">{{ it.text }}</span>
-  }
-</div>
+<app-captions
+  #captions
+  [stage]="stage()"
+  [room]="room"
+  [hovered]="hovered()"
+  [measured]="measured()"
+/>
 
 @if (writing()) {
   <input
