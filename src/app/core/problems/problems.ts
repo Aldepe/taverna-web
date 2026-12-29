@@ -34,11 +34,20 @@ export const WORDS: Record<Reason, string> = {
 
 /** Why a rule of the server refused something, if that is what happened. */
 export function reasonOf(error: unknown): Reason | undefined {
-  if (!(error instanceof HttpErrorResponse)) {
-    return undefined;
-  }
-  const reason = (error.error as { reason?: string } | null)?.reason;
+  const reason = error instanceof HttpErrorResponse ? bodyOf(error)?.reason : undefined;
   return reason !== undefined && Object.hasOwn(WORDS, reason) ? (reason as Reason) : undefined;
+}
+
+/** In the requests that expect no answer, Angular leaves what the server says as plain text. */
+function bodyOf({ error }: HttpErrorResponse): { reason?: string } | null {
+  if (typeof error !== 'string') {
+    return error as { reason?: string } | null;
+  }
+  try {
+    return JSON.parse(error) as { reason?: string } | null;
+  } catch {
+    return null;
+  }
 }
 
 /** What went wrong, said to a person. */
