@@ -2,12 +2,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, resource } from '@angular/core';
 import { Api } from '../../core/api/api';
 import { getStatus } from '../../core/api/functions';
-import { ProblemDetail, StatusResponse } from '../../core/api/models';
+import { StatusResponse } from '../../core/api/models';
 
 export type ServerState =
   | { kind: 'checking' }
   | { kind: 'working'; details: StatusResponse }
-  | { kind: 'not-ready'; reason: string }
+  | { kind: 'not-ready' }
   | { kind: 'unreachable' };
 
 /** Whether the server works. The page only has to show it. */
@@ -36,9 +36,6 @@ export class ServerStatus {
 
 /** Only a 503 comes from the server itself. Anything else means that nobody answered. */
 function explain(error: Error): ServerState {
-  if (error instanceof HttpErrorResponse && error.status === 503) {
-    const problem = error.error as ProblemDetail | null;
-    return { kind: 'not-ready', reason: problem?.detail ?? '' };
-  }
-  return { kind: 'unreachable' };
+  const answered = error instanceof HttpErrorResponse && error.status === 503;
+  return { kind: answered ? 'not-ready' : 'unreachable' };
 }

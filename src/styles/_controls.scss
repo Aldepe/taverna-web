@@ -1,0 +1,122 @@
+button,
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.1rem;
+  padding: 0 1.8rem;
+  overflow: hidden;
+  border: 3px solid var(--gold);
+  border-radius: 3px;
+  outline: 1.5px solid var(--outline);
+  color: var(--on-lapis);
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0.6rem,
+      var(--lapis) 1.7rem calc(100% - 1.7rem),
+      transparent calc(100% - 0.6rem)
+    ),
+    var(--stars) 2px 8px / 64px,
+    linear-gradient(#24499f, #173282);
+  font: 700 1.2rem/1.15 var(--text-font);
+  text-align: center;
+  text-decoration: none;
+  text-shadow: 0 1px 3px var(--lapis-deep);
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    filter 0.15s;
+
+  // A ray of light over the gold.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 40%, #ffe9a8bb 50%, transparent 60%);
+    transform: translateX(-110%);
+    pointer-events: none;
+  }
+
+  &:hover::after {
+    transform: translateX(110%);
+    transition: transform 0.7s;
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--red);
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    filter: saturate(0.35);
+    cursor: default;
+
+    &::after {
+      display: none;
+    }
+  }
+}
+
+// For what is not the main thing to do here.
+button.quiet {
+  min-height: 2.75rem;
+  padding: 0 0.15rem;
+  margin-inline: -0.15rem;
+  border: 0;
+  outline: 0;
+  color: var(--blue);
+  background: none;
+  text-decoration: underline;
+  text-shadow: none;
+  text-underline-offset: 0.2em;
+
+  &::after {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--red);
+    outline-offset: 0;
+  }
+
+  // Something goes away for ever.
+  &.danger {
+    color: var(--red);
+  }
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+}
+
+// Actions side by side, or one under the other when they do not fit.
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.2rem;
+}
+
+// A sheet that lies on the page: an invitation, a question, a form.
+.deed {
+  padding: 1.2rem 1.4rem;
+  border: 2px solid var(--line);
+  background: var(--field);
+  box-shadow:
+    inset 0 0 0 4px var(--field),
+    inset 0 0 0 5.5px var(--gold);
+}
+
+// Below a form: where else somebody may want to go.
+.after {
+  display: grid;
+  gap: 0.6rem;
+  color: var(--soft);
+}

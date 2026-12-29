@@ -1,0 +1,30 @@
+<h2>Dónde has entrado</h2>
+@if (sessions.error(); as error) {
+  <p role="alert">{{ explain(error) }}</p>
+} @else if (sessions.hasValue()) {
+  <ul>
+    @for (session of sessions.value(); track session.id) {
+      <li>
+        <span>
+          <strong>{{ browserName(session.browser) }}</strong>
+          <small>
+            @if (session.current) {
+              Este dispositivo, desde el {{ session.signedInAt | date: "d 'de' MMMM" }}
+            } @else {
+              Última vez el {{ session.lastUsedAt | date: "d 'de' MMMM, H:mm" }}
+            }
+          </small>
+        </span>
+        @if (!session.current) {
+          <button type="button" class="quiet danger" (click)="close(session.id)">Cerrar</button>
+        }
+      </li>
+    }
+  </ul>
+  @if (sessions.value().length > 1) {
+    <button type="button" class="quiet danger" (click)="closeOthers()">
+      Cerrar todas menos esta
+    </button>
+  }
+}
+<p role="alert">{{ problem() }}</p>

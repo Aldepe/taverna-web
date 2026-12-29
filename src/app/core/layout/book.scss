@@ -1,0 +1,103 @@
+:host {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  padding: 0.5rem max(3vw, 1rem);
+  border-bottom: 6px solid var(--gold);
+  background: var(--stars), linear-gradient(#24499f, var(--lapis-deep));
+  box-shadow:
+    0 1.5px 0 var(--outline),
+    inset 0 -1.5px 0 var(--outline);
+  // The clear sky around the letters must not paint over the gold line.
+  overflow: clip;
+  view-transition-name: header;
+}
+
+// A clear bit of sky, so that no star gets in the way of the letters.
+.logo,
+.tools {
+  border-radius: 8px;
+  background: #1c3b8b;
+  box-shadow: 0 0 12px 12px #1c3b8b;
+}
+
+.logo {
+  color: #ffe9a8;
+  font: 750 2.35rem/1.2 var(--title-font);
+  text-decoration: none;
+  text-shadow: 0 2px 0 #0f2464;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.me {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  color: var(--on-lapis);
+  text-decoration: none;
+
+  app-shield {
+    flex: none;
+    width: 2.5rem;
+    transition: transform 0.3s;
+  }
+
+  &:hover app-shield {
+    transform: rotate(-6deg) scale(1.08);
+  }
+}
+
+.name {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+header :focus-visible {
+  outline-color: #ffe9a8;
+}
+
+.sheet {
+  position: relative;
+  width: 100%;
+  max-width: 74rem;
+  margin: 0 auto;
+  padding: 1.9rem max(3vw, 1.1rem) 4rem 8.5rem;
+}
+
+app-vine {
+  left: 1.5rem;
+}
+
+@media (max-width: 47.5rem) {
+  .logo {
+    font-size: 2rem;
+  }
+
+  .name {
+    display: none;
+  }
+
+  .sheet {
+    padding: 1.25rem 1rem 3rem 3.6rem;
+  }
+
+  app-vine {
+    left: 0.25rem;
+  }
+}

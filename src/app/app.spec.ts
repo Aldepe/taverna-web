@@ -1,24 +1,17 @@
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { RouterTestingHarness } from '@angular/router/testing';
-import { appConfig } from './app.config';
+import { open, PretendServer } from '../testing/pretend-server';
 
-describe('the routes', () => {
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [...appConfig.providers, provideHttpClient(), provideHttpClientTesting()],
-    });
+describe('the addresses', () => {
+  const server = () => new PretendServer().on('GET /api/v1/session', { firstAccount: false });
+
+  it('that do not exist say so', async () => {
+    const web = await open(server(), '/something/that/does/not/exist');
+
+    expect(web.text()).toContain('Esta página está en blanco');
   });
 
-  for (const address of ['/', '/something/that/does/not/exist']) {
-    it(`open the status of the server from ${address}`, async () => {
-      const harness = await RouterTestingHarness.create(address);
-      TestBed.inject(HttpTestingController).expectOne('/api/v1/status');
+  it('of an invitation without its secret explain what is missing', async () => {
+    const web = await open(server(), '/unirse');
 
-      expect(TestBed.inject(Router).url).toBe('/');
-      expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Server status');
-    });
-  }
+    expect(web.text()).toContain('A este enlace le falta el final.');
+  });
 });

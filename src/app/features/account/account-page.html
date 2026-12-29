@@ -1,0 +1,16 @@
+@if (account(); as me) {
+  <div class="top written">
+    <app-shield [name]="me.name" [seed]="me.id" />
+    <div>
+      <h1>{{ me.name }}</h1>
+      <p>{{ me.email }}</p>
+    </div>
+    <button type="button" (click)="leave()">Cerrar sesión</button>
+  </div>
+  <div class="parts">
+    <app-name-form class="written" [style.--order]="1" />
+    <app-open-sessions class="written" [style.--order]="2" />
+    <app-password-form class="written" [style.--order]="3" />
+    <app-delete-account class="written" [style.--order]="4" />
+  </div>
+}
