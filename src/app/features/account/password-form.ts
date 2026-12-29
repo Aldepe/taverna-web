@@ -1,11 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormField, FormRoot, required } from '@angular/forms/signals';
-import { Api } from '../../core/api/api';
-import { changePassword } from '../../core/api/functions';
 import { NEW_PASSWORD_HINT, newPassword } from '../../shared/access/new-password';
 import { FormProblem } from '../../shared/forms/form-problem';
 import { sendingForm } from '../../shared/forms/sending-form';
 import { TextField } from '../../shared/forms/text-field';
+import { OwnAccount } from './own-account';
 
 @Component({
   selector: 'app-password-form',
@@ -37,7 +36,7 @@ import { TextField } from '../../shared/forms/text-field';
   `,
 })
 export class PasswordForm {
-  private readonly api = inject(Api);
+  private readonly account = inject(OwnAccount);
   protected readonly hint = NEW_PASSWORD_HINT;
   protected readonly saved = signal(false);
 
@@ -47,10 +46,9 @@ export class PasswordForm {
       required(path.currentPassword, { message: 'Escribe la contraseña que tienes ahora.' });
       newPassword(path.newPassword);
     },
-
-    async (body) => {
+    async (passwords) => {
       this.saved.set(false);
-      await this.api.invoke(changePassword, { body });
+      await this.account.changePassword(passwords);
       this.form().reset({ currentPassword: '', newPassword: '' });
       this.saved.set(true);
     },

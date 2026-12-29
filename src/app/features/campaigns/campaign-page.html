@@ -55,9 +55,7 @@
         <app-invitation-deed
           class="written"
           [style.--order]="it.members.length + 1"
-          [campaign]="it.id"
           [invitation]="it.invitation"
-          (changed)="campaign.reload()"
         />
       }
     </section>

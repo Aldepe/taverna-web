@@ -4,12 +4,7 @@ import { WORDS } from '../../core/problems/problems';
 import { FormProblem } from '../../shared/forms/form-problem';
 import { sendingForm } from '../../shared/forms/sending-form';
 import { TextField } from '../../shared/forms/text-field';
-
-/** What somebody writes about a campaign, both when it begins and later. */
-export interface CampaignText {
-  name: string;
-  description: string;
-}
+import { CampaignText } from './campaigns';
 
 @Component({
   selector: 'app-campaign-form',

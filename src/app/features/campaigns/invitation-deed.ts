@@ -1,21 +1,11 @@
 import { DatePipe } from '@angular/common';
-import {
-  Component,
-  computed,
-  ElementRef,
-  inject,
-  input,
-  output,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { FormField, FormRoot } from '@angular/forms/signals';
-import { Api } from '../../core/api/api';
-import { cancelInvitation, createInvitation } from '../../core/api/functions';
 import { InvitationResponse } from '../../core/api/models';
 import { explain } from '../../core/problems/problems';
 import { FormProblem } from '../../shared/forms/form-problem';
 import { sendingForm } from '../../shared/forms/sending-form';
+import { OpenCampaign } from './open-campaign';
 
 /** The link that the DM sends to the players. There is only one for each campaign. */
 @Component({
@@ -25,11 +15,9 @@ import { sendingForm } from '../../shared/forms/sending-form';
   styleUrl: './invitation-deed.scss',
 })
 export class InvitationDeed {
-  readonly campaign = input.required<string>();
   readonly invitation = input<InvitationResponse>();
-  readonly changed = output();
 
-  private readonly api = inject(Api);
+  private readonly open = inject(OpenCampaign);
   private readonly link = viewChild<ElementRef<HTMLInputElement>>('link');
 
   protected readonly copied = signal(false);
@@ -45,10 +33,8 @@ export class InvitationDeed {
     signal({ people: '5', days: '7' }),
     () => undefined,
     async ({ people, days }) => {
-      const body = { people: Number(people), days: Number(days) };
-      await this.api.invoke(createInvitation, { id: this.campaign(), body });
+      await this.open.invite({ people: Number(people), days: Number(days) });
       this.copied.set(false);
-      this.changed.emit();
     },
   );
 
@@ -67,11 +53,10 @@ export class InvitationDeed {
   protected async cancel(): Promise<void> {
     this.problem.set('');
     try {
-      await this.api.invoke(cancelInvitation, { id: this.campaign() });
+      await this.open.cancelInvitation();
       this.copied.set(false);
     } catch (error) {
       this.problem.set(explain(error));
     }
-    this.changed.emit();
   }
 }

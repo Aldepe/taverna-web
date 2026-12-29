@@ -1,13 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormField, FormRoot, required } from '@angular/forms/signals';
 import { Router } from '@angular/router';
-import { Api } from '../../core/api/api';
-import { deleteAccount } from '../../core/api/functions';
-import { Session } from '../../core/session/session';
 import { Dialog } from '../../shared/dialog/dialog';
 import { FormProblem } from '../../shared/forms/form-problem';
 import { sendingForm } from '../../shared/forms/sending-form';
 import { TextField } from '../../shared/forms/text-field';
+import { OwnAccount } from './own-account';
 
 @Component({
   selector: 'app-delete-account',
@@ -41,17 +39,14 @@ import { TextField } from '../../shared/forms/text-field';
   `,
 })
 export class DeleteAccount {
-  private readonly api = inject(Api);
-  private readonly session = inject(Session);
+  private readonly account = inject(OwnAccount);
   private readonly router = inject(Router);
 
   protected readonly form = sendingForm(
     signal({ password: '' }),
     (path) => required(path.password, { message: 'Escribe tu contraseña.' }),
-
-    async (body) => {
-      await this.api.invoke(deleteAccount, { body });
-      this.session.forget();
+    async ({ password }) => {
+      await this.account.delete(password);
       await this.router.navigateByUrl('/entrar', { replaceUrl: true });
     },
     (form) => ({ WRONG_PASSWORD: form.password }),

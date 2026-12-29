@@ -1,11 +1,10 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { email, FormField, FormRoot, required } from '@angular/forms/signals';
-import { Api } from '../../core/api/api';
-import { requestAccount } from '../../core/api/functions';
 import { WORDS } from '../../core/problems/problems';
 import { FormProblem } from '../forms/form-problem';
 import { sendingForm } from '../forms/sending-form';
 import { TextField } from '../forms/text-field';
+import { Access } from './access';
 import { LookAtYourMail } from './look-at-your-mail';
 
 /** Asks for the message that opens a new account. */
@@ -35,7 +34,7 @@ import { LookAtYourMail } from './look-at-your-mail';
 export class RequestLink {
   readonly invitation = input<string>();
 
-  private readonly api = inject(Api);
+  private readonly access = inject(Access);
   protected readonly sentTo = signal('');
 
   protected readonly form = sendingForm(
@@ -44,9 +43,8 @@ export class RequestLink {
       required(path.email, { message: 'Escribe tu correo.' });
       email(path.email, { message: WORDS.EMAIL_NOT_VALID });
     },
-
     async ({ email }) => {
-      await this.api.invoke(requestAccount, { body: { email, invitation: this.invitation() } });
+      await this.access.askForAccount(email, this.invitation());
       this.sentTo.set(email);
     },
     (form) => ({ EMAIL_NOT_VALID: form.email }),

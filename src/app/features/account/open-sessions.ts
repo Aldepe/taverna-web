@@ -1,9 +1,8 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, resource, signal } from '@angular/core';
-import { Api } from '../../core/api/api';
-import { closeOtherSessions, closeSession, listSessions } from '../../core/api/functions';
+import { Component, inject, signal } from '@angular/core';
 import { explain } from '../../core/problems/problems';
 import { browserName } from './browser-name';
+import { OwnAccount } from './own-account';
 
 @Component({
   selector: 'app-open-sessions',
@@ -35,28 +34,27 @@ import { browserName } from './browser-name';
   `,
 })
 export class OpenSessions {
-  private readonly api = inject(Api);
+  private readonly account = inject(OwnAccount);
 
   protected readonly browserName = browserName;
   protected readonly explain = explain;
   protected readonly problem = signal('');
-  protected readonly sessions = resource({ loader: () => this.api.invoke(listSessions) });
+  protected readonly sessions = this.account.sessions;
 
   protected close(id: string): Promise<void> {
-    return this.andLookAgain(() => this.api.invoke(closeSession, { id }));
+    return this.orExplain(this.account.closeSession(id));
   }
 
   protected closeOthers(): Promise<void> {
-    return this.andLookAgain(() => this.api.invoke(closeOtherSessions));
+    return this.orExplain(this.account.closeOtherSessions());
   }
 
-  private async andLookAgain(action: () => Promise<void>): Promise<void> {
+  private async orExplain(change: Promise<void>): Promise<void> {
     this.problem.set('');
     try {
-      await action();
+      await change;
     } catch (error) {
       this.problem.set(explain(error));
     }
-    this.sessions.reload();
   }
 }
