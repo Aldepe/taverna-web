@@ -1,0 +1,6 @@
+/// Phones, and tablets that are held upright: the tools go under the map, near the thumbs.
+@mixin small {
+  @media (max-width: 52rem), (max-height: 34rem) {
+    @content;
+  }
+}
