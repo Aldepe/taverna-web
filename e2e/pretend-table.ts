@@ -2,16 +2,13 @@ import { expect, Page } from '@playwright/test';
 import { CombatCommand, CombatView, TokenView } from '../src/app/core/api/models';
 import { forOthers, PretendCombat } from '../src/testing/pretend-combat';
 import { pretendToken } from '../src/testing/pretend-token';
-import { Command, Judge, PretendStomp } from '../src/testing/stomp';
+import { PretendStory } from '../src/testing/pretend-story';
+import { Command, Judge } from '../src/testing/stomp';
+import { jon, people, showPictures } from './pretend-campaign';
+import { connect, PretendCable } from './pretend-live';
 import { Answers, campaign, nerea, pretend } from './pretend-taverna';
 
-export const jon: Person = { id: '33333333-0000-4000-8000-000000000003', name: 'Jon' };
-
-const people = [
-  { account: nerea.id, name: nerea.name, dm: true, here: true },
-  { account: jon.id, name: jon.name, dm: false, here: true },
-  { account: '44444444-0000-4000-8000-000000000004', name: 'Oier', dm: false, here: false },
-];
+export { jon, PICTURE } from './pretend-campaign';
 
 interface Person {
   id: string;
@@ -23,12 +20,6 @@ const COLUMNS = 24;
 const ROWS = 15;
 const coast = '55555555-0000-4000-8000-000000000001';
 const cave = '55555555-0000-4000-8000-000000000002';
-
-/** Any picture is good enough, because what is on it does not matter here. */
-export const PICTURE = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAFCAIAAAD38zoCAAAAEUlEQVR42mPI6vHAihjoIAEAJ/kxsZSwCGUAAAAASUVORK5CYII=',
-  'base64',
-);
 
 /** In the middle of a square, counting them from 1. */
 const middle = (square: number) => (square - 0.5) * 100;
@@ -49,8 +40,7 @@ export class PretendTable {
   readonly waiting = pretendToken('waiting', 'Téa', { owner: jon.id, points: 24, most: 31 });
   /** Says why a command is refused, or nothing. */
   judge: Judge = () => undefined;
-  private stomp?: PretendStomp;
-  private cable?: { close: (options: { code: number }) => Promise<void> };
+  private live?: PretendCable;
   private stamp = 1;
   private readonly tokens: Map<string, TokenView>;
   private readonly combat: PretendCombat;
@@ -61,6 +51,7 @@ export class PretendTable {
     tokens: TokenView[],
     combat: CombatView | undefined,
     onTable: string | undefined,
+    readonly story: PretendStory,
   ) {
     this.tokens = new Map(tokens.map((each) => [each.id, each]));
     this.combat = new PretendCombat(this.tokens);
@@ -85,31 +76,21 @@ export class PretendTable {
   }
 
   async open(): Promise<void> {
-    await pretend(this.page, this.answers);
-    await this.page.route('**/api/v1/images/**', (route) =>
-      route.fulfill({ body: PICTURE, contentType: 'image/png' }),
-    );
-    await this.page.routeWebSocket('**/api/v1/live', (socket) => {
-      this.cable = socket;
-      const stomp = new PretendStomp(
-        (text) => socket.send(text),
-        (command, address) => this.obey(command, address),
-        () => stomp.says({ type: 'PEOPLE', people }),
-      );
-      this.stomp = stomp;
-      socket.onMessage((text) => stomp.receive(String(text)));
-    });
+    await pretend(this.page, this.answers, this.story);
+    await showPictures(this.page);
+    this.live = await connect(this.page, people, (command, address) => this.obey(command, address));
+    this.story.tell = this.live.says;
     await this.page.goto(`/campanas/${campaign.id}/mesa`);
     await expect(this.page.getByRole('button', { name: 'Medir' })).toBeVisible();
   }
 
   /** Something that the others do. */
   says(message: object): void {
-    this.stomp!.says({ map: coast, stamp: ++this.stamp, by: jon.id, ...message });
+    this.live!.says({ map: coast, stamp: ++this.stamp, by: jon.id, ...message });
   }
 
   cut(): Promise<void> {
-    return this.cable!.close({ code: 1011 });
+    return this.live!.cut();
   }
 
   /** Where a square is seen while the whole map is on the page. */
@@ -205,9 +186,16 @@ export async function sitDown(
     tokens = [],
     combat,
     empty = false,
-  }: { me?: Person; tokens?: TokenView[]; combat?: CombatView; empty?: boolean } = {},
+    story = new PretendStory(me.id, me === nerea),
+  }: {
+    me?: Person;
+    tokens?: TokenView[];
+    combat?: CombatView;
+    empty?: boolean;
+    story?: PretendStory;
+  } = {},
 ): Promise<PretendTable> {
-  const table = new PretendTable(page, me, tokens, combat, empty ? undefined : coast);
+  const table = new PretendTable(page, me, tokens, combat, empty ? undefined : coast, story);
   await table.open();
   return table;
 }
