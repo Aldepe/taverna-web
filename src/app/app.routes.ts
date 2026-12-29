@@ -4,7 +4,7 @@ import { signedIn, signedOut } from './core/session/guards';
 /** Each feature is a separate file that the browser only downloads when it is opened. */
 export const routes: Routes = [
   // Before the others, because an empty path would also fit in them and show a page with nothing inside.
-  { path: '', pathMatch: 'full', redirectTo: 'cuenta' },
+  { path: '', pathMatch: 'full', redirectTo: 'campanas' },
   {
     path: '',
     loadComponent: () => import('./core/layout/gate').then((m) => m.Gate),
@@ -26,12 +26,31 @@ export const routes: Routes = [
         title: 'Recuperar la contraseña · Taverna',
         loadComponent: () => import('./features/access/password-page').then((m) => m.PasswordPage),
       },
+      {
+        path: 'unirse',
+        title: 'Una invitación · Taverna',
+        loadComponent: () => import('./features/campaigns/join-page').then((m) => m.JoinPage),
+      },
     ],
   },
   {
     path: '',
     loadComponent: () => import('./core/layout/book').then((m) => m.Book),
     children: [
+      {
+        path: 'campanas',
+        title: 'Mis campañas · Taverna',
+        canActivate: [signedIn],
+        loadComponent: () =>
+          import('./features/campaigns/campaigns-page').then((m) => m.CampaignsPage),
+      },
+      {
+        path: 'campanas/:id',
+        title: 'Campaña · Taverna',
+        canActivate: [signedIn],
+        loadComponent: () =>
+          import('./features/campaigns/campaign-page').then((m) => m.CampaignPage),
+      },
       {
         path: 'cuenta',
         title: 'Tu cuenta · Taverna',

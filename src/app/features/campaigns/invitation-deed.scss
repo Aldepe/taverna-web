@@ -1,0 +1,63 @@
+section {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.copy {
+  display: flex;
+  gap: 0.7rem;
+}
+
+input,
+select {
+  width: 100%;
+  min-width: 0;
+  min-height: 3.1rem;
+  padding: 0 0.8rem;
+  border: 2px solid var(--line);
+  border-radius: 2px;
+  color: var(--ink);
+  background: var(--page);
+  font: 500 1.25rem var(--text-font);
+
+  &:focus {
+    outline: 3px solid var(--blue);
+    outline-offset: 0;
+  }
+}
+
+input {
+  font:
+    500 1.05rem ui-monospace,
+    Consolas,
+    monospace;
+  text-overflow: ellipsis;
+}
+
+.about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.limits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.8rem 1rem;
+
+  label {
+    font-weight: 700;
+  }
+
+  select {
+    margin-top: 0.2rem;
+  }
+}
+
+.warning {
+  color: var(--red);
+  font-weight: 700;
+  line-height: 1.3;
+}
