@@ -279,6 +279,10 @@ export class Board {
     }
     const canvas = document.createElement('canvas');
     let stage: Stage;
+    if (!('WebGL2RenderingContext' in window)) {
+      this.cannotDraw.set(true);
+      return;
+    }
     try {
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       stage = new Stage(canvas, tableImages, still);

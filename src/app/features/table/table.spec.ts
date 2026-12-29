@@ -292,6 +292,21 @@ describe('after losing the connection', () => {
     expect(live.commands.at(-1)).toMatchObject({ type: 'DRAW', id: 'other' });
   });
 
+  it('asks again for what did not arrive, although it is connected', async () => {
+    const { server, live, table, place } = await sit();
+    const lost = refuses(0);
+    server.on('GET /api/v1/campaigns/7/maps/coast', lost);
+    live.cut();
+    await vi.waitFor(() => expect(table.status()).toBe('open'));
+    await settle();
+    expect(place()).toEqual([150, 250]);
+
+    const now = { ...coast, tokens: [{ ...aldric, x: 750 }], stamp: 40 };
+    server.on('GET /api/v1/campaigns/7/maps/coast', now);
+    await vi.waitFor(() => expect(place()).toEqual([750, 250]), 3000);
+    expect(table.problem()).toBeUndefined();
+  });
+
   it('sends what was left before anything new', async () => {
     const { live, table } = await sit();
     live.cut();

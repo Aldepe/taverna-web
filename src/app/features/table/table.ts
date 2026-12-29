@@ -37,6 +37,8 @@ interface Deed {
 const CARRY_EVERY = 50;
 const STILL_HERE_EVERY = 20_000;
 const DEEDS = 50;
+/** Before asking again for what did not arrive, in milliseconds. */
+const AGAIN = 1_000;
 
 /**
  * The table of a campaign. It puts together what the server has said and what this person is doing: whatever is refused
@@ -108,6 +110,8 @@ export class Table implements OnDestroy {
   private readonly turns = new Map<string, Promise<boolean>>();
   /** After a cut, what was left without an answer goes before anything new. */
   private catchingUp = Promise.resolve();
+  /** What had been sent, or was going to be, when the connection was lost. */
+  private readonly lost = new Set<Step>();
   private lastCarry = 0;
   private carryLater?: ReturnType<typeof setTimeout>;
 
@@ -419,7 +423,9 @@ export class Table implements OnDestroy {
       this.forget(step);
       return true;
     } catch (problem) {
-      if (!(problem instanceof ConnectionLost)) {
+      if (problem instanceof ConnectionLost) {
+        this.lost.add(step);
+      } else {
         this.forget(step);
         this.explain(problem);
       }
@@ -427,9 +433,9 @@ export class Table implements OnDestroy {
     }
   }
 
-  /** Whatever had no answer when the connection was lost, if it was not done before losing it. */
+  /** If it was done before losing the connection, there is nothing left to ask. */
   private async sendAgain(): Promise<void> {
-    for (const step of this.steps()) {
+    for (const step of this.steps().filter((each) => this.lost.delete(each))) {
       await this.finish(step);
     }
   }
@@ -540,6 +546,13 @@ export class Table implements OnDestroy {
       } else if (!isACut(problem) || !this.answer()) {
         this.failure.set(problem);
       }
+      if (isACut(problem) && this.status() === 'open') {
+        // The connection is there, so it is not going to come back and ask by itself.
+        await new Promise((done) => setTimeout(done, AGAIN));
+        if (load === this.loads) {
+          await this.load();
+        }
+      }
     }
   }
 
@@ -567,5 +580,5 @@ export class Table implements OnDestroy {
 const isTheSame = (one: TokenView, other: TokenView) =>
   (Object.keys(other) as (keyof TokenView)[]).every((name) => one[name] === other[name]);
 
-/** The connection will come back and ask again, so there is nothing to say. */
+/** It is only a matter of asking again, so there is nothing to say. */
 const isACut = (problem: unknown) => problem instanceof HttpErrorResponse && problem.status === 0;

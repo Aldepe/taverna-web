@@ -18,6 +18,8 @@ const SIGNED_OUT = 4401;
 const HEARTBEAT = 3_000;
 const FIRST_RETRY = 400;
 const LONGEST_RETRY = 6_000;
+/** How long the question about the session can hold back the connection. */
+const PATIENCE = 3_000;
 
 /** Opens the connection. The tests put another one here. */
 export const LIVE_SOCKET = new InjectionToken<() => IStompSocket>('LIVE_SOCKET', {
@@ -68,11 +70,14 @@ export class Live implements OnDestroy {
   }
 
   /** Asks for something and waits until it is done. If it cannot be, the promise says why. */
-  ask(destination: string, body: object = {}): Promise<void> {
-    const { client } = this;
-    if (!client?.connected) {
-      return Promise.reject(new ConnectionLost());
-    }
+  ask(destination: string, body: object): Promise<void> {
+    // Being connected is not enough. Until it is inside, whoever asks does not know yet what has changed.
+    return this.now() === 'open' && this.client?.connected
+      ? this.send(this.client, destination, body)
+      : Promise.reject(new ConnectionLost());
+  }
+
+  private send(client: Client, destination: string, body: object = {}): Promise<void> {
     return new Promise((done, failed) => {
       const command = newId();
       this.waiting.set(command, (problem) => (problem ? failed(problem) : done()));
@@ -105,7 +110,8 @@ export class Live implements OnDestroy {
   private async introduce(client: Client): Promise<void> {
     if (this.now() === 'lost') {
       try {
-        if (!(await this.session.isStillOpen())) {
+        const unknown = new Promise<boolean>((done) => setTimeout(done, PATIENCE, true));
+        if (!(await Promise.race([this.session.isStillOpen(), unknown]))) {
           this.signOut();
           return;
         }
@@ -127,7 +133,7 @@ export class Live implements OnDestroy {
       this.messages.next(JSON.parse(body) as LiveMessage),
     );
     try {
-      await this.ask(`/campaigns/${campaign}/enter`);
+      await this.send(client, `/campaigns/${campaign}/enter`);
       this.now.set('open');
       this.inside.next();
     } catch (problem) {

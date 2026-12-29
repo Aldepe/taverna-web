@@ -27,6 +27,12 @@ The map is where people will spend most of the time. Three tables were built wit
 
 The page is for playing and the model is for enjoying it, and choosing only one meant losing something. With a library made for flat drawings, such as PixiJS, the model would be impossible and the web would load a second engine: 149 kB compressed, against the 131 of this table with Three.js, which were mostly there already.
 
+## How it goes
+
+On a PC without a graphics card of its own, with 150 tokens, the page is drawn 60 times each second and the model 50. With 500, which is as many as a map accepts, the page is still fine and the model goes down to 10, so a battle like that is for the page.
+
+When a device falls behind, it is asked for fewer pixels, and in the end for no shadows. It is not asked for more again until the page is opened another time.
+
 ## What it costs
 
 - Three.js brings nothing for flat drawings. Lines with a thickness, knowing which token is under the finger or writing a text are ours.

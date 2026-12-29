@@ -12,7 +12,7 @@ A token has to follow the finger without waiting for anybody. But the server dec
 - The screen shows two things put together: what the server has said, and what this person is doing and has not been answered yet.
 - When the answer is yes, the second one disappears because it is already in the first. When it is no, it also disappears, so the token goes back by itself to where it really is, and a message says why.
 - Nothing is copied from one to the other. That is why there is no way for them to disagree for ever.
-- While the connection is lost, the map can be looked at but not touched, and a notice says so. When it comes back, the whole map is asked for again (decision 0008 of `taverna-api`).
+- While the connection is lost, a notice says so and nobody can take a token in the hand. When it comes back, the whole map is asked for again (decision 0008 of `taverna-api`), and what had no answer is sent another time before anything new.
 - Undoing is another command: moving the token back, or drawing the line again. The server treats it like any other, with the same rules.
 - The state is in a service with signals, as in the rest of the web (0001). The drawing of the map only reads it.
 

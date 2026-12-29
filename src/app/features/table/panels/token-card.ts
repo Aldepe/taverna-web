@@ -18,7 +18,7 @@ import { Tools } from '../tools';
 
 const EIGHTH = 45;
 
-type Changes = Partial<Pick<TokenView, 'name' | 'owner' | 'image' | 'size' | 'hidden'>>;
+type Editable = 'name' | 'owner' | 'image' | 'size' | 'hidden';
 
 /** What is known about the token that is chosen, and what can be done with it. */
 @Component({
@@ -29,14 +29,13 @@ type Changes = Partial<Pick<TokenView, 'name' | 'owner' | 'image' | 'size' | 'hi
     @if (token && !table.mine()) {
       <section class="deed" [class.whole]="whole()" [attr.aria-label]="'Ficha: ' + token.name">
         @if (table.dm()) {
-          <!-- After asking for a change, each control goes back to how the token still is. It changes with it. -->
           <input
             #name
             class="name"
             aria-label="Nombre de la ficha"
             maxlength="40"
             [value]="token.name"
-            (change)="rename(token, name.value.trim()); name.value = token.name"
+            (change)="edit(token, 'name', name.value.trim() || token.name, name)"
             (keydown.enter)="name.blur()"
           />
           <div class="fields">
@@ -44,9 +43,7 @@ type Changes = Partial<Pick<TokenView, 'name' | 'owner' | 'image' | 'size' | 'hi
             <select
               #owner
               id="token-owner"
-              (change)="
-                edit(token, { owner: owner.value || undefined }); owner.value = token.owner ?? ''
-              "
+              (change)="edit(token, 'owner', owner.value || undefined, owner)"
             >
               <option value="">Solo tú</option>
               @for (person of players(); track person.account) {
@@ -56,11 +53,7 @@ type Changes = Partial<Pick<TokenView, 'name' | 'owner' | 'image' | 'size' | 'hi
               }
             </select>
             <label for="token-size">Tamaño</label>
-            <select
-              #size
-              id="token-size"
-              (change)="resize(token, +size.value); size.value = '' + token.size"
-            >
+            <select #size id="token-size" (change)="resize(token, +size.value, size)">
               @for (each of sizes; track each.size) {
                 <option [value]="each.size" [selected]="each.size === token.size">
                   {{ each.name }}
@@ -71,9 +64,7 @@ type Changes = Partial<Pick<TokenView, 'name' | 'owner' | 'image' | 'size' | 'hi
             <select
               #image
               id="token-image"
-              (change)="
-                edit(token, { image: image.value || undefined }); image.value = token.image ?? ''
-              "
+              (change)="edit(token, 'image', image.value || undefined, image)"
             >
               <option value="">Su letra</option>
               @for (each of images.all.value() ?? []; track each.id) {
@@ -88,7 +79,7 @@ type Changes = Partial<Pick<TokenView, 'name' | 'owner' | 'image' | 'size' | 'hi
               #hide
               type="checkbox"
               [checked]="token.hidden"
-              (change)="edit(token, { hidden: hide.checked }); hide.checked = token.hidden"
+              (change)="edit(token, 'hidden', hide.checked, hide)"
             />
             Que no la vean los jugadores
           </label>
@@ -281,19 +272,26 @@ export class TokenCard {
     return owner === this.table.me() ? 'Es tuya.' : `La lleva ${this.table.nameOf(owner)}.`;
   }
 
-  protected edit({ id }: TokenView, changes: Changes): void {
-    void this.table.edit(id, changes);
-  }
-
-  protected rename(token: TokenView, name: string): void {
-    if (name && name !== token.name) {
-      this.edit(token, { name });
+  /** If it cannot be, the control has to say again what the token is like, and not what somebody wanted. */
+  protected async edit<K extends Editable>(
+    { id }: TokenView,
+    what: K,
+    value: TokenView[K],
+    control: HTMLInputElement | HTMLSelectElement,
+  ): Promise<void> {
+    if (!(await this.table.edit(id, { [what]: value }))) {
+      const now = this.table.tokens().get(id)?.[what];
+      if (control instanceof HTMLInputElement && control.type === 'checkbox') {
+        control.checked = !!now;
+      } else {
+        control.value = String(now ?? '');
+      }
     }
   }
 
   /** A big one goes between the squares, so it may have to move a little. */
-  protected resize(token: TokenView, size: number): void {
-    this.edit(token, { size });
+  protected resize(token: TokenView, size: number, control: HTMLSelectElement): void {
+    void this.edit(token, 'size', size, control);
     const place = snap(this.table.map()!.grid, token, size);
     if (place.x !== token.x || place.y !== token.y) {
       this.table.move(token.id, place);

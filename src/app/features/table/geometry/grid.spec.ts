@@ -1,5 +1,5 @@
 import { GridView } from '../../../core/api/models';
-import { distance, gridFromMark, next, snap, squareAt } from './grid';
+import { distance, freePlace, gridFromMark, next, snap, squareAt } from './grid';
 
 const squares: GridView = { kind: 'SQUARE', size: 100, x: 0, y: 0, visible: true, feet: 5 };
 const rows: GridView = { ...squares, kind: 'HEX_ROWS' };
@@ -84,5 +84,22 @@ describe('the grid that a map has printed', () => {
     const { x, y } = gridFromMark(rows, { x: 0, y: 0 }, { x: 300, y: 300 });
 
     expect({ x, y }).toEqual({ x: 50, y: 50 });
+  });
+});
+
+describe('a free place', () => {
+  it('is the nearest one that nobody has', () => {
+    const middle = { x: 550, y: 550 };
+    const around = (ring: number) =>
+      [-1, 0, 1].flatMap((x) =>
+        [-1, 0, 1].map((y) => ({ x: 550 + x * 100 * ring, y: 550 + y * 100 * ring })),
+      );
+
+    expect(freePlace(squares, middle, [])).toEqual(middle);
+    expect(freePlace(squares, { x: 520, y: 590 }, [])).toEqual(middle);
+    const next = freePlace(squares, middle, [middle]);
+    expect(Math.max(Math.abs(next.x - 550), Math.abs(next.y - 550))).toBe(100);
+    const far = freePlace(squares, middle, around(1));
+    expect(Math.max(Math.abs(far.x - 550), Math.abs(far.y - 550))).toBe(200);
   });
 });
