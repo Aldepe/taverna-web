@@ -1,12 +1,4 @@
-// Plain on purpose: the look of Taverna is still to be chosen.
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
-}
+@use './styles/colors';
+@use './styles/page';
+@use './styles/controls';
+@use './styles/page-turn';
