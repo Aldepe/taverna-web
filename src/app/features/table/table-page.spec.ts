@@ -1,4 +1,5 @@
 import { open, PretendServer, refuses } from '../../../testing/pretend-server';
+import { PretendStory } from '../../../testing/pretend-story';
 import { pretendToken } from '../../../testing/pretend-token';
 
 const nerea = { id: 'nerea', email: 'nerea@example.com', name: 'Nerea' };
@@ -37,7 +38,8 @@ async function sit({ as = nerea, empty = false, playersDraw = false } = {}) {
       { id: 'coast', name: 'La costa', image: 'i' },
       { id: 'cave', name: 'La cueva', image: 'c' },
     ])
-    .on(`GET ${here}/token-images`, [{ id: 'skull', name: 'Esqueleto' }]);
+    .on(`GET ${here}/token-images`, [{ id: 'skull', name: 'Esqueleto' }])
+    .tells('7', new PretendStory(as.id, dm));
   const web = await open(server, '/campanas/7/mesa');
   const { live } = server;
   await vi.waitFor(() => expect(web.has('Mover') || web.text().includes('No se puede')).toBe(true));

@@ -5,7 +5,10 @@
   --top: 8rem;
   --right: 7.2rem;
   --bottom: 1.7rem;
-  --left: 6.6rem;
+  // What the script of the DM takes from the left, or from the bottom of a phone.
+  --script: 0rem;
+  --sheet: 0rem;
+  --left: calc(6.6rem + var(--script));
   // On the table, what the frieze takes from the top.
   --over: 0rem;
 
@@ -24,6 +27,11 @@
   }
 }
 
+// While there is a scene, the map is behind it and nobody can reach it.
+.play {
+  display: contents;
+}
+
 // In a combat, the frieze takes the place of the header.
 :host(.fighting) {
   --top: 12.5rem;
@@ -39,6 +47,23 @@
 :host(.dm) {
   @media (max-width: 33rem) {
     --bottom: 7.5rem;
+  }
+}
+
+// The map and everything around it make room for the script.
+:host(.scripted) {
+  --script: clamp(20rem, 29vw, 26rem);
+
+  // There is no room for the tools too, so they come back when the script is put away.
+  @include small {
+    --script: 0rem;
+    --sheet: 54dvh;
+    --bottom: calc(1rem + var(--sheet));
+
+    app-toolbar,
+    app-view-rail {
+      display: none;
+    }
   }
 }
 

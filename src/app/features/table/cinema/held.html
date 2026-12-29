@@ -1,0 +1,50 @@
+<!-- Each thing comes in by itself, although there was another one before. -->
+@for (each of [it()]; track each.piece ?? each.page) {
+  @let page = cover();
+  @let part = piece();
+  @if (page) {
+    <article [class.letter]="page.kind === 'DOCUMENT' && !part" [class.framed]="!!picture()">
+      @if (picture(); as image) {
+        <img [src]="address(image)" [alt]="part?.title || theirTitle(page)" />
+        <h2>{{ part ? part.title : theirTitle(page) }}</h2>
+      } @else if (page.kind === 'DOCUMENT' && !part) {
+        <h2>{{ theirTitle(page) }}</h2>
+      } @else {
+        <header>
+          @if (part?.kind === 'SECRET') {
+            <app-wax [broken]="true" />
+          } @else {
+            <app-emblem [of]="page" />
+          }
+          <div>
+            <p class="over">{{ part?.title ? theirTitle(page) : kind().one }}</p>
+            <h2>{{ part?.title || theirTitle(page) }}</h2>
+          </div>
+        </header>
+      }
+      @for (text of texts(); track text.id) {
+        @if (text.picture; as image) {
+          <img [src]="address(image)" [alt]="text.title || 'Una imagen'" />
+        } @else {
+          <app-marked [text]="text.text" />
+        }
+      }
+      @if (goals().length) {
+        <ul>
+          @for (goal of goals(); track goal.id) {
+            <li [class.done]="goal.done">
+              <app-icon [name]="goal.done ? 'check' : 'aim'" />
+              <span
+                >{{ goal.title }}<span class="spoken">{{ goal.done ? ', hecho' : '' }}</span></span
+              >
+            </li>
+          }
+        </ul>
+      }
+      @if (story.whisper(part ?? page); as whisper) {
+        <p class="aside">{{ whisper }}</p>
+      }
+    </article>
+  }
+}
+<button #button type="button" (click)="put.emit()">Dejarlo</button>

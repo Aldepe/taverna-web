@@ -1,0 +1,110 @@
+<section aria-label="Guion">
+  <header>
+    @if (scene(); as scene) {
+      <div class="scene">
+        <button
+          type="button"
+          class="quiet step"
+          aria-label="Escena anterior"
+          [disabled]="place() <= 0"
+          (click)="step(-1)"
+        >
+          <app-icon name="previous" />
+        </button>
+        <div>
+          <p>
+            @if (session(); as session) {
+              <span class="session">{{ session.title }} · </span>
+            }
+            Escena {{ place() + 1 }} de {{ way().length }} ·
+            <a
+              [href]="'/campanas/' + story.campaign + '/pagina/' + scene.id"
+              target="_blank"
+              rel="noopener"
+              >Editar<span class="spoken"> la escena en otra pestaña</span></a
+            >
+          </p>
+          <h2>{{ scene.title }}</h2>
+        </div>
+        <button
+          type="button"
+          class="quiet step"
+          aria-label="Escena siguiente"
+          [disabled]="place() === way().length - 1"
+          (click)="step(1)"
+        >
+          <app-icon name="next" />
+        </button>
+        <app-menu label="Ir a otra escena, o terminar" icon="menu">
+          <ng-template let-close="close">
+            <div class="scenes">
+              @for (group of groups(); track $index) {
+                <h3>{{ group.name }}</h3>
+                @for (each of group.scenes; track each.id) {
+                  <button
+                    type="button"
+                    class="choice"
+                    [attr.aria-current]="each.id === at() ? true : null"
+                    (click)="at.set(each.id); close()"
+                  >
+                    {{ each.title }}
+                  </button>
+                }
+              }
+            </div>
+            @if (session()) {
+              <button type="button" class="choice end" (click)="endSession(); close()">
+                Terminar la sesión
+              </button>
+            }
+          </ng-template>
+        </app-menu>
+      </div>
+      @if (isOnScreen()) {
+        <p class="on">En pantalla</p>
+      } @else {
+        <button type="button" class="present" (click)="present()">
+          Poner en pantalla
+          <small>{{ scene.backstage?.playersTitle || scene.title }}</small>
+        </button>
+      }
+    } @else {
+      <h2>Guion</h2>
+    }
+    @if (!story.stage().scene) {
+      <button
+        type="button"
+        class="quiet close"
+        aria-label="Guardar el guion"
+        title="Guardar el guion"
+        (click)="tools.openScript(false)"
+      >
+        <app-icon name="close" />
+      </button>
+    }
+  </header>
+
+  <div class="pieces" tabindex="0" role="region" aria-label="Lo que hay en la escena">
+    @for (piece of pieces(); track piece.id) {
+      <app-script-piece [piece]="piece" [page]="at()!" [class]="piece.kind" />
+    } @empty {
+      <p class="empty">
+        @if (scene()) {
+          No hay nada escrito en esta escena.
+        } @else {
+          Todavía no has preparado ninguna escena. Se escriben en
+          <a [routerLink]="['/campanas', story.campaign]">la página de la campaña</a>.
+        }
+      </p>
+    }
+  </div>
+
+  @if (story.stage().scene) {
+    <footer>
+      <button type="button" class="present" (click)="toTheMap()">
+        Ir al mapa
+        <small>{{ destination() }}</small>
+      </button>
+    </footer>
+  }
+</section>

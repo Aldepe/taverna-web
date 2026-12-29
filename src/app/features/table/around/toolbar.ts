@@ -50,6 +50,15 @@ const PANELS: readonly { panel: Panel & ('combat' | 'bag' | 'maps' | 'grid'); na
     </div>
     @if (table.dm()) {
       <div role="group" aria-label="Para el DM">
+        <button
+          type="button"
+          aria-label="Guion"
+          data-name="Guion"
+          [attr.aria-expanded]="tools.script()"
+          (click)="tools.openScript(!tools.script())"
+        >
+          <app-icon name="page" />
+        </button>
         @for (each of panels; track each.panel) {
           <button
             type="button"
