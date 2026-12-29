@@ -1,0 +1,122 @@
+@let it = cover();
+
+<article>
+  <header>
+    <app-emblem [of]="it" [drawn]="it.kind !== 'PERSON'" />
+    <div>
+      <p class="over">
+        {{ kind().one }}
+        @if (parent(); as parent) {
+          · <a [routerLink]="story.way(parent.id)">{{ parent.title }}</a>
+        }
+      </p>
+      <h1>{{ it.title }}</h1>
+      <p class="meta">
+        @if (it.heldOn; as day) {
+          <span>{{ longDay(day) }}</span>
+        }
+        @if (it.kind === 'QUEST' && it.status; as status) {
+          <span class="status" [class]="status">{{ statuses[status] }}</span>
+        }
+        @if (it.aside) {
+          <span class="aside"><app-icon name="eye" /> No lo sabéis todos</span>
+        }
+      </p>
+    </div>
+  </header>
+
+  @if (it.picture && it.kind !== 'PERSON') {
+    <img class="picture" [src]="address(it.picture)" [alt]="'Imagen de ' + it.title" />
+  }
+
+  @if (goals().length) {
+    <h2>Objetivos</h2>
+    <ul class="goals">
+      @for (goal of goals(); track goal.id) {
+        <li [class.done]="goal.done">
+          <app-icon [name]="goal.done ? 'check' : 'aim'" />
+          <span
+            >{{ goal.title }}<span class="spoken">{{ goal.done ? ', hecho' : '' }}</span></span
+          >
+        </li>
+      }
+    </ul>
+  }
+
+  @for (piece of rest(); track piece.id) {
+    <section [class]="piece.kind">
+      @switch (piece.kind) {
+        @case ('SECRET') {
+          <app-wax [broken]="true" />
+          <div>
+            @if (piece.title) {
+              <h2>{{ piece.title }}</h2>
+            }
+            <app-marked [text]="piece.text" [way]="story.way" />
+          </div>
+        }
+        @case ('PICTURE') {
+          <figure>
+            <img [src]="address(piece.picture!)" [alt]="piece.title || 'Una imagen'" />
+            @if (piece.title) {
+              <figcaption>{{ piece.title }}</figcaption>
+            }
+          </figure>
+        }
+        @case ('LINK') {
+          @if (other(piece); as other) {
+            <a class="card" [routerLink]="story.way(other.id)">
+              <app-emblem [of]="other" />
+              <span>
+                <strong>{{ other.title }}</strong>
+                <small>{{ kinds[other.kind].one }}</small>
+              </span>
+            </a>
+          }
+        }
+        @default {
+          <app-marked [text]="piece.text" [way]="story.way" />
+        }
+      }
+      @if (piece.aside) {
+        <p class="aside"><app-icon name="eye" /> Esto no lo sabéis todos</p>
+      }
+    </section>
+  }
+
+  @if (answer()?.page?.guests?.length) {
+    <h2>Quién vino</h2>
+    <ul class="guests">
+      @for (guest of answer()!.page.guests; track guest) {
+        <li>
+          <app-shield [name]="story.nameOf(guest)" [seed]="guest" /> {{ story.nameOf(guest) }}
+        </li>
+      }
+    </ul>
+  }
+
+  @if (inside().length) {
+    <h2>{{ it.kind === 'PLACE' ? 'Aquí dentro' : 'Lo que ha pasado' }}</h2>
+    <ul class="inside">
+      @for (each of inside(); track each.id) {
+        <li>
+          <a class="card" [routerLink]="story.way(each.id)">
+            <app-emblem [of]="each" />
+            <strong>{{ each.title }}</strong>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (mentions().length) {
+    <p class="mentions">
+      Sale en
+      @for (each of mentions(); track each.id) {
+        <a [routerLink]="story.way(each.id)">{{ each.title }}</a>{{ $last ? '.' : ', ' }}
+      }
+    </p>
+  }
+
+  <app-page-notes [page]="it.id" />
+</article>

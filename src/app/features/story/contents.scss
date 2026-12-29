@@ -1,0 +1,309 @@
+:host {
+  display: block;
+  overflow: hidden auto;
+  border-right: 2px solid var(--gold);
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
+  scrollbar-width: thin;
+  view-transition-name: contents;
+}
+
+nav {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.2rem 0 2.5rem 1.4rem;
+}
+
+.name {
+  margin-right: 1.2rem;
+  color: var(--red);
+  font: 750 1.55rem/1.1 var(--title-font);
+  text-decoration: none;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.button {
+  min-height: 2.6rem;
+  margin-right: 1.4rem;
+  padding: 0 1rem;
+  font-size: 1.1rem;
+}
+
+h2 {
+  margin-bottom: 0.3rem;
+  font-size: 1.15rem;
+  color: var(--soft);
+}
+
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.act {
+  margin-bottom: 0.6rem;
+
+  > .line {
+    padding-left: 0;
+    color: var(--soft);
+    font-style: italic;
+  }
+}
+
+.chapters {
+  display: grid;
+  gap: 0.35rem;
+
+  // So that something can be left in it when it is empty.
+  &:empty {
+    min-height: 0.4rem;
+  }
+}
+
+.chapter {
+  display: grid;
+  grid-template-columns: 1.9rem minmax(0, 1fr);
+  align-items: baseline;
+}
+
+.number {
+  justify-content: flex-start;
+  min-height: 1.9rem;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  outline: 0;
+  color: var(--red);
+  background: none;
+  font: 800 1.05rem/1.2 var(--title-font);
+  text-shadow: none;
+
+  &::after {
+    display: none;
+  }
+
+  &[aria-expanded='false'] {
+    opacity: 0.7;
+    text-decoration: underline dotted;
+    text-underline-offset: 0.2em;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--red);
+    outline-offset: 0;
+  }
+}
+
+.line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.9rem;
+  padding: 0.1rem 0.9rem 0.15rem 0;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+
+  &.CHAPTER {
+    font-weight: 700;
+  }
+
+  .title {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+
+  app-icon {
+    flex: none;
+    width: 1rem;
+    color: var(--soft);
+  }
+
+  &:hover .title {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  // A ribbon over the page that is open.
+  &.open {
+    color: #fff8e2;
+    background: linear-gradient(90deg, #a01f18, #b8291f);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 0.6rem) 50%, 100% 100%, 0 100%);
+    font-weight: 700;
+
+    app-icon {
+      margin-right: 0.4rem;
+      color: inherit;
+    }
+  }
+
+  &.open.CHAPTER,
+  &.open.ACT {
+    margin-left: -0.4rem;
+    padding-left: 0.4rem;
+  }
+}
+
+.grip {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 100%;
+  opacity: 0;
+  cursor: grab;
+  touch-action: none;
+
+  .line:hover & {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    opacity: 0.6;
+  }
+}
+
+.scenes {
+  margin-left: 0.45rem;
+  border-left: 2px solid color-mix(in srgb, var(--ink) 22%, transparent);
+
+  .line {
+    padding-left: 1.2rem;
+
+    // How far the DM has got with it. For the players all of them are the same.
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0.65rem;
+      left: -0.4rem;
+      width: 0.65rem;
+      height: 0.65rem;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      background: var(--page);
+    }
+
+    &.open {
+      clip-path: polygon(0.5rem 0, 100% 0, calc(100% - 0.6rem) 50%, 100% 100%, 0.5rem 100%);
+    }
+  }
+
+  .grip {
+    right: auto;
+    left: -1.75rem;
+  }
+
+  .READY .line::before {
+    background: #2f8a49;
+  }
+
+  .DONE .line::before {
+    background: #2b57bd;
+  }
+}
+
+.live {
+  flex: none;
+  padding: 0 0.45rem;
+  border-radius: 99px;
+  color: #1f1a14;
+  background: #f0cf7a;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.more,
+.add button {
+  min-height: 1.9rem;
+  font-size: 1.05rem;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.more {
+  margin-left: 1.6rem;
+}
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-top: 0.3rem;
+}
+
+.sections {
+  margin-right: 1.2rem;
+  padding-top: 0.7rem;
+  border-top: 2px solid var(--gold);
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 2.3rem;
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover span {
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+    }
+
+    &.open {
+      color: var(--red);
+      font-weight: 700;
+    }
+  }
+
+  app-icon {
+    width: 1.65rem;
+    padding: 0.2rem;
+    border-radius: 3px;
+    color: #fff8e2;
+  }
+
+  span {
+    flex: 1;
+  }
+
+  small {
+    color: var(--soft);
+    font-size: 1.05rem;
+  }
+}
+
+// Something that is on its way to another place, and where it would be left.
+.lifted {
+  position: relative;
+  z-index: 2;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+[data-drop] {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 1rem -2px 0;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--blue);
+  }
+
+  &[data-drop='before']::after {
+    inset: -2px 1rem auto 0;
+  }
+}

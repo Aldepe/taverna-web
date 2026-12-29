@@ -1,0 +1,238 @@
+@use './leaf' as *;
+
+:host {
+  @include leaf;
+}
+
+.row {
+  @include row;
+}
+
+header {
+  @include head;
+}
+
+h1 app-line {
+  width: 100%;
+}
+
+.face {
+  flex: none;
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 50%;
+  outline: 0;
+  background: none;
+
+  &::after {
+    display: none;
+  }
+
+  &:hover {
+    transform: rotate(-3deg) scale(1.03);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--red);
+    outline-offset: 4px;
+  }
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  margin-top: 0.4rem;
+
+  // How far it has got, as a small ribbon.
+  select {
+    min-height: 2.2rem;
+    padding: 0 0.5rem 0.1rem 0.8rem;
+    border: 2px solid transparent;
+    border-radius: 99px;
+    color: #fff8e2;
+    background: #1e3f90;
+    font-size: 1.1rem;
+    font-weight: 700;
+
+    option {
+      color: var(--ink);
+      background: var(--field);
+    }
+  }
+
+  .DRAFT {
+    border-color: var(--soft);
+    color: var(--ink);
+    background: none;
+  }
+
+  .READY,
+  .OPEN {
+    background: #2a663b;
+  }
+
+  .FAILED {
+    background: #7a3b16;
+  }
+}
+
+.saving {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--soft);
+  font-size: 1.1rem;
+  font-weight: 600;
+
+  &.saved {
+    color: var(--green);
+  }
+
+  &.waiting,
+  &.rejected {
+    color: var(--red);
+  }
+
+  app-icon {
+    width: 1.2rem;
+  }
+}
+
+.margin {
+  min-width: 0;
+}
+
+aside,
+footer {
+  font-size: 1.15rem;
+  line-height: 1.3;
+
+  h2,
+  label,
+  .field > span {
+    display: block;
+    color: var(--red);
+    font: 700 1.1rem/1.3 var(--text-font);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 3rem;
+  margin-top: 1.8rem;
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.2rem;
+  }
+}
+
+aside {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  margin-top: 1rem;
+
+  @media (min-width: 40rem) and (max-width: #{$wide - 0.01rem}) {
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 0.9rem 1.6rem;
+  }
+
+  @include with-margin {
+    margin-top: 0.2rem;
+  }
+
+  select,
+  input {
+    width: 100%;
+    min-height: 2.4rem;
+    font-size: 1.1rem;
+  }
+
+  app-line {
+    width: 100%;
+    font-weight: 600;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 4.6rem;
+    margin-bottom: 0.3rem;
+    border: 2px solid var(--outline);
+    outline: 2px solid var(--gold);
+    object-fit: cover;
+  }
+}
+
+.group {
+  margin-top: 1.6rem;
+
+  h2 {
+    font-size: 1.4rem;
+  }
+
+  .quiet {
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // The margin is for the notes, and here there are none.
+  @include with-margin {
+    margin-right: 18.1rem;
+  }
+}
+
+.adder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.2rem;
+  margin-top: 1.6rem;
+  padding-top: 0.5rem;
+  border-top: 1.5px dashed var(--soft);
+  color: var(--soft);
+  font-weight: 600;
+
+  @include with-margin {
+    margin-right: 18.1rem;
+  }
+}
+
+// Something that is on its way to another place, and where it would be left.
+.lifted {
+  z-index: 4;
+  opacity: 0.85;
+  background: var(--page);
+  box-shadow: 0 10px 24px #0006;
+  pointer-events: none;
+}
+
+[data-drop]::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 -0.7rem;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--blue);
+}
+
+[data-drop='before']::after {
+  inset: -0.7rem 0 auto;
+}

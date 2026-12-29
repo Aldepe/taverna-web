@@ -15,6 +15,7 @@ import { appConfig } from '../app/app.config';
 import { LIVE_SOCKET } from '../app/core/live/live';
 import { Reason } from '../app/core/problems/problems';
 import { PretendLive } from './pretend-live';
+import { PretendStory } from './pretend-story';
 
 type Answer = (body: unknown) => unknown;
 
@@ -29,6 +30,7 @@ export class PretendServer implements HttpBackend {
   /** What happens in the campaigns while they are open. */
   readonly live = new PretendLive();
   private readonly answers = new Map<string, Answer>();
+  private story?: { of: string; it: PretendStory };
 
   readonly providers: (Provider | EnvironmentProviders)[] = [
     ...appConfig.providers,
@@ -42,6 +44,22 @@ export class PretendServer implements HttpBackend {
     return this;
   }
 
+  /** The story of a campaign, which is asked about whatever the test does not answer by itself. */
+  tells(campaign: string, story: PretendStory): this {
+    this.story = { of: `/api/v1/campaigns/${campaign}`, it: story };
+    story.tell = (message) => this.live.says(message);
+    return this;
+  }
+
+  private inTheStory(what: string, body: unknown): Answer | undefined {
+    const { of = '?', it } = this.story ?? {};
+    const answer = what.includes(of) ? it?.answer(what.replace(of, ''), body) : undefined;
+    const refused = answer?.refused;
+    return (
+      answer && (refused ? refuses(refused.status, refused.reason as Reason) : () => answer.body)
+    );
+  }
+
   handle(request: HttpRequest<unknown>): Observable<HttpEvent<unknown>> {
     const what = `${request.method} ${request.url}`;
     return defer(() => {
@@ -50,7 +68,7 @@ export class PretendServer implements HttpBackend {
         // The real one does the same: that answer brings the cookie that every change has to show.
         return throwError(() => new HttpErrorResponse({ status: 403 }));
       }
-      const answer = this.answers.get(what);
+      const answer = this.answers.get(what) ?? this.inTheStory(what, request.body);
       if (!answer) {
         throw new Error(`The test did not expect ${what}`);
       }
