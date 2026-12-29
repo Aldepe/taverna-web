@@ -1,0 +1,13 @@
+<img [src]="picture()" alt="" />
+<canvas #canvas [class.seen]="seen()" aria-hidden="true"></canvas>
+@if (able()) {
+  <button type="button" [attr.aria-label]="label()" [title]="label()" (click)="toggle()">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      @if (wanted()) {
+        <path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" />
+      } @else {
+        <path d="M8 4.6 19 12 8 19.4z" />
+      }
+    </svg>
+  </button>
+}

@@ -8,8 +8,12 @@
   position: sticky;
   top: 0;
   height: 100dvh;
-  padding: 1.6rem 0 1.6rem 1.6rem;
+  padding: calc(1.6rem + 25px) 25px calc(1.6rem + 25px) calc(1.6rem + 25px);
   view-transition-name: picture;
+
+  app-duel {
+    height: 100%;
+  }
 
   // The gilded frame, with a red line between two of ink.
   &::after {
@@ -71,7 +75,7 @@ main {
   .picture {
     position: relative;
     height: 17.5rem;
-    padding: 0.75rem 0.75rem 0;
+    padding: calc(0.75rem + 17px) calc(0.75rem + 17px) 17px;
 
     &::after {
       inset: 0.75rem 0.75rem 0;
