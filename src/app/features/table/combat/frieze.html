@@ -65,6 +65,7 @@
           type="button"
           class="next"
           aria-keyshortcuts="T"
+          title="Pasar el turno (T)"
           [disabled]="!combat.ready()"
           (click)="combat.next()"
         >
@@ -75,7 +76,13 @@
       <app-end-combat>Terminar</app-end-combat>
     } @else {
       @if (combat.isMyTurn()) {
-        <button type="button" class="next" aria-keyshortcuts="T" (click)="combat.next()">
+        <button
+          type="button"
+          class="next"
+          aria-keyshortcuts="T"
+          title="Pasar el turno (T)"
+          (click)="combat.next()"
+        >
           Terminar turno
         </button>
       }

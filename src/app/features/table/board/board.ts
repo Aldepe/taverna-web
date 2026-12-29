@@ -10,10 +10,9 @@ import {
   signal,
   untracked,
   viewChild,
-  viewChildren,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { BlowKind, BlowView, TableMessage, TokenView } from '../../../core/api/models';
+import { TableMessage, TokenView } from '../../../core/api/models';
 import { newId } from '../../../core/new-id';
 import { Theme } from '../../../core/theme/theme';
 import { Combat } from '../combat/combat';
@@ -30,23 +29,9 @@ import { colourOf, newCreature, nextName, ringOf } from '../token-look';
 import { Tools } from '../tools';
 import { type Pick } from '../panels/bag-panel';
 import { Actions, Measured, TAP } from './actions';
+import { Captions, Room } from './captions';
 import { Action, Gestures } from './gestures';
 import { tableImages } from './table-images';
-
-/** A name over the map, for as long as somebody is interested in it, or the points that somebody has just lost. */
-interface Tag {
-  key: string | number;
-  name: string;
-  colour: string;
-  /** Who has it in the hand. */
-  by?: string;
-  /** What is known of its health. */
-  health?: string;
-  points?: BlowKind;
-  /** It goes with a token, or it stays in a place. */
-  token?: string;
-  place?: Place;
-}
 
 const ARROWS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
@@ -57,10 +42,6 @@ const ARROWS: Record<string, [number, number]> = {
 
 /** How much each step of the buttons and of the keyboard brings the map nearer. */
 const NEARER = 0.72;
-/** How long it is said who has pointed, in milliseconds. */
-const POINTED = 2_100;
-/** How long the points that somebody has lost or got back go up, in milliseconds. */
-const FLOATING = 1_500;
 const EIGHTH = 45;
 /** How near the edge one has to be to go on, and how much the map moves each time, in pixels. */
 const EDGE = 40;
@@ -79,6 +60,7 @@ const DRESS: Dress = {
 /** The map, with everything that can be done on it. */
 @Component({
   selector: 'app-board',
+  imports: [Captions],
   templateUrl: './board.html',
   styleUrl: './board.scss',
   host: { '[class.tilted]': 'tools.tilted()' },
@@ -92,11 +74,10 @@ export class Board {
   private readonly surface = viewChild.required<ElementRef<HTMLElement>>('surface');
   private readonly aroundPage = viewChild.required<ElementRef<HTMLElement>>('aroundPage');
   private readonly aroundTable = viewChild.required<ElementRef<HTMLElement>>('aroundTable');
-  private readonly labels = viewChildren<ElementRef<HTMLElement>>('label');
-  private readonly ruler = viewChild<ElementRef<HTMLElement>>('ruler');
+  private readonly captions = viewChild.required(Captions);
   private readonly words = viewChild<ElementRef<HTMLInputElement>>('words');
 
-  private readonly stage = signal<Stage | undefined>(undefined);
+  protected readonly stage = signal<Stage | undefined>(undefined);
   private actions?: Actions;
   private gestures?: Gestures;
   private closed = false;
@@ -108,11 +89,8 @@ export class Board {
   /** Where a text is being written. */
   protected readonly writing = signal<Place | undefined>(undefined);
   protected readonly said = signal('');
-  private readonly hovered = signal<string | undefined>(undefined);
+  protected readonly hovered = signal<string | undefined>(undefined);
   private readonly dragging = signal(false);
-  /** The ones that are only there for a moment. */
-  private readonly passing = signal<readonly Tag[]>([]);
-  private passed = 0;
   private readonly tries = signal(0);
   private shows = 0;
 
@@ -133,30 +111,6 @@ export class Board {
       return 'aiming';
     }
     return this.dragging() ? 'dragging' : this.hovered() ? 'over' : '';
-  });
-
-  protected readonly tags = computed<Tag[]>(() => {
-    const [hands, targets] = [this.table.hands(), this.combat.targets()];
-    const chosen = targets?.keys() ?? [this.tools.chosen()?.id];
-    const shown = new Set([...hands.keys(), ...chosen, this.hovered()]);
-    // Whoever carries one knows which one it is, and the ruler goes there.
-    shown.delete(this.table.mine()?.token);
-    const names = this.tokens()
-      .filter(({ id }) => shown.has(id))
-      .map((token): Tag => {
-        const { id, creature } = token;
-        const by = hands.get(id)?.by;
-        return {
-          ...{ key: id, token: id, name: creature.name, colour: ringOf(token) },
-          by: by && by !== this.table.me() ? this.table.nameOf(by) : undefined,
-          health: targets?.has(id)
-            ? targets.get(id) === 'half'
-              ? 'la mitad'
-              : 'todo el daño'
-            : healthOf(creature),
-        };
-      });
-    return [...names, ...this.passing()];
   });
 
   constructor() {
@@ -190,10 +144,8 @@ export class Board {
     });
     afterRenderEffect(() => this.words()?.nativeElement.focus({ preventScroll: true }));
     afterRenderEffect(() => {
-      this.tags();
-      this.measured();
       this.writing();
-      untracked(() => this.follow());
+      untracked(() => this.placeWords());
     });
     this.table.news.pipe(takeUntilDestroyed()).subscribe((news) => this.tell(news));
   }
@@ -347,7 +299,10 @@ export class Board {
         setTimeout(() => void this.start(), 300);
       }
     });
-    stage.drawn = () => this.follow();
+    stage.drawn = () => {
+      this.captions().follow();
+      this.placeWords();
+    };
     this.actions = new Actions({
       ...{ stage, table: this.table, tools: this.tools },
       grid: () => this.map()!.grid,
@@ -422,6 +377,8 @@ export class Board {
     return this.leftBy(this.tools.tilted() ? this.aroundTable() : this.aroundPage());
   }
 
+  protected readonly room = (): Room => ({ ...this.size(), margins: this.margins() });
+
   private size(): { width: number; height: number } {
     const { clientWidth: width, clientHeight: height } = this.surface().nativeElement;
     return { width, height };
@@ -441,49 +398,16 @@ export class Board {
     }
   }
 
-  /** The names and the ruler go with what they are about, so they move each time that something is drawn. */
-  private follow(): void {
-    const stage = this.stage();
-    if (!stage) {
-      return;
-    }
-    const tags = this.tags();
-    this.labels().forEach(({ nativeElement }, i) => {
-      const at = tags[i] && this.over(stage, tags[i]);
-      nativeElement.hidden = !at;
-      if (at) {
-        nativeElement.style.transform = `translate(${at.x}px, ${at.y}px) translate(-50%, -100%)`;
-      }
-    });
-    const [ruler, measured] = [this.ruler()?.nativeElement, this.measured()];
-    if (ruler && measured) {
-      const { x, y } = stage.eye.over(measured.at);
-      ruler.style.transform = `translate(${x}px, ${y}px) translate(-50%, calc(-100% - 26px))`;
-    }
-    const [words, writing] = [this.words()?.nativeElement, this.writing()];
-    if (words && writing) {
+  /** The box to write in goes with its place of the map. */
+  private placeWords(): void {
+    const [stage, words, writing] = [this.stage(), this.words()?.nativeElement, this.writing()];
+    if (stage && words && writing) {
       const { x, y } = stage.eye.over(writing);
       const high = LETTERS[this.tools.thickness()] * stage.eye.scaleAt(writing);
       words.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
       words.style.fontSize = `${Math.min(64, Math.max(18, high * 0.8))}px`;
       words.style.color = INKS[this.tools.colour()];
     }
-  }
-
-  /** Where a name goes, on the screen. */
-  private over(stage: Stage, { token, place }: Tag): Place | undefined {
-    if (place) {
-      // If somebody points out of what is seen, at least one knows to which side.
-      const { left, right, top, bottom } = this.margins();
-      const { width, height } = this.size();
-      const { x, y } = stage.eye.over(place);
-      return {
-        x: Math.min(width - right - 40, Math.max(left + 40, x)),
-        y: Math.min(height - bottom - 8, Math.max(top + 40, y - stage.eye.scaleAt(place) - 6)),
-      };
-    }
-    const at = stage.placeOf(token!);
-    return at && { x: at.x, y: at.y - ((1 - stage.amountStanding) * at.size) / 2 - 8 };
   }
 
   // The fingers
@@ -627,12 +551,12 @@ export class Board {
   private tell(news: TableMessage): void {
     switch (news.type) {
       case 'POINTED':
-        this.showWhoPoints(news);
+        this.stage()?.point(news, colourOf(news.by));
         this.said.set(`${this.table.nameOf(news.by)} señala ${this.square(news)}.`);
         break;
       case 'TOKEN':
-        if (news.blow) {
-          this.showBlow(news.token, news.blow);
+        if (news.blow && news.blow.kind !== 'TEMPORARY') {
+          this.stage()?.strike(news.token.id, news.blow.kind === 'HEAL');
         }
         this.said.set(`${this.describe(news.token)}.`);
         break;
@@ -641,34 +565,6 @@ export class Board {
         break;
       case 'DRAWING':
         this.said.set(this.drawn(news.drawing));
-    }
-  }
-
-  /** The amount is only there for whoever sees the numbers of their health. */
-  private showBlow({ id }: TokenView, { kind, amount }: BlowView): void {
-    if (kind !== 'TEMPORARY') {
-      this.stage()?.strike(id, kind === 'HEAL');
-    }
-    if (amount !== undefined) {
-      const name = `${kind === 'HURT' ? '−' : '+'}${amount}`;
-      this.showFor(FLOATING, { name, colour: '', token: id, points: kind });
-    }
-  }
-
-  private showFor(milliseconds: number, what: Omit<Tag, 'key'>): void {
-    const tag = { ...what, key: ++this.passed };
-    this.passing.update((all) => [...all, tag]);
-    setTimeout(
-      () => this.passing.update((all) => all.filter((each) => each !== tag)),
-      milliseconds,
-    );
-  }
-
-  private showWhoPoints({ by, x, y }: { by: string } & Place): void {
-    const colour = colourOf(by);
-    this.stage()?.point({ x, y }, colour);
-    if (by !== this.table.me()) {
-      this.showFor(POINTED, { name: this.table.nameOf(by), colour, place: { x, y } });
     }
   }
 

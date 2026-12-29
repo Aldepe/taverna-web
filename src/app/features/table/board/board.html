@@ -30,25 +30,13 @@
 }
 <div class="near blur" aria-hidden="true"></div>
 
-<div class="captions" aria-hidden="true">
-  @for (tag of tags(); track tag.key) {
-    <span #label [class]="tag.points ? 'points' : 'label'" [style.--owner]="tag.colour">
-      @if (tag.points) {
-        <b [class]="tag.points">{{ tag.name }}</b>
-      } @else {
-        {{ tag.name }}
-        @if (tag.by) {
-          <i>{{ tag.by }}</i>
-        } @else if (tag.health) {
-          <i class="health">{{ tag.health }}</i>
-        }
-      }
-    </span>
-  }
-  @if (measured(); as it) {
-    <span #ruler class="ruler">{{ it.text }}</span>
-  }
-</div>
+<app-captions
+  #captions
+  [stage]="stage()"
+  [room]="room"
+  [hovered]="hovered()"
+  [measured]="measured()"
+/>
 
 @if (writing()) {
   <input

@@ -1,0 +1,113 @@
+:host {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.label,
+.points,
+.ruler {
+  position: absolute;
+  inset: 0 auto auto 0;
+  white-space: nowrap;
+  line-height: 1.35;
+}
+
+.label {
+  max-width: 16rem;
+  padding: 0 0.7rem 0.15rem;
+  overflow: hidden;
+  border: 1.5px solid var(--outline);
+  border-radius: 2px;
+  color: #1f1a14;
+  background: linear-gradient(90deg, #ecdcb4, #fbf3da 18% 82%, #ecdcb4);
+  box-shadow:
+    0 2px 5px #0007,
+    inset 0 -3px 0 var(--owner);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  animation: appear 0.18s;
+
+  &[hidden] {
+    display: none;
+  }
+
+  i {
+    margin-left: 0.35rem;
+    color: #6b2a1a;
+    font-weight: 600;
+  }
+
+  .health {
+    color: #5e5141;
+    font-style: normal;
+    font-variant-numeric: lining-nums;
+  }
+}
+
+// What somebody has just lost, or got back.
+.points {
+  &[hidden] {
+    display: none;
+  }
+
+  b {
+    display: block;
+    color: #d3261a;
+    font: 800 2rem/1 var(--title-font);
+    font-variant-numeric: lining-nums;
+    -webkit-text-stroke: 5px #fffaf0;
+    paint-order: stroke;
+    animation: float 1.5s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+
+    &.HEAL {
+      color: #24602f;
+    }
+
+    &.TEMPORARY {
+      color: #1b3a93;
+    }
+  }
+}
+
+.ruler {
+  padding: 0 0.7rem 0.1rem;
+  border-radius: 20px;
+  color: #fff8e2;
+  background: #1f1a14e0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+@keyframes float {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.5);
+  }
+
+  18% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1.25);
+  }
+
+  32% {
+    transform: translateY(-10px);
+  }
+
+  75% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-46px);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
