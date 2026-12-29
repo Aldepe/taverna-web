@@ -11,6 +11,12 @@ describe('what went wrong', () => {
     expect(explain(refused)).toContain('ha cambiado desde que la abriste');
   });
 
+  it('is understood when it arrives as plain text', () => {
+    expect(reasonOf(answer(409, '{"status":409,"reason":"STILL_A_DM"}'))).toBe('STILL_A_DM');
+    expect(reasonOf(answer(502, '<html>Bad Gateway</html>'))).toBeUndefined();
+    expect(reasonOf(answer(500, 'null'))).toBeUndefined();
+  });
+
   it('is also said when there is no reason', () => {
     expect(explain(answer(0))).toContain('Taverna no responde');
     expect(explain(answer(429))).toContain('Espera un cuarto de hora');

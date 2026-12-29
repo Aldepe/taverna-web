@@ -40,13 +40,17 @@ export class PretendServer implements HttpBackend {
     const what = `${request.method} ${request.url}`;
     return defer(() => {
       this.requests.push({ what, body: request.body });
+      if (request.method !== 'GET' && !this.received('GET /api/v1/session').length) {
+        // The real one does the same: that answer brings the cookie that every change has to show.
+        return throwError(() => new HttpErrorResponse({ status: 403 }));
+      }
       const answer = this.answers.get(what);
       if (!answer) {
         throw new Error(`The test did not expect ${what}`);
       }
       const body = answer(request.body);
       return body instanceof HttpErrorResponse
-        ? throwError(() => body)
+        ? throwError(() => asItArrives(body, request))
         : of(new HttpResponse({ status: 200, body: body ?? null })).pipe(delay(0));
     });
   }
@@ -55,6 +59,13 @@ export class PretendServer implements HttpBackend {
   received(what: string): unknown[] {
     return this.requests.filter((request) => request.what === what).map(({ body }) => body);
   }
+}
+
+/** The requests that expect no answer do not read it either, so what went wrong arrives as plain text. */
+function asItArrives(problem: HttpErrorResponse, request: HttpRequest<unknown>): HttpErrorResponse {
+  return request.responseType === 'text'
+    ? new HttpErrorResponse({ status: problem.status, error: JSON.stringify(problem.error) })
+    : problem;
 }
 
 /** Opens an address, as if somebody had written it in the browser. */

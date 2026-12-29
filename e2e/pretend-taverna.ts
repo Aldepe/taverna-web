@@ -32,6 +32,14 @@ export const campaign = {
   members: [{ account: nerea.id, name: 'Nerea', role: 'DM', joinedAt, me: true }],
 };
 
+export const jon = {
+  account: '33333333-0000-4000-8000-000000000003',
+  name: 'Jon',
+  role: 'PLAYER',
+  joinedAt,
+  me: false,
+};
+
 export const invitation = {
   link: 'http://192.168.1.20:8100/unirse#secreto',
   expiresAt: '2099-01-01T00:00:00Z',
@@ -42,9 +50,16 @@ export const invitation = {
 
 /** The page talks to this instead of a server. The answers can change while the test goes on. */
 export async function pretend(page: Page, answers: Answers): Promise<void> {
+  let knowsTheSession = false;
   await page.route('**/api/v1/**', async (route) => {
     const request = route.request();
     const what = `${request.method()} ${new URL(request.url()).pathname.replace('/api/v1', '')}`;
+    knowsTheSession ||= what === 'GET /session';
+    if (request.method() !== 'GET' && !knowsTheSession) {
+      // The real one does the same: that answer brings the cookie that every change has to show.
+      await route.fulfill({ status: 403, json: { status: 403 } });
+      return;
+    }
     if (!(what in answers)) {
       throw new Error(`The test did not expect ${what}`);
     }
