@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import {
   Component,
   computed,
@@ -15,12 +16,11 @@ import { InvitationResponse } from '../../core/api/models';
 import { explain } from '../../core/problems/problems';
 import { FormProblem } from '../../shared/forms/form-problem';
 import { sendingForm } from '../../shared/forms/sending-form';
-import { howLong } from './how-long';
 
 /** The link that the DM sends to the players. There is only one for each campaign. */
 @Component({
   selector: 'app-invitation-deed',
-  imports: [FormRoot, FormField, FormProblem],
+  imports: [DatePipe, FormRoot, FormField, FormProblem],
   templateUrl: './invitation-deed.html',
   styleUrl: './invitation-deed.scss',
 })
@@ -34,7 +34,6 @@ export class InvitationDeed {
 
   protected readonly copied = signal(false);
   protected readonly problem = signal('');
-  protected readonly timeLeft = computed(() => howLong(this.invitation()?.expiresAt));
   /** Such a link opens the PC of whoever taps on it, and not this one. */
   protected readonly onlyHere = computed(() =>
     /^https?:\/\/(localhost|127\.|\[::1\])/.test(this.invitation()?.link ?? ''),

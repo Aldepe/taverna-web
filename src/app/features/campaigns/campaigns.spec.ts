@@ -1,5 +1,4 @@
 import { open, PretendServer, refuses } from '../../../testing/pretend-server';
-import { howLong } from './how-long';
 
 const nerea = { id: '1', email: 'nerea@example.com', name: 'Nerea' };
 const campaign = {
@@ -15,7 +14,7 @@ const campaign = {
 };
 const invitation = {
   link: 'http://192.168.1.20:8100/unirse#secreto',
-  expiresAt: '2099-01-01T00:00:00Z',
+  expiresAt: '2099-01-01T12:00:00Z',
   maxUses: 5,
   uses: 1,
   works: true,
@@ -106,6 +105,7 @@ describe('a campaign', () => {
     expect(server.received('POST /api/v1/campaigns/7/invitation')).toEqual([
       { people: 5, days: 7 },
     ]);
+    expect(web.text()).toContain('Caduca el jueves 1 de enero');
     expect(web.text()).toContain('Usada 1 de 5 veces.');
   });
 
@@ -190,17 +190,4 @@ describe('an invitation', () => {
 
     expect(web.text()).toContain('Esta invitación ya no sirve');
   });
-});
-
-describe('the time that is left', () => {
-  const now = Date.parse('2026-12-29T18:00:00Z');
-
-  for (const [until, words] of [
-    ['2027-01-05T17:59:00Z', 'dentro de 6 días'],
-    ['2026-12-30T18:00:00Z', 'dentro de 1 día'],
-    ['2026-12-30T17:59:00Z', 'dentro de 23 horas'],
-    ['2026-12-29T18:00:20Z', 'dentro de 1 minuto'],
-  ]) {
-    it(`is said as "${words}"`, () => expect(howLong(until, now)).toBe(words));
-  }
 });
