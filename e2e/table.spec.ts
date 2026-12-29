@@ -191,6 +191,28 @@ test('each shape is drawn in its way', async ({ page }) => {
   await last().toMatchObject({ type: 'ERASE' });
 });
 
+test('a slow device does not lose what is begun right after choosing a tool', async ({ page }) => {
+  const table = await sitDown(page);
+  await table.ready();
+  await page.getByRole('button', { name: 'Dibujar' }).click();
+  const { x, y } = await table.seat(18, 8);
+
+  // Both things arrive together, before the page has had time to do anything with the first one.
+  await page.getByRole('radio', { name: 'Texto' }).evaluate(
+    (text, at) => {
+      (text as HTMLInputElement).click();
+      const map = document.querySelector('.surface canvas')!;
+      const finger = { ...at, bubbles: true, pointerId: 1, isPrimary: true };
+      map.parentElement!.setPointerCapture = () => undefined;
+      map.dispatchEvent(new PointerEvent('pointerdown', finger));
+      map.dispatchEvent(new PointerEvent('pointerup', finger));
+    },
+    { clientX: x, clientY: y },
+  );
+
+  await expect(page.getByLabel('Texto para el mapa')).toBeFocused();
+});
+
 test('two fingers bring the map nearer, whatever the tool is', async ({ page, hasTouch }) => {
   test.skip(!hasTouch, 'It needs fingers');
   const table = await sitDown(page, { tokens: [dragon()] });

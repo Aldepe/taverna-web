@@ -101,6 +101,12 @@ export class Board {
     return map && trial ? { ...map, grid: trial } : map;
   });
 
+  /** With what, and where. What is half done with one tool or on one map does not go on with another. */
+  private readonly doing = computed(() =>
+    [this.tools.tool(), this.tools.kind(), this.tools.marking(), this.table.map()?.id].join(' '),
+  );
+  private begun = '';
+
   protected readonly cursor = computed(() => {
     if (this.tools.tool() !== 'move' || this.tools.marking()) {
       return 'aiming';
@@ -127,7 +133,6 @@ export class Board {
   });
 
   constructor() {
-    const whichMap = computed(() => this.table.map()?.id);
     afterNextRender(() => void this.start());
     inject(DestroyRef).onDestroy(() => {
       this.closed = true;
@@ -150,12 +155,10 @@ export class Board {
     effect(() => this.stage()?.setHands(this.everyHand()));
     effect(() => this.stage()?.choose(this.tools.chosen()?.id));
     effect(() => {
-      // With another tool or another map, whatever was half done stays undone.
-      whichMap();
-      this.tools.tool();
-      this.tools.kind();
-      this.tools.marking();
-      untracked(() => this.forget());
+      // It may arrive late, when somebody has already begun with the new tool.
+      if (this.doing() !== this.begun) {
+        untracked(() => this.forget());
+      }
     });
     afterRenderEffect(() => this.words()?.nativeElement.focus({ preventScroll: true }));
     afterRenderEffect(() => {
@@ -443,6 +446,10 @@ export class Board {
     const { actions, tools } = this;
     if (!actions || !this.map() || this.picture() !== 'here') {
       return {};
+    }
+    if (this.begun !== this.doing()) {
+      this.forget();
+      this.begun = this.doing();
     }
     if (tools.marking()) {
       return actions.mark(at);
