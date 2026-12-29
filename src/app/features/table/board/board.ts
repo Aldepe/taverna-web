@@ -10,36 +10,28 @@ import {
   signal,
   untracked,
   viewChild,
-  viewChildren,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TableMessage, TokenView } from '../../../core/api/models';
 import { newId } from '../../../core/new-id';
 import { Theme } from '../../../core/theme/theme';
+import { Combat } from '../combat/combat';
+import { CONDITIONS } from '../creature/conditions';
+import { healthOf, partOf, toneOf } from '../creature/health';
 import { LETTERS } from '../geometry/drawing';
 import { freePlace, next, Place, snap, squareAt } from '../geometry/grid';
 import { INKS } from '../inks';
 import { Margins } from '../scene/eye';
-import { Stage } from '../scene/stage';
+import { Dress, Stage } from '../scene/stage';
 import { Table } from '../table';
 import { OpenMap } from '../table-state';
-import { colourOf, nextName, ringOf } from '../token-look';
+import { colourOf, newCreature, nextName, ringOf } from '../token-look';
 import { Tools } from '../tools';
+import { type Pick } from '../panels/bag-panel';
 import { Actions, Measured, TAP } from './actions';
+import { Captions, Room } from './captions';
 import { Action, Gestures } from './gestures';
 import { tableImages } from './table-images';
-
-/** A name over the map, for as long as somebody is interested in it. */
-interface Tag {
-  key: string | number;
-  name: string;
-  colour: string;
-  /** Who has it in the hand. */
-  by?: string;
-  /** It goes with a token, or it stays in a place. */
-  token?: string;
-  place?: Place;
-}
 
 const ARROWS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
@@ -50,33 +42,42 @@ const ARROWS: Record<string, [number, number]> = {
 
 /** How much each step of the buttons and of the keyboard brings the map nearer. */
 const NEARER = 0.72;
-/** How long it is said who has pointed, in milliseconds. */
-const POINTED = 2_100;
 const EIGHTH = 45;
 /** How near the edge one has to be to go on, and how much the map moves each time, in pixels. */
 const EDGE = 40;
 const PUSH = 9;
 
+/** What the scene has to know of each token to draw it. */
+const DRESS: Dress = {
+  colour: ringOf,
+  vital: ({ creature }) => {
+    const part = partOf(creature);
+    const seals = creature.states.map(({ condition }) => CONDITIONS[condition]);
+    return { part, colour: toneOf(part ?? 0), seals };
+  },
+};
+
 /** The map, with everything that can be done on it. */
 @Component({
   selector: 'app-board',
+  imports: [Captions],
   templateUrl: './board.html',
   styleUrl: './board.scss',
   host: { '[class.tilted]': 'tools.tilted()' },
 })
 export class Board {
   private readonly table = inject(Table);
+  protected readonly combat = inject(Combat);
   private readonly theme = inject(Theme);
   protected readonly tools = inject(Tools);
 
   private readonly surface = viewChild.required<ElementRef<HTMLElement>>('surface');
   private readonly aroundPage = viewChild.required<ElementRef<HTMLElement>>('aroundPage');
   private readonly aroundTable = viewChild.required<ElementRef<HTMLElement>>('aroundTable');
-  private readonly labels = viewChildren<ElementRef<HTMLElement>>('label');
-  private readonly ruler = viewChild<ElementRef<HTMLElement>>('ruler');
+  private readonly captions = viewChild.required(Captions);
   private readonly words = viewChild<ElementRef<HTMLInputElement>>('words');
 
-  private readonly stage = signal<Stage | undefined>(undefined);
+  protected readonly stage = signal<Stage | undefined>(undefined);
   private actions?: Actions;
   private gestures?: Gestures;
   private closed = false;
@@ -88,10 +89,8 @@ export class Board {
   /** Where a text is being written. */
   protected readonly writing = signal<Place | undefined>(undefined);
   protected readonly said = signal('');
-  private readonly hovered = signal<string | undefined>(undefined);
+  protected readonly hovered = signal<string | undefined>(undefined);
   private readonly dragging = signal(false);
-  private readonly pointed = signal<readonly Tag[]>([]);
-  private points = 0;
   private readonly tries = signal(0);
   private shows = 0;
 
@@ -108,28 +107,10 @@ export class Board {
   private begun = '';
 
   protected readonly cursor = computed(() => {
-    if (this.tools.tool() !== 'move' || this.tools.marking()) {
+    if (this.tools.tool() !== 'move' || this.tools.marking() || this.combat.targets()) {
       return 'aiming';
     }
     return this.dragging() ? 'dragging' : this.hovered() ? 'over' : '';
-  });
-
-  protected readonly tags = computed<Tag[]>(() => {
-    const hands = this.table.hands();
-    const shown = new Set([...hands.keys(), this.tools.chosen()?.id, this.hovered()]);
-    // Whoever carries one knows which one it is, and the ruler goes there.
-    shown.delete(this.table.mine()?.token);
-    const names = this.tokens()
-      .filter(({ id }) => shown.has(id))
-      .map((token): Tag => {
-        const { id, name } = token;
-        const by = hands.get(id)?.by;
-        return {
-          ...{ key: id, token: id, name, colour: ringOf(token) },
-          by: by && by !== this.table.me() ? this.table.nameOf(by) : undefined,
-        };
-      });
-    return [...names, ...this.pointed()];
   });
 
   constructor() {
@@ -151,9 +132,10 @@ export class Board {
       const [drawings, me] = [this.table.drawings(), this.table.me()];
       this.stage()?.setDrawings(drawings, (id) => drawings.get(id)?.author === me);
     });
-    effect(() => this.stage()?.setTokens(this.table.tokens(), { colour: ringOf }));
+    effect(() => this.stage()?.setTokens(this.table.tokens(), DRESS));
     effect(() => this.stage()?.setHands(this.everyHand()));
-    effect(() => this.stage()?.choose(this.tools.chosen()?.id));
+    effect(() => this.stage()?.choose(this.combat.targets() ?? new Set([this.tools.chosen()?.id])));
+    effect(() => this.stage()?.play(this.combat.playing()?.id));
     effect(() => {
       // It may arrive late, when somebody has already begun with the new tool.
       if (this.doing() !== this.begun) {
@@ -162,10 +144,8 @@ export class Board {
     });
     afterRenderEffect(() => this.words()?.nativeElement.focus({ preventScroll: true }));
     afterRenderEffect(() => {
-      this.tags();
-      this.measured();
       this.writing();
-      untracked(() => this.follow());
+      untracked(() => this.placeWords());
     });
     this.table.news.pipe(takeUntilDestroyed()).subscribe((news) => this.tell(news));
   }
@@ -190,22 +170,30 @@ export class Board {
   }
 
   /** Puts a new token there, or somewhere free near the middle. */
-  put({ name, image }: { name: string; image?: string }, at?: Place): void {
+  put({ name, image, creature }: Pick, at?: Place): void {
     const [stage, map] = [this.stage(), this.map()];
     if (!stage || !map) {
       return;
     }
     const tokens = this.table.tokens();
     const place = at
-      ? snap(map.grid, stage.eye.placeAt(at), 1)
+      ? snap(map.grid, stage.eye.placeAt(at), creature?.size ?? 1)
       : freePlace(map.grid, stage.eye.placeAt(this.middle()), [...tokens.values()]);
     const id = newId();
     this.table.put({
-      ...{ id, name: nextName(name, tokens.values()), image, ...this.inside(place) },
-      ...{ size: 1, rotation: 0, hidden: false, version: 0 },
+      ...{ id, ...this.inside(place), rotation: 0, hidden: false, version: 0 },
+      creature: creature ?? newCreature(nextName(name, tokens.values()), image),
     });
     this.tools.choose(id);
-    this.tools.unnamed.set(image ? undefined : id);
+    this.tools.unnamed.set(image || creature ? undefined : id);
+  }
+
+  /** Shows where a token is, if it is not on the screen. */
+  seek(id: string): void {
+    const token = this.table.tokens().get(id);
+    if (token) {
+      this.look(({ eye }) => eye.show(token));
+    }
   }
 
   /** Whether the key meant something here. */
@@ -228,7 +216,7 @@ export class Board {
       this.table.turn(chosen.id, shiftKey ? -EIGHTH : EIGHTH);
     } else if ((key === 'Delete' || key === 'Backspace') && chosen && this.table.dm()) {
       this.focus();
-      this.table.remove(chosen.id);
+      this.combat.remove(chosen);
     } else {
       return false;
     }
@@ -253,11 +241,15 @@ export class Board {
 
   protected describe(token: TokenView): string {
     const by = this.table.hands().get(token.id)?.by;
+    const { name, owner, states } = token.creature;
     return [
-      token.name,
+      name,
+      healthOf(token.creature),
+      ...states.map(({ condition }) => CONDITIONS[condition].name),
       this.square(token),
-      token.owner && `de ${this.table.nameOf(token.owner)}`,
+      owner && `de ${this.table.nameOf(owner)}`,
       token.hidden && 'oculta',
+      token.id === this.combat.playing()?.id && 'le toca',
       by && `en la mano de ${this.table.nameOf(by)}`,
     ]
       .filter(Boolean)
@@ -307,7 +299,10 @@ export class Board {
         setTimeout(() => void this.start(), 300);
       }
     });
-    stage.drawn = () => this.follow();
+    stage.drawn = () => {
+      this.captions().follow();
+      this.placeWords();
+    };
     this.actions = new Actions({
       ...{ stage, table: this.table, tools: this.tools },
       grid: () => this.map()!.grid,
@@ -325,7 +320,13 @@ export class Board {
     this.fit(stage);
     stage.stand(this.tools.tilted(), true);
     const watcher = new ResizeObserver(() => this.fit(stage));
-    watcher.observe(surface);
+    for (const each of [
+      surface,
+      this.aroundPage().nativeElement,
+      this.aroundTable().nativeElement,
+    ]) {
+      watcher.observe(each);
+    }
     this.stop = () => {
       watcher.disconnect();
       this.gestures?.close();
@@ -376,6 +377,8 @@ export class Board {
     return this.leftBy(this.tools.tilted() ? this.aroundTable() : this.aroundPage());
   }
 
+  protected readonly room = (): Room => ({ ...this.size(), margins: this.margins() });
+
   private size(): { width: number; height: number } {
     const { clientWidth: width, clientHeight: height } = this.surface().nativeElement;
     return { width, height };
@@ -395,49 +398,16 @@ export class Board {
     }
   }
 
-  /** The names and the ruler go with what they are about, so they move each time that something is drawn. */
-  private follow(): void {
-    const stage = this.stage();
-    if (!stage) {
-      return;
-    }
-    const tags = this.tags();
-    this.labels().forEach(({ nativeElement }, i) => {
-      const at = tags[i] && this.over(stage, tags[i]);
-      nativeElement.hidden = !at;
-      if (at) {
-        nativeElement.style.transform = `translate(${at.x}px, ${at.y}px) translate(-50%, -100%)`;
-      }
-    });
-    const [ruler, measured] = [this.ruler()?.nativeElement, this.measured()];
-    if (ruler && measured) {
-      const { x, y } = stage.eye.over(measured.at);
-      ruler.style.transform = `translate(${x}px, ${y}px) translate(-50%, calc(-100% - 26px))`;
-    }
-    const [words, writing] = [this.words()?.nativeElement, this.writing()];
-    if (words && writing) {
+  /** The box to write in goes with its place of the map. */
+  private placeWords(): void {
+    const [stage, words, writing] = [this.stage(), this.words()?.nativeElement, this.writing()];
+    if (stage && words && writing) {
       const { x, y } = stage.eye.over(writing);
       const high = LETTERS[this.tools.thickness()] * stage.eye.scaleAt(writing);
       words.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
       words.style.fontSize = `${Math.min(64, Math.max(18, high * 0.8))}px`;
       words.style.color = INKS[this.tools.colour()];
     }
-  }
-
-  /** Where a name goes, on the screen. */
-  private over(stage: Stage, { token, place }: Tag): Place | undefined {
-    if (place) {
-      // If somebody points out of what is seen, at least one knows to which side.
-      const { left, right, top, bottom } = this.margins();
-      const { width, height } = this.size();
-      const { x, y } = stage.eye.over(place);
-      return {
-        x: Math.min(width - right - 40, Math.max(left + 40, x)),
-        y: Math.min(height - bottom - 8, Math.max(top + 40, y - stage.eye.scaleAt(place) - 6)),
-      };
-    }
-    const at = stage.placeOf(token!);
-    return at && { x: at.x, y: at.y - ((1 - stage.amountStanding) * at.size) / 2 - 8 };
   }
 
   // The fingers
@@ -454,6 +424,9 @@ export class Board {
     if (tools.marking()) {
       return actions.mark(at);
     }
+    if (this.combat.targets()) {
+      return this.aiming(at);
+    }
     switch (tools.tool()) {
       case 'draw':
         return actions.draw(at, event);
@@ -466,6 +439,20 @@ export class Board {
       default:
         return this.moving(at, this.stage()!.tokenAt(at));
     }
+  }
+
+  /** Each tap says who gets the blow. The map can still be moved. */
+  private aiming(at: Place): Action {
+    const id = this.stage()!.tokenAt(at);
+    const { move } = this.gestures!.panning(at);
+    return {
+      move,
+      end: (now) => {
+        if (id !== undefined && Math.hypot(now.x - at.x, now.y - at.y) < TAP) {
+          this.combat.tap(id);
+        }
+      },
+    };
   }
 
   private moving(at: Place, id?: string): Action {
@@ -537,7 +524,7 @@ export class Board {
   private step([x, y]: [number, number], chosen?: TokenView): void {
     const map = this.map();
     if (chosen && map && this.table.obeys(chosen)) {
-      const place = this.inside(next(map.grid, chosen, chosen.size, x, y));
+      const place = this.inside(next(map.grid, chosen, chosen.creature.size, x, y));
       this.table.move(chosen.id, place);
       this.look(({ eye }) => eye.show(place));
     } else {
@@ -564,10 +551,13 @@ export class Board {
   private tell(news: TableMessage): void {
     switch (news.type) {
       case 'POINTED':
-        this.showWhoPoints(news);
+        this.stage()?.point(news, colourOf(news.by));
         this.said.set(`${this.table.nameOf(news.by)} señala ${this.square(news)}.`);
         break;
       case 'TOKEN':
+        if (news.blow && news.blow.kind !== 'TEMPORARY') {
+          this.stage()?.strike(news.token.id, news.blow.kind === 'HEAL');
+        }
         this.said.set(`${this.describe(news.token)}.`);
         break;
       case 'TOKEN_GONE':
@@ -575,16 +565,6 @@ export class Board {
         break;
       case 'DRAWING':
         this.said.set(this.drawn(news.drawing));
-    }
-  }
-
-  private showWhoPoints({ by, x, y }: { by: string } & Place): void {
-    const colour = colourOf(by);
-    this.stage()?.point({ x, y }, colour);
-    if (by !== this.table.me()) {
-      const tag = { key: ++this.points, name: this.table.nameOf(by), colour, place: { x, y } };
-      this.pointed.update((all) => [...all, tag]);
-      setTimeout(() => this.pointed.update((all) => all.filter((each) => each !== tag)), POINTED);
     }
   }
 

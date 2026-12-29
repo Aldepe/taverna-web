@@ -22,7 +22,7 @@ import { paintGrid } from './paint-grid';
 
 /** How big the preview is, in pixels. */
 const PREVIEW = 480;
-const FEET = 5;
+const METRES = 1.5;
 
 /** Uploads a map. The grid can be a guess, because it can be adjusted later over the map. */
 @Component({
@@ -175,6 +175,6 @@ export class NewMap {
 
   private gridOf(width: number): GridView {
     const size = width / this.model().columns;
-    return { kind: this.shape(), size, x: 0, y: 0, feet: FEET, visible: this.visible() };
+    return { kind: this.shape(), size, x: 0, y: 0, metres: METRES, visible: this.visible() };
   }
 }

@@ -1,4 +1,5 @@
 import { open, PretendServer, refuses } from '../../../testing/pretend-server';
+import { pretendToken } from '../../../testing/pretend-token';
 
 const nerea = { id: 'nerea', email: 'nerea@example.com', name: 'Nerea' };
 const jon = { id: 'jon', email: 'jon@example.com', name: 'Jon' };
@@ -7,18 +8,18 @@ const people = [
   { account: 'jon', name: 'Jon', dm: false, here: false },
 ];
 
-const token = { size: 1, rotation: 0, hidden: false, version: 0 };
 const coast = {
   ...{ id: 'coast', name: 'La costa', image: 'i', width: 2400, height: 1500, version: 0 },
-  grid: { kind: 'SQUARE', size: 100, x: 0, y: 0, visible: true, feet: 5 },
+  grid: { kind: 'SQUARE', size: 100, x: 0, y: 0, visible: true, metres: 1.5 },
   tokens: [
-    { ...token, id: 'aldric', name: 'Sir Aldric', x: 150, y: 250, owner: 'jon' },
-    { ...token, id: 'goblin', name: 'Trasgo', x: 450, y: 250 },
+    pretendToken('aldric', 'Sir Aldric', { x: 150, y: 250, owner: 'jon', points: 38, most: 44 }),
+    pretendToken('goblin', 'Trasgo', { x: 450, y: 250 }),
   ],
   drawings: [],
   stamp: 10,
 };
 const here = '/api/v1/campaigns/7';
+const healthShown = { enemies: 'WORD', companions: 'WORD' };
 
 /** Without a graphics card, as here, everything works except the map itself. */
 async function sit({ as = nerea, empty = false, playersDraw = false } = {}) {
@@ -28,6 +29,7 @@ async function sit({ as = nerea, empty = false, playersDraw = false } = {}) {
     .on(`GET ${here}`, { id: '7', name: 'La sombra del faro', members: [], role: 'DM' })
     .on(`GET ${here}/table`, {
       ...{ map: empty ? undefined : 'coast', playersDraw, dm, stamp: 10 },
+      healthShown,
     })
     .on(`GET ${here}/maps/coast`, coast)
     .on(`GET ${here}/maps/cave`, { ...coast, id: 'cave', name: 'La cueva', tokens: [] })
@@ -79,7 +81,7 @@ describe('the page of the table', () => {
     const web = await sit();
 
     expect(web.tokens()).toEqual([
-      'Sir Aldric, columna 2, fila 3, de Jon',
+      'Sir Aldric, 38 de 44, columna 2, fila 3, de Jon',
       'Trasgo, columna 5, fila 3',
     ]);
   });
@@ -120,7 +122,7 @@ describe('the keyboard', () => {
   it('chooses tokens, moves them and takes them away', async () => {
     const web = await sit();
     await web.choose('Trasgo');
-    expect(web.find<HTMLInputElement>('app-token-card .name').value).toBe('Trasgo');
+    expect(web.find<HTMLInputElement>('app-creature-sheet .name').value).toBe('Trasgo');
 
     await web.key('button.token', 'ArrowDown');
     await web.key('button.token', 'Delete');
@@ -135,8 +137,8 @@ describe('the keyboard', () => {
     const web = await sit();
     await web.choose('Trasgo');
 
-    await web.key('app-token-card .name', 'm');
-    await web.key('app-token-card .name', 'Delete');
+    await web.key('app-creature-sheet .name', 'm');
+    await web.key('app-creature-sheet .name', 'Delete');
     expect(web.find('[aria-pressed=true]').getAttribute('aria-label')).toBe('Mover');
     expect(web.live.commands).toEqual([]);
 
@@ -151,7 +153,7 @@ describe('the card of a token', () => {
     await web.choose('Trasgo');
 
     await web.change('#token-owner', 'jon');
-    expect(web.live.commands.at(-1)).toMatchObject({ type: 'EDIT_TOKEN', owner: 'jon' });
+    expect(web.live.commands.at(-1)).toMatchObject({ type: 'EDIT_CREATURE', owner: 'jon' });
 
     web.live.judge = () => 'TOKEN_CHANGED';
     await web.change('#token-size', '3');
@@ -163,9 +165,11 @@ describe('the card of a token', () => {
     const web = await sit({ as: jon });
 
     await web.choose('Trasgo');
-    expect(web.find('app-token-card').textContent).toContain('La mueve quien dirige la campaña.');
+    expect(web.find('app-creature-sheet').textContent).toContain(
+      'La lleva quien dirige la campaña.',
+    );
     await web.choose('Sir Aldric');
-    expect(web.find('app-token-card').textContent).toContain('Es tuya.');
+    expect(web.find('app-creature-sheet').textContent).toContain('Es tuya.');
     expect(web.has('Quitar')).toBe(false);
   });
 });
@@ -176,7 +180,7 @@ describe('drawing', () => {
     await web.press('Dibujar');
     expect(web.find('app-ink-panel')).not.toBeNull();
 
-    web.live.says({ type: 'TABLE', stamp: 11, map: 'coast', playersDraw: false });
+    web.live.says({ type: 'TABLE', stamp: 11, map: 'coast', playersDraw: false, healthShown });
     await web.settle();
     expect(web.find('app-ink-panel')).toBeNull();
 

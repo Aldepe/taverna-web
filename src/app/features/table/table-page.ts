@@ -2,20 +2,27 @@ import { Component, computed, effect, inject, signal, untracked, viewChild } fro
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { Live } from '../../core/live/live';
-import { ThemeSwitch } from '../../core/layout/theme-switch';
 import { explain } from '../../core/problems/problems';
+import { Heading } from './around/heading';
 import { People } from './around/people';
 import { Toolbar, TOOLS } from './around/toolbar';
 import { ViewRail } from './around/view-rail';
 import { Board } from './board/board';
 import { CampaignName } from './campaign-name';
+import { Combat } from './combat/combat';
+import { CombatPanel } from './combat/combat-panel';
+import { Frieze } from './combat/frieze';
+import { SeveralPanel } from './combat/several-panel';
+import { YourTurn } from './combat/your-turn';
+import { Characters } from './creature/characters';
+import { Creatures } from './creature/creatures';
+import { CreatureSheet } from './creature/sheet';
 import { Maps } from './maps';
 import { BagPanel, Pick } from './panels/bag-panel';
 import { EraserPanel } from './panels/eraser-panel';
 import { GridPanel } from './panels/grid-panel';
 import { InkPanel } from './panels/ink-panel';
 import { MapsPanel } from './panels/maps-panel';
-import { TokenCard } from './panels/token-card';
 import { Table } from './table';
 import { TokenImages } from './token-images';
 import { Tools } from './tools';
@@ -27,22 +34,29 @@ const NOTICE = 5_000;
 @Component({
   selector: 'app-table-page',
   imports: [
-    ...[RouterLink, ThemeSwitch, Board, Toolbar, People, ViewRail],
-    ...[InkPanel, EraserPanel, BagPanel, MapsPanel, GridPanel, TokenCard],
+    ...[RouterLink, Heading, Board, Toolbar, People, ViewRail],
+    ...[InkPanel, EraserPanel, BagPanel, MapsPanel, GridPanel, CreatureSheet],
+    ...[Frieze, YourTurn, CombatPanel, SeveralPanel],
   ],
   templateUrl: './table-page.html',
   styleUrl: './table-page.scss',
-  providers: [Live, Table, Tools, Maps, TokenImages, CampaignName],
+  providers: [
+    ...[Live, Table, Tools, Creatures, Characters, Combat],
+    ...[Maps, TokenImages, CampaignName],
+  ],
   host: {
     '[class.tilted]': 'tools.tilted()',
     '[class.dm]': 'table.dm()',
     '[class.open]': '!!tools.panel()',
+    '[class.fighting]': 'combat.on()',
+    '[class.turn]': 'combat.isMyTurn()',
     '(keydown)': 'press($event)',
   },
 })
 export class TablePage {
   protected readonly table = inject(Table);
   protected readonly tools = inject(Tools);
+  protected readonly combat = inject(Combat);
   protected readonly maps = inject(Maps);
   protected readonly campaign = inject(CampaignName);
   private readonly board = viewChild(Board);
@@ -57,7 +71,10 @@ export class TablePage {
 
   constructor() {
     const title = inject(Title);
-    effect(() => title.setTitle(`${this.name()} · Taverna`));
+    effect(() => {
+      const turn = this.combat.isMyTurn() ? '● Te toca · ' : '';
+      title.setTitle(`${turn}${this.name()} · Taverna`);
+    });
     effect((onCleanup) => {
       const notice = this.table.notice();
       if (notice) {
@@ -68,12 +85,12 @@ export class TablePage {
     });
   }
 
-  protected put({ name, image, at }: Pick): void {
+  protected put(what: Pick): void {
     const board = untracked(this.board);
-    if (at && !board?.has(at)) {
+    if (what.at && !board?.has(what.at)) {
       return;
     }
-    board?.put({ name, image }, at);
+    board?.put(what, what.at);
   }
 
   protected showOnTheTable(): void {
@@ -96,7 +113,16 @@ export class TablePage {
       }
       return;
     }
-    if (event.altKey || !target.closest('app-board, app-toolbar')) {
+    if (event.altKey || !target.closest('app-board, app-toolbar, app-frieze')) {
+      return;
+    }
+    if (event.key.toLowerCase() === 't' && this.combat.on() && this.combat.canPass()) {
+      event.preventDefault();
+      void this.combat.next();
+      return;
+    }
+    // The others are for the token that is chosen, which may not be the one of the arch.
+    if (target.closest('app-frieze')) {
       return;
     }
     const tool = TOOLS.find(({ key }) => key === event.key.toUpperCase());

@@ -302,6 +302,86 @@
         "tags" : [ "campaigns" ]
       }
     },
+    "/api/v1/campaigns/{campaign}/characters" : {
+      "get" : {
+        "operationId" : "listCharacters",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CreatureView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "The creatures that somebody plays with, also the ones that are not on any map. Only the DM",
+        "tags" : [ "characters" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/characters/{character}" : {
+      "delete" : {
+        "operationId" : "deleteCharacter",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "character",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "Take it out of the campaign for good, with its tokens on every map. Only the DM",
+        "tags" : [ "characters" ]
+      }
+    },
     "/api/v1/campaigns/{campaign}/maps" : {
       "get" : {
         "operationId" : "listMaps",
@@ -609,6 +689,47 @@
           }
         },
         "summary" : "Whether the players can draw. Only the DM",
+        "tags" : [ "table" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/table/health" : {
+      "put" : {
+        "operationId" : "showHealth",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HealthRulesView"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map"
+          }
+        },
+        "summary" : "How much the players see of the health of the others. Only the DM",
         "tags" : [ "table" ]
       }
     },
@@ -1479,6 +1600,39 @@
         },
         "required" : [ "command", "done" ]
       },
+      "BarView" : {
+        "type" : "object",
+        "properties" : {
+          "part" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How much is left, from 0 to 100, in steps of 5"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "BAR"
+          }
+        },
+        "required" : [ "part", "type" ]
+      },
+      "BlowKind" : {
+        "type" : "string",
+        "enum" : [ "HURT", "HEAL", "TEMPORARY" ]
+      },
+      "BlowView" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Missing for whoever does not see the numbers of its health"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/BlowKind"
+          }
+        },
+        "required" : [ "kind" ]
+      },
       "CampaignCreatedResponse" : {
         "type" : "object",
         "properties" : {
@@ -1601,6 +1755,86 @@
         "type" : "string",
         "enum" : [ "BLACK", "RED", "BLUE", "GREEN", "GOLD", "PURPLE", "WHITE" ]
       },
+      "CombatCommand" : {
+        "discriminator" : {
+          "propertyName" : "type"
+        },
+        "oneOf" : [ {
+          "$ref" : "#/components/schemas/JoinCombatCommand"
+        }, {
+          "$ref" : "#/components/schemas/LeaveCombatCommand"
+        }, {
+          "$ref" : "#/components/schemas/PlayBeforeCommand"
+        }, {
+          "$ref" : "#/components/schemas/EndCombatCommand"
+        }, {
+          "$ref" : "#/components/schemas/WriteInitiativeCommand"
+        }, {
+          "$ref" : "#/components/schemas/RollInitiativeCommand"
+        }, {
+          "$ref" : "#/components/schemas/NextTurnCommand"
+        }, {
+          "$ref" : "#/components/schemas/PreviousTurnCommand"
+        }, {
+          "$ref" : "#/components/schemas/StrikeCommand"
+        }, {
+          "$ref" : "#/components/schemas/UndoBlowsCommand"
+        }, {
+          "$ref" : "#/components/schemas/PutStateCommand"
+        }, {
+          "$ref" : "#/components/schemas/TakeStateAwayCommand"
+        } ]
+      },
+      "CombatMessage" : {
+        "type" : "object",
+        "description" : "A combat has begun, has ended or is different",
+        "properties" : {
+          "combat" : {
+            "$ref" : "#/components/schemas/CombatView",
+            "description" : "All of it, as it is now. Missing when it has ended"
+          },
+          "map" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "stamp" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "COMBAT"
+          }
+        },
+        "required" : [ "map", "stamp", "type" ]
+      },
+      "CombatView" : {
+        "type" : "object",
+        "properties" : {
+          "fighters" : {
+            "type" : "array",
+            "description" : "In the order in which they play",
+            "items" : {
+              "$ref" : "#/components/schemas/FighterView"
+            }
+          },
+          "playing" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The token that has the turn. Missing before the first one, or when it is out of sight"
+          },
+          "round" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "0 while everybody writes their initiative down"
+          }
+        },
+        "required" : [ "fighters", "round" ]
+      },
+      "Condition" : {
+        "type" : "string",
+        "enum" : [ "BLINDED", "CHARMED", "DEAFENED", "EXHAUSTION", "FRIGHTENED", "GRAPPLED", "INCAPACITATED", "INVISIBLE", "PARALYZED", "PETRIFIED", "POISONED", "PRONE", "RESTRAINED", "STUNNED", "UNCONSCIOUS" ]
+      },
       "CreateAccountRequest" : {
         "type" : "object",
         "properties" : {
@@ -1659,6 +1893,62 @@
           }
         },
         "required" : [ "days", "people" ]
+      },
+      "CreatureView" : {
+        "type" : "object",
+        "properties" : {
+          "fallen" : {
+            "type" : "boolean",
+            "description" : "Without any points left. Everybody can tell"
+          },
+          "health" : {
+            "description" : "Missing when nobody counts it, or when whoever asks cannot know anything about it",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/BarView"
+            }, {
+              "$ref" : "#/components/schemas/NumbersView"
+            }, {
+              "$ref" : "#/components/schemas/WordView"
+            } ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it"
+          },
+          "image" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Missing when it only has its letter"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "owner" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The account that plays with it. When it is missing, only the DM does"
+          },
+          "sheet" : {
+            "$ref" : "#/components/schemas/SheetView"
+          },
+          "size" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "How many squares it takes up on each side"
+          },
+          "states" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StateView"
+            },
+            "maxItems" : 15,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "fallen", "id", "name", "size", "states" ]
       },
       "DeletionRequest" : {
         "type" : "object",
@@ -1832,31 +2122,10 @@
         },
         "required" : [ "description", "name", "version" ]
       },
-      "EditMapRequest" : {
+      "EditCreatureCommand" : {
         "type" : "object",
+        "description" : "How the creature of a token looks. What does not come is taken away. Only the DM",
         "properties" : {
-          "grid" : {
-            "$ref" : "#/components/schemas/GridView"
-          },
-          "name" : {
-            "type" : "string",
-            "maxLength" : 200,
-            "minLength" : 0
-          },
-          "version" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        },
-        "required" : [ "grid", "name", "version" ]
-      },
-      "EditTokenCommand" : {
-        "type" : "object",
-        "description" : "Only the DM. What does not come is taken away",
-        "properties" : {
-          "hidden" : {
-            "type" : "boolean"
-          },
           "image" : {
             "type" : "string",
             "format" : "uuid"
@@ -1880,14 +2149,33 @@
           },
           "type" : {
             "type" : "string",
-            "const" : "EDIT_TOKEN"
+            "const" : "EDIT_CREATURE"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The one of its sheet"
+          }
+        },
+        "required" : [ "name", "size", "token", "type", "version" ]
+      },
+      "EditMapRequest" : {
+        "type" : "object",
+        "properties" : {
+          "grid" : {
+            "$ref" : "#/components/schemas/GridView"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
           },
           "version" : {
             "type" : "integer",
             "format" : "int32"
           }
         },
-        "required" : [ "hidden", "name", "size", "token", "type", "version" ]
+        "required" : [ "grid", "name", "version" ]
       },
       "EmailLinkRequest" : {
         "type" : "object",
@@ -1912,6 +2200,16 @@
           }
         },
         "required" : [ "email", "purpose" ]
+      },
+      "EndCombatCommand" : {
+        "description" : "Only the DM",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "const" : "END_COMBAT"
+          }
+        },
+        "required" : [ "type" ]
       },
       "EraseCommand" : {
         "type" : "object",
@@ -1938,6 +2236,21 @@
         },
         "required" : [ "type" ]
       },
+      "FighterView" : {
+        "type" : "object",
+        "properties" : {
+          "initiative" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Missing until it is written down, and until then it has no turns"
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "token" ]
+      },
       "GridKind" : {
         "type" : "string",
         "enum" : [ "SQUARE", "HEX_ROWS", "HEX_COLUMNS" ]
@@ -1946,13 +2259,13 @@
         "type" : "object",
         "description" : "The squares or hexagons over a map, in pixels of its image",
         "properties" : {
-          "feet" : {
-            "type" : "integer",
-            "format" : "int32",
-            "description" : "How many feet each one is in the game"
-          },
           "kind" : {
             "$ref" : "#/components/schemas/GridKind"
+          },
+          "metres" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "How many metres each one is in the game"
           },
           "size" : {
             "type" : "number",
@@ -1972,7 +2285,58 @@
             "format" : "double"
           }
         },
-        "required" : [ "feet", "kind", "size", "visible", "x", "y" ]
+        "required" : [ "kind", "metres", "size", "visible", "x", "y" ]
+      },
+      "HealthRulesView" : {
+        "type" : "object",
+        "description" : "How much the players see of the health of the others",
+        "properties" : {
+          "companions" : {
+            "$ref" : "#/components/schemas/HealthShown"
+          },
+          "enemies" : {
+            "$ref" : "#/components/schemas/HealthShown"
+          }
+        },
+        "required" : [ "companions", "enemies" ]
+      },
+      "HealthShown" : {
+        "type" : "string",
+        "enum" : [ "NOTHING", "WORD", "BAR", "NUMBERS" ]
+      },
+      "HealthView" : {
+        "discriminator" : {
+          "propertyName" : "type"
+        },
+        "oneOf" : [ {
+          "$ref" : "#/components/schemas/NumbersView"
+        }, {
+          "$ref" : "#/components/schemas/BarView"
+        }, {
+          "$ref" : "#/components/schemas/WordView"
+        } ]
+      },
+      "HideTokenCommand" : {
+        "type" : "object",
+        "description" : "Hide it from the players, or show it again. Only the DM",
+        "properties" : {
+          "hidden" : {
+            "type" : "boolean"
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "HIDE_TOKEN"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "hidden", "token", "type", "version" ]
       },
       "ImageProblem" : {
         "type" : "string",
@@ -2031,6 +2395,26 @@
         },
         "required" : [ "expiresAt", "link", "maxUses", "uses", "works" ]
       },
+      "JoinCombatCommand" : {
+        "type" : "object",
+        "description" : "With the first ones, the combat begins. The monsters roll their initiative. Only the DM",
+        "properties" : {
+          "tokens" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "JOIN_COMBAT"
+          }
+        },
+        "required" : [ "tokens", "type" ]
+      },
       "JoinedResponse" : {
         "type" : "object",
         "properties" : {
@@ -2040,6 +2424,21 @@
           }
         },
         "required" : [ "campaign" ]
+      },
+      "LeaveCombatCommand" : {
+        "type" : "object",
+        "description" : "Only the DM",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "LEAVE_COMBAT"
+          }
+        },
+        "required" : [ "token", "type" ]
       },
       "LetGoTokenCommand" : {
         "type" : "object",
@@ -2112,6 +2511,10 @@
       "MapResponse" : {
         "type" : "object",
         "properties" : {
+          "combat" : {
+            "$ref" : "#/components/schemas/CombatView",
+            "description" : "Missing when nobody is fighting, or when whoever asks cannot see anybody who is"
+          },
           "drawings" : {
             "type" : "array",
             "description" : "In the order they were drawn",
@@ -2256,6 +2659,48 @@
         },
         "required" : [ "password", "secret" ]
       },
+      "NextTurnCommand" : {
+        "type" : "object",
+        "description" : "This turn is over. If it is not the turn of now, nothing happens. The DM, and each player with the one of their character",
+        "properties" : {
+          "round" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Who has it. Missing when it is nobody's, as before the first one"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "NEXT_TURN"
+          }
+        },
+        "required" : [ "round", "type" ]
+      },
+      "NumbersView" : {
+        "type" : "object",
+        "properties" : {
+          "current" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "max" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "temporary" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "NUMBERS"
+          }
+        },
+        "required" : [ "current", "max", "temporary", "type" ]
+      },
       "OfferResponse" : {
         "type" : "object",
         "properties" : {
@@ -2375,6 +2820,25 @@
         },
         "required" : [ "account", "dm", "here", "name" ]
       },
+      "PlayBeforeCommand" : {
+        "type" : "object",
+        "description" : "Among two who tie, who goes first. Only the DM",
+        "properties" : {
+          "other" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "PLAY_BEFORE"
+          }
+        },
+        "required" : [ "other", "token", "type" ]
+      },
       "PlayersDrawRequest" : {
         "type" : "object",
         "properties" : {
@@ -2440,6 +2904,26 @@
           "$ref" : "#/components/schemas/OutMessage"
         } ]
       },
+      "PreviousTurnCommand" : {
+        "type" : "object",
+        "description" : "Back to the one before this. Only the DM",
+        "properties" : {
+          "round" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Who has it. Missing when it is nobody's"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "PREVIOUS_TURN"
+          }
+        },
+        "required" : [ "round", "type" ]
+      },
       "ProblemDetail" : {
         "type" : "object",
         "properties" : {
@@ -2467,10 +2951,42 @@
           }
         }
       },
+      "PutStateCommand" : {
+        "type" : "object",
+        "description" : "In place of the one that there was, if it was already like that",
+        "properties" : {
+          "condition" : {
+            "$ref" : "#/components/schemas/Condition"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Always 1, except in the exhaustion"
+          },
+          "rounds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "It ends by itself after so many turns of this creature. Only in a combat"
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "PUT_STATE"
+          }
+        },
+        "required" : [ "condition", "level", "token", "type" ]
+      },
       "PutTokenCommand" : {
         "type" : "object",
         "description" : "Only the DM",
         "properties" : {
+          "creature" : {
+            "$ref" : "#/components/schemas/CreatureView",
+            "description" : "If it is already in the campaign, only its identifier counts"
+          },
           "hidden" : {
             "type" : "boolean"
           },
@@ -2479,26 +2995,9 @@
             "format" : "uuid",
             "description" : "The web chooses it, so repeating it is safe"
           },
-          "image" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "name" : {
-            "type" : "string",
-            "maxLength" : 200,
-            "minLength" : 0
-          },
-          "owner" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
           "rotation" : {
             "type" : "integer",
             "format" : "int32"
-          },
-          "size" : {
-            "type" : "number",
-            "format" : "double"
           },
           "type" : {
             "type" : "string",
@@ -2513,7 +3012,7 @@
             "format" : "double"
           }
         },
-        "required" : [ "hidden", "id", "name", "rotation", "size", "type", "x", "y" ]
+        "required" : [ "creature", "hidden", "id", "rotation", "type", "x", "y" ]
       },
       "RemoveTokenCommand" : {
         "type" : "object",
@@ -2534,6 +3033,36 @@
         "type" : "string",
         "enum" : [ "DM", "PLAYER" ]
       },
+      "RollInitiativeCommand" : {
+        "type" : "object",
+        "description" : "Twenty sides and its bonus. Whoever already has an initiative keeps it",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "ROLL_INITIATIVE"
+          }
+        },
+        "required" : [ "token", "type" ]
+      },
+      "SecretsView" : {
+        "type" : "object",
+        "properties" : {
+          "notes" : {
+            "type" : "string",
+            "maxLength" : 8000,
+            "minLength" : 0
+          },
+          "shown" : {
+            "$ref" : "#/components/schemas/HealthShown",
+            "description" : "Missing when its health is shown as the table says"
+          }
+        },
+        "required" : [ "notes" ]
+      },
       "SessionResponse" : {
         "type" : "object",
         "properties" : {
@@ -2547,6 +3076,55 @@
           }
         },
         "required" : [ "firstAccount" ]
+      },
+      "SheetView" : {
+        "type" : "object",
+        "description" : "Only for the DM and for whoever plays with it",
+        "properties" : {
+          "armorClass" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "initiativeBonus" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "secrets" : {
+            "$ref" : "#/components/schemas/SecretsView",
+            "description" : "Only for the DM"
+          },
+          "speed" : {
+            "type" : "string",
+            "description" : "A text, because some also fly or swim",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "To send back when its look or its numbers change"
+          }
+        },
+        "required" : [ "initiativeBonus", "speed", "version" ]
+      },
+      "ShowHealthCommand" : {
+        "type" : "object",
+        "description" : "How much the players see of its health. Only the DM",
+        "properties" : {
+          "shown" : {
+            "$ref" : "#/components/schemas/HealthShown",
+            "description" : "Without it, as the table says"
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "SHOW_HEALTH"
+          }
+        },
+        "required" : [ "token", "type" ]
       },
       "ShowMapRequest" : {
         "type" : "object",
@@ -2591,6 +3169,25 @@
         },
         "required" : [ "email" ]
       },
+      "StateView" : {
+        "type" : "object",
+        "properties" : {
+          "condition" : {
+            "$ref" : "#/components/schemas/Condition"
+          },
+          "lastRound" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "It ends by itself with the turn of this creature in that round"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Always 1, except in the exhaustion"
+          }
+        },
+        "required" : [ "condition", "level" ]
+      },
       "StatusResponse" : {
         "type" : "object",
         "properties" : {
@@ -2614,10 +3211,39 @@
         },
         "required" : [ "firstStartedAt", "startedAt", "starts", "version" ]
       },
+      "StrikeCommand" : {
+        "type" : "object",
+        "description" : "The same blow or the same cure for all of these. The DM, and each player with their character",
+        "properties" : {
+          "amount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/BlowKind"
+          },
+          "targets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TargetView"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "STRIKE"
+          }
+        },
+        "required" : [ "amount", "kind", "targets", "type" ]
+      },
       "TableChangedMessage" : {
         "type" : "object",
-        "description" : "There is another map on the table, or none, or the players can draw or have to stop",
+        "description" : "There is another map on the table, or none, or the DM has changed what is allowed",
         "properties" : {
+          "healthShown" : {
+            "$ref" : "#/components/schemas/HealthRulesView"
+          },
           "map" : {
             "type" : "string",
             "format" : "uuid",
@@ -2635,7 +3261,7 @@
             "const" : "TABLE"
           }
         },
-        "required" : [ "playersDraw", "stamp", "type" ]
+        "required" : [ "healthShown", "playersDraw", "stamp", "type" ]
       },
       "TableCommand" : {
         "discriminator" : {
@@ -2644,7 +3270,7 @@
         "oneOf" : [ {
           "$ref" : "#/components/schemas/PutTokenCommand"
         }, {
-          "$ref" : "#/components/schemas/EditTokenCommand"
+          "$ref" : "#/components/schemas/HideTokenCommand"
         }, {
           "$ref" : "#/components/schemas/TurnTokenCommand"
         }, {
@@ -2657,6 +3283,14 @@
           "$ref" : "#/components/schemas/LetGoTokenCommand"
         }, {
           "$ref" : "#/components/schemas/MoveTokenCommand"
+        }, {
+          "$ref" : "#/components/schemas/EditCreatureCommand"
+        }, {
+          "$ref" : "#/components/schemas/WriteNumbersCommand"
+        }, {
+          "$ref" : "#/components/schemas/WriteNotesCommand"
+        }, {
+          "$ref" : "#/components/schemas/ShowHealthCommand"
         }, {
           "$ref" : "#/components/schemas/DrawCommand"
         }, {
@@ -2684,6 +3318,8 @@
         }, {
           "$ref" : "#/components/schemas/TokenLetGoMessage"
         }, {
+          "$ref" : "#/components/schemas/CombatMessage"
+        }, {
           "$ref" : "#/components/schemas/DrawingMessage"
         }, {
           "$ref" : "#/components/schemas/DrawingsGoneMessage"
@@ -2697,6 +3333,9 @@
           "dm" : {
             "type" : "boolean",
             "description" : "Whether whoever is asking is the DM"
+          },
+          "healthShown" : {
+            "$ref" : "#/components/schemas/HealthRulesView"
           },
           "map" : {
             "type" : "string",
@@ -2712,11 +3351,11 @@
             "description" : "The last change that is in here"
           }
         },
-        "required" : [ "dm", "playersDraw", "stamp" ]
+        "required" : [ "dm", "healthShown", "playersDraw", "stamp" ]
       },
       "TabletopProblem" : {
         "type" : "string",
-        "enum" : [ "MAP_NOT_FOUND", "MAP_NAME_NOT_VALID", "MAP_CHANGED", "GRID_NOT_VALID", "PLACE_NOT_VALID", "TOKEN_NOT_FOUND", "TOKEN_NOT_VALID", "TOKEN_OWNER_NOT_FOUND", "NOT_YOUR_TOKEN", "TOKEN_IN_ANOTHER_HAND", "TOKEN_CHANGED", "PLAYERS_CANNOT_DRAW", "DRAWING_NOT_VALID", "NOT_YOUR_DRAWING", "TOO_MANY_THINGS" ]
+        "enum" : [ "MAP_NOT_FOUND", "MAP_NAME_NOT_VALID", "MAP_CHANGED", "GRID_NOT_VALID", "PLACE_NOT_VALID", "TOKEN_NOT_FOUND", "TOKEN_NOT_VALID", "CREATURE_ALREADY_HERE", "TOKEN_OWNER_NOT_FOUND", "NOT_YOUR_TOKEN", "TOKEN_IN_ANOTHER_HAND", "TOKEN_CHANGED", "NUMBERS_NOT_VALID", "HEALTH_NOT_VALID", "WITHOUT_HEALTH", "STATE_NOT_VALID", "NOTES_TOO_LONG", "NO_COMBAT", "NOT_FIGHTING", "NOT_YOUR_TURN", "INITIATIVE_NOT_VALID", "INITIATIVE_WRITTEN", "NOT_A_TIE", "PLAYERS_CANNOT_DRAW", "DRAWING_NOT_VALID", "NOT_YOUR_DRAWING", "TOO_MANY_THINGS" ]
       },
       "TabletopProblemResponse" : {
         "type" : "object",
@@ -2735,6 +3374,23 @@
         },
         "required" : [ "status" ]
       },
+      "TakeStateAwayCommand" : {
+        "type" : "object",
+        "properties" : {
+          "condition" : {
+            "$ref" : "#/components/schemas/Condition"
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "TAKE_STATE_AWAY"
+          }
+        },
+        "required" : [ "condition", "token", "type" ]
+      },
       "TakeTokenCommand" : {
         "type" : "object",
         "description" : "From here on nobody else can take it",
@@ -2749,6 +3405,25 @@
           }
         },
         "required" : [ "token", "type" ]
+      },
+      "TargetView" : {
+        "type" : "object",
+        "properties" : {
+          "blow" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it, so repeating it is safe"
+          },
+          "half" : {
+            "type" : "boolean",
+            "description" : "It only gets half, rounded down"
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "blow", "half", "token" ]
       },
       "Thickness" : {
         "type" : "string",
@@ -2846,8 +3521,12 @@
       },
       "TokenMessage" : {
         "type" : "object",
-        "description" : "A token as it is now. If it was not there, it is new",
+        "description" : "A token as it is now, with its creature. If it was not there, it is new",
         "properties" : {
+          "blow" : {
+            "$ref" : "#/components/schemas/BlowView",
+            "description" : "Only when this is what has changed it"
+          },
           "by" : {
             "type" : "string",
             "format" : "uuid",
@@ -2873,7 +3552,11 @@
       },
       "TokenView" : {
         "type" : "object",
+        "description" : "Stands for a creature on a map. There is only one of each creature",
         "properties" : {
+          "creature" : {
+            "$ref" : "#/components/schemas/CreatureView"
+          },
           "hidden" : {
             "type" : "boolean",
             "description" : "Only the DM and its owner see it"
@@ -2882,33 +3565,15 @@
             "type" : "string",
             "format" : "uuid"
           },
-          "image" : {
-            "type" : "string",
-            "format" : "uuid",
-            "description" : "Missing when it only has its letter"
-          },
-          "name" : {
-            "type" : "string"
-          },
-          "owner" : {
-            "type" : "string",
-            "format" : "uuid",
-            "description" : "The account that can move it. When it is missing, only the DM can"
-          },
           "rotation" : {
             "type" : "integer",
             "format" : "int32",
             "description" : "In degrees, clockwise"
           },
-          "size" : {
-            "type" : "number",
-            "format" : "double",
-            "description" : "How many squares it takes up on each side"
-          },
           "version" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "To send back with each change"
+            "description" : "To send back when it is moved, turned or hidden"
           },
           "x" : {
             "type" : "number",
@@ -2920,7 +3585,7 @@
             "format" : "double"
           }
         },
-        "required" : [ "hidden", "id", "name", "rotation", "size", "version", "x", "y" ]
+        "required" : [ "creature", "hidden", "id", "rotation", "version", "x", "y" ]
       },
       "TurnTokenCommand" : {
         "type" : "object",
@@ -2943,6 +3608,120 @@
           }
         },
         "required" : [ "rotation", "token", "type", "version" ]
+      },
+      "UndoBlowsCommand" : {
+        "type" : "object",
+        "description" : "As if these had not happened",
+        "properties" : {
+          "blows" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "UNDO_BLOWS"
+          }
+        },
+        "required" : [ "blows", "type" ]
+      },
+      "WordView" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "const" : "WORD"
+          },
+          "wounds" : {
+            "$ref" : "#/components/schemas/Wounds"
+          }
+        },
+        "required" : [ "type", "wounds" ]
+      },
+      "Wounds" : {
+        "type" : "string",
+        "enum" : [ "UNHURT", "HURT", "BLOODIED", "ALMOST_DOWN", "DOWN" ]
+      },
+      "WriteInitiativeCommand" : {
+        "type" : "object",
+        "description" : "The DM, and each player the one of their character until the first round",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "WRITE_INITIATIVE"
+          },
+          "value" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "token", "type", "value" ]
+      },
+      "WriteNotesCommand" : {
+        "type" : "object",
+        "description" : "Only the DM",
+        "properties" : {
+          "notes" : {
+            "type" : "string",
+            "maxLength" : 8000,
+            "minLength" : 0
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "WRITE_NOTES"
+          }
+        },
+        "required" : [ "notes", "token", "type" ]
+      },
+      "WriteNumbersCommand" : {
+        "type" : "object",
+        "description" : "What does not come is taken away. The DM, and whoever plays with it",
+        "properties" : {
+          "armorClass" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "initiativeBonus" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maxHealth" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Without it, nobody counts its points"
+          },
+          "speed" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "WRITE_NUMBERS"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The one of its sheet"
+          }
+        },
+        "required" : [ "initiativeBonus", "speed", "token", "type", "version" ]
       }
     }
   }

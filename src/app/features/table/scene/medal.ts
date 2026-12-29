@@ -1,4 +1,5 @@
 import { Color, Mesh, PlaneGeometry, ShaderMaterial, type Texture } from 'three';
+import { CROSS } from './cross';
 import { type Mood } from './mood';
 
 /** The medal takes up a little less than its square, and there is room around it for its shadow and its rings. */
@@ -26,6 +27,9 @@ export class Medal {
       turn: { value: 0 },
       up: { value: 0 },
       seen: { value: 1 },
+      /** How much of the cross of the fallen is drawn, and how red it is because of a blow. */
+      fallen: { value: 0 },
+      hurt: { value: 0 },
       night,
       clock,
     };
@@ -57,6 +61,11 @@ export class Medal {
     this.uniforms.hidden.value = hidden ? 1 : 0;
   }
 
+  suffer(fallen: number, hurt: number): void {
+    this.uniforms.fallen.value = fallen;
+    this.uniforms.hurt.value = hurt;
+  }
+
   /** How it is at this moment: how high, where it looks, how visible, and whether somebody has it. */
   pose(up: number, turn: number, seen: number, chosen: boolean, holder?: string): void {
     const { uniforms, mesh } = this;
@@ -79,10 +88,11 @@ export class Medal {
 }
 
 const FRAGMENT = /* glsl */ `
+${CROSS}
 varying vec2 at;
 uniform sampler2D face;
 uniform vec3 owner, holder;
-uniform float held, chosen, hidden, turn, up, seen, night, clock;
+uniform float held, chosen, hidden, turn, up, seen, night, clock, fallen, hurt;
 
 vec4 over(vec4 below, vec3 color, float amount) {
   return vec4(mix(below.rgb, color, amount), mix(below.a, 1.0, amount));
@@ -108,8 +118,11 @@ void main() {
   float s = sin(turn), c = cos(turn);
   vec2 inside = vec2(c * at.x + s * at.y, c * at.y - s * at.x);
   vec3 picture = texture2D(face, vec2(inside.x, -inside.y) / 0.768 + 0.5).rgb;
+  picture = mix(picture, vec3(dot(picture, vec3(0.3, 0.59, 0.11))) * 0.55, min(1.0, fallen * 3.0));
+  picture = mix(picture, vec3(0.62, 0.02, 0.01), hurt * 0.75);
   color = over(color, picture, smoothstep(soft, -soft, far - 0.38));
   color = over(color, INK, band(far, 0.381, 0.006, soft));
+  color = over(color, vec3(0.42, 0.012, 0.006), 0.94 * crossAt(at / 0.46, fallen));
   color.a *= mix(1.0, 0.5, hidden) * seen;
 
   // A golden point says where it looks, once somebody has turned it.

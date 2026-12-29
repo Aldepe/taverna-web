@@ -1,7 +1,7 @@
 import { GridView } from '../../../core/api/models';
 import { distance, freePlace, gridFromMark, next, snap, squareAt } from './grid';
 
-const squares: GridView = { kind: 'SQUARE', size: 100, x: 0, y: 0, visible: true, feet: 5 };
+const squares: GridView = { kind: 'SQUARE', size: 100, x: 0, y: 0, visible: true, metres: 1.5 };
 const rows: GridView = { ...squares, kind: 'HEX_ROWS' };
 const columns: GridView = { ...squares, kind: 'HEX_COLUMNS' };
 const ROW = 100 * (Math.sqrt(3) / 2);

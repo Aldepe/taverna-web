@@ -17,6 +17,8 @@ export interface Look {
   /** The colour of whoever plays with it. */
   colour: string;
   hidden: boolean;
+  /** Without any points left. */
+  fallen: boolean;
 }
 
 /** In somebody's hand, and in which colour everybody sees it. */
@@ -51,6 +53,9 @@ interface Trip {
 }
 
 const HELD = 0.85;
+/** How long somebody takes to fall, and how long a blow shakes them, in seconds. */
+const FALLING = 0.75;
+const SHAKEN = 0.5;
 
 /** A token of the scene, with its weight. */
 export class Piece {
@@ -69,6 +74,9 @@ export class Piece {
   private grip?: Grip;
   private grown = 1;
   private airborne = false;
+  private down: number;
+  private shock?: Span;
+  private shaken = 0;
   chosen = false;
 
   constructor(
@@ -82,6 +90,7 @@ export class Piece {
     this.group.add(this.medal.mesh);
     this.at.set(look.x, look.z);
     this.turn = look.rotation;
+    this.down = look.fallen ? 1 : 0;
     this.dress();
   }
 
@@ -97,6 +106,15 @@ export class Piece {
     return { x: this.at.x, z: this.at.y, height: this.height };
   }
 
+  get fallen(): boolean {
+    return this.look.fallen;
+  }
+
+  /** From 0, while it appears, to 1. */
+  get grownUp(): number {
+    return this.grown;
+  }
+
   get gone(): boolean {
     return !!this.dying && this.grown <= 0;
   }
@@ -108,6 +126,11 @@ export class Piece {
   /** The meshes that a finger can touch on the table. */
   get solid(): Mesh[] {
     return this.figure?.solid ?? [];
+  }
+
+  /** Somebody has hit it. */
+  shake(): void {
+    this.shock = new Span(SHAKEN);
   }
 
   /** It can wait for the map to get there. */
@@ -128,6 +151,7 @@ export class Piece {
       face !== this.face ||
       look.colour !== before.colour ||
       look.hidden !== before.hidden ||
+      look.fallen !== before.fallen ||
       look.size !== before.size
     ) {
       this.face = face;
@@ -181,9 +205,10 @@ export class Piece {
     const speed = this.at.clone().sub(before).divideScalar(Math.max(seconds, 0.001));
     const weighing = this.weigh(moment, flying, speed);
     const growing = this.grow(seconds, still);
+    const suffering = this.suffer(seconds, still);
     this.pose(standing);
     const going = !!this.trip || !!this.grip || this.at.distanceTo(before) > 0.0005;
-    return weighing || growing || going;
+    return weighing || growing || suffering || going;
   }
 
   dispose(): void {
@@ -196,12 +221,12 @@ export class Piece {
   }
 
   private dress(): void {
-    const { colour, hidden, size } = this.look;
+    const { colour, hidden, size, fallen } = this.look;
     this.medal.face = this.face;
     this.medal.dress(colour, hidden);
     // The big ones go under the small ones.
     this.medal.mesh.renderOrder = 20 - size;
-    this.figure?.dress(this.face, colour, hidden);
+    this.figure?.dress(this.face, colour, hidden, fallen);
   }
 
   /** From wherever it is to its place. If it was put down near, it only settles. */
@@ -301,11 +326,29 @@ export class Piece {
     return false;
   }
 
+  /** A blow, and falling after the last one. */
+  private suffer(seconds: number, still: boolean): boolean {
+    const goal = this.look.fallen ? 1 : 0;
+    const before = this.down;
+    const step = still ? 1 : seconds / FALLING;
+    this.down = clamp(goal, before - step, before + step);
+    this.shaken = 0;
+    if (this.shock) {
+      const passed = this.shock.pass(seconds);
+      this.shaken = still || passed >= 1 ? 0 : 1 - passed;
+      if (!this.shaken) {
+        this.shock = undefined;
+      }
+    }
+    return this.down !== goal || before !== this.down || !!this.shock;
+  }
+
   private pose(standing: number): void {
     const { group, medal, figure, look, grip } = this;
     const { size } = look;
     const turn = (this.turn * Math.PI) / 180;
-    group.position.set(this.at.x, this.height * standing + 0.004, this.at.y);
+    const jolt = Math.sin(this.shaken * 26) * this.shaken * 0.13 * size;
+    group.position.set(this.at.x + jolt, this.height * standing + 0.004, this.at.y);
     group.scale.setScalar(Math.max(0.0001, this.grown) * size);
     const up = 1 + this.lift * 0.07;
     medal.mesh.scale.set(up, 1, up);
@@ -316,9 +359,10 @@ export class Piece {
     } else {
       medal.mesh.renderOrder = 20 - size;
     }
+    medal.suffer(this.down, this.shaken);
     if (figure) {
-      figure.stand(ease(standing), this.height);
-      figure.group.rotation.set(this.tilt.x, 0, this.tilt.y);
+      figure.stand(ease(standing), this.height, this.down);
+      figure.group.rotation.set(this.tilt.x, 0, this.tilt.y + jolt * 1.6);
       const wide = size * 0.6 * (1 + this.height * 0.25) * Math.max(0.0001, this.grown);
       figure.shade.scale.set(wide, 1, wide);
       figure.shade.position.set(

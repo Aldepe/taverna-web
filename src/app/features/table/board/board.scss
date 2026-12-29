@@ -14,10 +14,10 @@
 }
 
 .around-table {
-  inset: 0.5rem 4.6rem 0.5rem 5.8rem;
+  inset: calc(0.5rem + var(--over)) 4.6rem 0.5rem 5.8rem;
 
   @include small {
-    inset: 4rem 0.25rem var(--bottom);
+    inset: calc(4rem + var(--over)) 0.25rem var(--bottom);
   }
 }
 
@@ -126,57 +126,6 @@
     opacity: 1;
     backdrop-filter: blur(3px);
   }
-}
-
-.captions {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.label,
-.ruler {
-  position: absolute;
-  inset: 0 auto auto 0;
-  white-space: nowrap;
-  line-height: 1.35;
-}
-
-.label {
-  max-width: 16rem;
-  padding: 0 0.7rem 0.15rem;
-  overflow: hidden;
-  border: 1.5px solid var(--outline);
-  border-radius: 2px;
-  color: #1f1a14;
-  background: linear-gradient(90deg, #ecdcb4, #fbf3da 18% 82%, #ecdcb4);
-  box-shadow:
-    0 2px 5px #0007,
-    inset 0 -3px 0 var(--owner);
-  font-size: 1.05rem;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  animation: appear 0.18s;
-
-  &[hidden] {
-    display: none;
-  }
-
-  i {
-    margin-left: 0.35rem;
-    color: #6b2a1a;
-    font-weight: 600;
-  }
-}
-
-.ruler {
-  padding: 0 0.7rem 0.1rem;
-  border-radius: 20px;
-  color: #fff8e2;
-  background: #1f1a14e0;
-  font-size: 1.1rem;
-  font-weight: 700;
 }
 
 .words {

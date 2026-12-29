@@ -1,4 +1,11 @@
-import { DrawingView, GridView, MapResponse, TableMessage, TokenView } from '../../core/api/models';
+import {
+  CombatView,
+  DrawingView,
+  GridView,
+  MapResponse,
+  TableMessage,
+  TokenView,
+} from '../../core/api/models';
 
 export interface OpenMap {
   id: string;
@@ -20,12 +27,13 @@ export interface Hand {
 /** What the server has said about the map that is open. */
 export interface TableState {
   readonly map?: OpenMap;
-  /** The last change that is in here. */
+  /** The last change that came with the map. The ones that arrive later are always newer. */
   readonly stamp: number;
   readonly tokens: ReadonlyMap<string, TokenView>;
   /** In the order they were drawn. */
   readonly drawings: ReadonlyMap<string, DrawingView>;
   readonly hands: ReadonlyMap<string, Hand>;
+  readonly combat?: CombatView;
 }
 
 export const NOTHING: TableState = {
@@ -35,13 +43,14 @@ export const NOTHING: TableState = {
   hands: new Map(),
 };
 
-export function opened({ tokens, drawings, stamp, ...map }: MapResponse): TableState {
+export function opened({ tokens, drawings, stamp, combat, ...map }: MapResponse): TableState {
   return {
     map,
     stamp,
     tokens: new Map(tokens.map((token) => [token.id, token])),
     drawings: new Map(drawings.map((drawing) => [drawing.id, drawing])),
     hands: new Map(),
+    combat,
   };
 }
 
@@ -50,16 +59,14 @@ export function after(state: TableState, message: TableMessage): TableState {
   if (message.type === 'TABLE' || message.map !== state.map?.id) {
     return state;
   }
-  if ('stamp' in message) {
-    if (message.stamp <= state.stamp) {
-      return state;
-    }
-    state = { ...state, stamp: message.stamp };
+  // They come in order. Several can have the same one, when they are parts of one change.
+  if ('stamp' in message && message.stamp <= state.stamp) {
+    return state;
   }
   switch (message.type) {
     case 'MAP': {
       const { name, grid, version } = message;
-      return { ...state, map: { ...state.map!, name, grid, version } };
+      return { ...state, map: { ...state.map, name, grid, version } };
     }
     case 'TOKEN':
       return { ...state, tokens: withOne(state.tokens, message.token) };
@@ -75,6 +82,8 @@ export function after(state: TableState, message: TableMessage): TableState {
     }
     case 'TOKEN_LET_GO':
       return { ...state, hands: without(state.hands, [message.token]) };
+    case 'COMBAT':
+      return { ...state, combat: message.combat };
     case 'DRAWING':
       return { ...state, drawings: withOne(state.drawings, message.drawing) };
     case 'DRAWINGS_GONE':
