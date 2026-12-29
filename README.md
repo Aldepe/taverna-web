@@ -2,7 +2,7 @@
 
 Web of Taverna, a campaign manager and virtual tabletop for D&D 5e that runs on your own PC. The backend has its own repository, `taverna-api`, which also has the scripts that start everything.
 
-**Where it is now:** accounts and campaigns. People come in through an entrance where a knight fights a dragon, see the campaigns they are in, and open each of them. A DM creates campaigns and invites the players. It is in Spanish and looks like an old manuscript, light or dark as the browser asks, with a button to change it. There are no maps, dice or characters yet.
+**Where it is now:** accounts, campaigns and the table. People come in through an entrance where a knight fights a dragon, see the campaigns they are in, and open each of them. A DM creates campaigns, invites the players and uploads the maps and the tokens. Then everybody moves, draws, measures and points on the same map, which is a page of the book and turns into a model on a wooden table with a button. It is in Spanish and looks like an old manuscript, light or dark as the browser asks, with a button to change it. There are no dice or characters yet.
 
 ## Change it
 
@@ -36,6 +36,18 @@ tools/duel/             makes the figures of the duel
 ```
 
 Each feature is downloaded when it is opened. Inside it, a service talks to the server and keeps the state in signals, and the components only show it. A feature does not import another one, and what is in `core` or `shared` does not import any. ESLint fails when any of this is not true.
+
+The table is the biggest feature, and it has its own parts:
+
+```
+features/table/
+  table.ts        what the server says, together with what this person is doing
+  board/          turns fingers and keys into what they mean
+  scene/          draws the map with Three.js. It does not know about Angular or about the server
+  geometry/       squares, hexagons, distances and shapes. Only sums, so it is the easiest part to test
+  around/         the tools, the people and the buttons around the map
+  panels/         what each tool needs, and what only the DM has
+```
 
 The unit tests and the browser tests answer the requests themselves, so none of them needs the server. The test with both pieces together is `scripts\smoke-test.ps1`, in `taverna-api`.
 

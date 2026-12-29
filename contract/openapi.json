@@ -302,6 +302,496 @@
         "tags" : [ "campaigns" ]
       }
     },
+    "/api/v1/campaigns/{campaign}/maps" : {
+      "get" : {
+        "operationId" : "listMaps",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MapSummaryResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "The maps of the campaign. Only the DM",
+        "tags" : [ "maps" ]
+      },
+      "post" : {
+        "operationId" : "addMap",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "image" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  },
+                  "map" : {
+                    "$ref" : "#/components/schemas/MapRequest"
+                  },
+                  "small" : {
+                    "type" : "string",
+                    "format" : "binary",
+                    "description" : "The same image, small enough for a list"
+                  }
+                },
+                "required" : [ "image", "map", "small" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MapCreatedResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "Upload a map. The players do not see it yet. Only the DM",
+        "tags" : [ "maps" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/maps/{map}" : {
+      "delete" : {
+        "operationId" : "deleteMap",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "Delete a map with everything on it. Only the DM",
+        "tags" : [ "maps" ]
+      },
+      "get" : {
+        "operationId" : "getMap",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MapResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "A map with everything on it that whoever asks can see. For a player, only the one on the table",
+        "tags" : [ "maps" ]
+      },
+      "put" : {
+        "operationId" : "editMap",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EditMapRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "Change its name and its grid. Only the DM",
+        "tags" : [ "maps" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/table" : {
+      "get" : {
+        "operationId" : "getTable",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TableResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map"
+          }
+        },
+        "summary" : "What the campaign has in front of it",
+        "tags" : [ "table" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/table/drawing" : {
+      "put" : {
+        "operationId" : "letPlayersDraw",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlayersDrawRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map"
+          }
+        },
+        "summary" : "Whether the players can draw. Only the DM",
+        "tags" : [ "table" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/table/map" : {
+      "put" : {
+        "operationId" : "showMap",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShowMapRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map"
+          }
+        },
+        "summary" : "Put a map on the table, or clear it. Only the DM",
+        "tags" : [ "table" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/token-images" : {
+      "get" : {
+        "operationId" : "listTokenImages",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TokenImageResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImageProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such image for whoever is asking"
+          }
+        },
+        "summary" : "The images that the tokens can use. Only the DM",
+        "tags" : [ "images" ]
+      },
+      "post" : {
+        "operationId" : "addTokenImage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "name",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "image" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "image" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TokenImageResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImageProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such image for whoever is asking"
+          }
+        },
+        "summary" : "Upload an image for the tokens. Only the DM",
+        "tags" : [ "images" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/token-images/{image}" : {
+      "delete" : {
+        "operationId" : "deleteTokenImage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "image",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImageProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such image for whoever is asking"
+          }
+        },
+        "summary" : "Delete an image. The tokens that were using it stay without one. Only the DM",
+        "tags" : [ "images" ]
+      }
+    },
     "/api/v1/campaigns/{id}" : {
       "delete" : {
         "operationId" : "deleteCampaign",
@@ -592,6 +1082,74 @@
         },
         "summary" : "What a link that was sent by email is for, without using it",
         "tags" : [ "sign-up" ]
+      }
+    },
+    "/api/v1/images/{image}" : {
+      "get" : {
+        "operationId" : "getImage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "image",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/*" : { }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImageProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such image for whoever is asking"
+          }
+        },
+        "summary" : "The image itself. The players only get the ones that are on the table",
+        "tags" : [ "images" ]
+      }
+    },
+    "/api/v1/images/{image}/small" : {
+      "get" : {
+        "operationId" : "getSmallImage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "image",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/*" : { }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImageProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such image for whoever is asking"
+          }
+        },
+        "summary" : "The image of a map, small enough for a list",
+        "tags" : [ "images" ]
       }
     },
     "/api/v1/invitations/acceptance" : {
@@ -903,6 +1461,24 @@
         },
         "required" : [ "email", "id", "name" ]
       },
+      "AnswerMessage" : {
+        "type" : "object",
+        "description" : "What happened with a command. It only goes to the device that sent it",
+        "properties" : {
+          "command" : {
+            "type" : "string",
+            "description" : "The one in the header command-id"
+          },
+          "done" : {
+            "type" : "boolean"
+          },
+          "reason" : {
+            "type" : "string",
+            "description" : "The rule that refused it, as in the errors of the requests"
+          }
+        },
+        "required" : [ "command", "done" ]
+      },
       "CampaignCreatedResponse" : {
         "type" : "object",
         "properties" : {
@@ -998,6 +1574,33 @@
         },
         "required" : [ "description", "dm", "id", "name", "players", "role" ]
       },
+      "CarryTokenCommand" : {
+        "type" : "object",
+        "description" : "Where it is by now, for the others to see it go by. It is not saved and it has no answer",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "CARRY_TOKEN"
+          },
+          "x" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "token", "type", "x", "y" ]
+      },
+      "Colour" : {
+        "type" : "string",
+        "enum" : [ "BLACK", "RED", "BLUE", "GREEN", "GOLD", "PURPLE", "WHITE" ]
+      },
       "CreateAccountRequest" : {
         "type" : "object",
         "properties" : {
@@ -1068,6 +1671,147 @@
         },
         "required" : [ "password" ]
       },
+      "DrawCommand" : {
+        "type" : "object",
+        "description" : "The DM, and the players while the DM lets them",
+        "properties" : {
+          "colour" : {
+            "$ref" : "#/components/schemas/Colour"
+          },
+          "filled" : {
+            "type" : "boolean"
+          },
+          "hidden" : {
+            "type" : "boolean",
+            "description" : "Only counts when it comes from the DM"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it, so repeating it is safe"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/DrawingKind"
+          },
+          "points" : {
+            "type" : "array",
+            "description" : "An x, its y, the next x...",
+            "items" : {
+              "type" : "number",
+              "format" : "double"
+            },
+            "maxItems" : 2000,
+            "minItems" : 0
+          },
+          "thickness" : {
+            "$ref" : "#/components/schemas/Thickness"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "DRAW"
+          },
+          "words" : {
+            "type" : "string",
+            "description" : "Only for a text",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "colour", "filled", "hidden", "id", "kind", "points", "thickness", "type" ]
+      },
+      "DrawingKind" : {
+        "type" : "string",
+        "enum" : [ "FREEHAND", "LINE", "ARROW", "RECTANGLE", "CIRCLE", "POLYGON", "TEXT" ]
+      },
+      "DrawingMessage" : {
+        "type" : "object",
+        "properties" : {
+          "drawing" : {
+            "$ref" : "#/components/schemas/DrawingView"
+          },
+          "map" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "stamp" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "DRAWING"
+          }
+        },
+        "required" : [ "drawing", "map", "stamp", "type" ]
+      },
+      "DrawingView" : {
+        "type" : "object",
+        "properties" : {
+          "author" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Missing when the account has been deleted"
+          },
+          "colour" : {
+            "$ref" : "#/components/schemas/Colour"
+          },
+          "filled" : {
+            "type" : "boolean"
+          },
+          "hidden" : {
+            "type" : "boolean",
+            "description" : "Only the DM sees it"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/DrawingKind"
+          },
+          "points" : {
+            "type" : "array",
+            "description" : "An x, its y, the next x...",
+            "items" : {
+              "type" : "number",
+              "format" : "double"
+            }
+          },
+          "thickness" : {
+            "$ref" : "#/components/schemas/Thickness"
+          },
+          "words" : {
+            "type" : "string",
+            "description" : "Only in the texts"
+          }
+        },
+        "required" : [ "colour", "filled", "hidden", "id", "kind", "points", "thickness" ]
+      },
+      "DrawingsGoneMessage" : {
+        "type" : "object",
+        "properties" : {
+          "drawings" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "map" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "stamp" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "DRAWINGS_GONE"
+          }
+        },
+        "required" : [ "drawings", "map", "stamp", "type" ]
+      },
       "EditCampaignRequest" : {
         "type" : "object",
         "properties" : {
@@ -1087,6 +1831,63 @@
           }
         },
         "required" : [ "description", "name", "version" ]
+      },
+      "EditMapRequest" : {
+        "type" : "object",
+        "properties" : {
+          "grid" : {
+            "$ref" : "#/components/schemas/GridView"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "grid", "name", "version" ]
+      },
+      "EditTokenCommand" : {
+        "type" : "object",
+        "description" : "Only the DM. What does not come is taken away",
+        "properties" : {
+          "hidden" : {
+            "type" : "boolean"
+          },
+          "image" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "owner" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "size" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "EDIT_TOKEN"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "hidden", "name", "size", "token", "type", "version" ]
       },
       "EmailLinkRequest" : {
         "type" : "object",
@@ -1111,6 +1912,88 @@
           }
         },
         "required" : [ "email", "purpose" ]
+      },
+      "EraseCommand" : {
+        "type" : "object",
+        "description" : "Each player erases what is theirs, and the DM anything",
+        "properties" : {
+          "drawing" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "ERASE"
+          }
+        },
+        "required" : [ "drawing", "type" ]
+      },
+      "EraseEverythingCommand" : {
+        "description" : "All that this person can erase",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "const" : "ERASE_EVERYTHING"
+          }
+        },
+        "required" : [ "type" ]
+      },
+      "GridKind" : {
+        "type" : "string",
+        "enum" : [ "SQUARE", "HEX_ROWS", "HEX_COLUMNS" ]
+      },
+      "GridView" : {
+        "type" : "object",
+        "description" : "The squares or hexagons over a map, in pixels of its image",
+        "properties" : {
+          "feet" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many feet each one is in the game"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/GridKind"
+          },
+          "size" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Between two opposite sides"
+          },
+          "visible" : {
+            "type" : "boolean"
+          },
+          "x" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "A corner of a square, or the centre of a hexagon"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "feet", "kind", "size", "visible", "x", "y" ]
+      },
+      "ImageProblem" : {
+        "type" : "string",
+        "enum" : [ "IMAGE_NOT_FOUND", "NOT_AN_IMAGE", "IMAGE_TOO_BIG", "IMAGE_NAME_NOT_VALID", "TOO_MANY_IMAGES" ]
+      },
+      "ImageProblemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "$ref" : "#/components/schemas/ImageProblem",
+            "description" : "Only when a rule refused it"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "status" ]
       },
       "InvitationRequest" : {
         "type" : "object",
@@ -1158,6 +2041,142 @@
         },
         "required" : [ "campaign" ]
       },
+      "LetGoTokenCommand" : {
+        "type" : "object",
+        "description" : "It goes back to where it was",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "LET_GO_TOKEN"
+          }
+        },
+        "required" : [ "token", "type" ]
+      },
+      "MapChangedMessage" : {
+        "type" : "object",
+        "description" : "The map has another name or another grid",
+        "properties" : {
+          "grid" : {
+            "$ref" : "#/components/schemas/GridView"
+          },
+          "map" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "stamp" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "MAP"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "grid", "map", "name", "stamp", "type", "version" ]
+      },
+      "MapCreatedResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "id" ]
+      },
+      "MapRequest" : {
+        "type" : "object",
+        "properties" : {
+          "grid" : {
+            "$ref" : "#/components/schemas/GridView"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "grid", "name" ]
+      },
+      "MapResponse" : {
+        "type" : "object",
+        "properties" : {
+          "drawings" : {
+            "type" : "array",
+            "description" : "In the order they were drawn",
+            "items" : {
+              "$ref" : "#/components/schemas/DrawingView"
+            }
+          },
+          "grid" : {
+            "$ref" : "#/components/schemas/GridView"
+          },
+          "height" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "image" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "stamp" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The last change that is in here. The ones that arrive with a bigger one go after it"
+          },
+          "tokens" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TokenView"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "To send back when it is edited"
+          },
+          "width" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "drawings", "grid", "height", "id", "image", "name", "stamp", "tokens", "version", "width" ]
+      },
+      "MapSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "image" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "image", "name" ]
+      },
       "MemberResponse" : {
         "type" : "object",
         "properties" : {
@@ -1181,6 +2200,34 @@
           }
         },
         "required" : [ "account", "joinedAt", "me", "name", "role" ]
+      },
+      "MoveTokenCommand" : {
+        "type" : "object",
+        "description" : "Put it down there",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "MOVE_TOKEN"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "It only matters if it was not in the hand"
+          },
+          "x" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "token", "type", "version", "x", "y" ]
       },
       "NameRequest" : {
         "type" : "object",
@@ -1254,6 +2301,16 @@
         },
         "required" : [ "current", "id", "lastUsedAt", "signedInAt" ]
       },
+      "OutMessage" : {
+        "description" : "There is nothing else to hear: they are not in the campaign any more, or it has been deleted",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "const" : "OUT"
+          }
+        },
+        "required" : [ "type" ]
+      },
       "PasswordRequest" : {
         "type" : "object",
         "properties" : {
@@ -1280,6 +2337,108 @@
           }
         },
         "required" : [ "email" ]
+      },
+      "PeopleMessage" : {
+        "type" : "object",
+        "description" : "Everybody in the campaign, the DM first. It comes whole each time that somebody comes or goes",
+        "properties" : {
+          "people" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PersonView"
+            }
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "PEOPLE"
+          }
+        },
+        "required" : [ "people", "type" ]
+      },
+      "PersonView" : {
+        "type" : "object",
+        "properties" : {
+          "account" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "dm" : {
+            "type" : "boolean"
+          },
+          "here" : {
+            "type" : "boolean",
+            "description" : "Whether they have the campaign open now"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "account", "dm", "here", "name" ]
+      },
+      "PlayersDrawRequest" : {
+        "type" : "object",
+        "properties" : {
+          "allowed" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "allowed" ]
+      },
+      "PointCommand" : {
+        "type" : "object",
+        "description" : "Look here. It is not saved",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "const" : "POINT"
+          },
+          "x" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "type", "x", "y" ]
+      },
+      "PointedMessage" : {
+        "type" : "object",
+        "description" : "Somebody wants the others to look there",
+        "properties" : {
+          "by" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "map" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "POINTED"
+          },
+          "x" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "by", "map", "type", "x", "y" ]
+      },
+      "PresenceMessage" : {
+        "discriminator" : {
+          "propertyName" : "type"
+        },
+        "oneOf" : [ {
+          "$ref" : "#/components/schemas/PeopleMessage"
+        }, {
+          "$ref" : "#/components/schemas/OutMessage"
+        } ]
       },
       "ProblemDetail" : {
         "type" : "object",
@@ -1308,6 +2467,69 @@
           }
         }
       },
+      "PutTokenCommand" : {
+        "type" : "object",
+        "description" : "Only the DM",
+        "properties" : {
+          "hidden" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it, so repeating it is safe"
+          },
+          "image" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "owner" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rotation" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "PUT_TOKEN"
+          },
+          "x" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "hidden", "id", "name", "rotation", "size", "type", "x", "y" ]
+      },
+      "RemoveTokenCommand" : {
+        "type" : "object",
+        "description" : "Only the DM",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "REMOVE_TOKEN"
+          }
+        },
+        "required" : [ "token", "type" ]
+      },
       "Role" : {
         "type" : "string",
         "enum" : [ "DM", "PLAYER" ]
@@ -1325,6 +2547,16 @@
           }
         },
         "required" : [ "firstAccount" ]
+      },
+      "ShowMapRequest" : {
+        "type" : "object",
+        "properties" : {
+          "map" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Without one, the table stays empty"
+          }
+        }
       },
       "SignInRequest" : {
         "type" : "object",
@@ -1381,6 +2613,336 @@
           }
         },
         "required" : [ "firstStartedAt", "startedAt", "starts", "version" ]
+      },
+      "TableChangedMessage" : {
+        "type" : "object",
+        "description" : "There is another map on the table, or none, or the players can draw or have to stop",
+        "properties" : {
+          "map" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Missing when there is none"
+          },
+          "playersDraw" : {
+            "type" : "boolean"
+          },
+          "stamp" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "TABLE"
+          }
+        },
+        "required" : [ "playersDraw", "stamp", "type" ]
+      },
+      "TableCommand" : {
+        "discriminator" : {
+          "propertyName" : "type"
+        },
+        "oneOf" : [ {
+          "$ref" : "#/components/schemas/PutTokenCommand"
+        }, {
+          "$ref" : "#/components/schemas/EditTokenCommand"
+        }, {
+          "$ref" : "#/components/schemas/TurnTokenCommand"
+        }, {
+          "$ref" : "#/components/schemas/RemoveTokenCommand"
+        }, {
+          "$ref" : "#/components/schemas/TakeTokenCommand"
+        }, {
+          "$ref" : "#/components/schemas/CarryTokenCommand"
+        }, {
+          "$ref" : "#/components/schemas/LetGoTokenCommand"
+        }, {
+          "$ref" : "#/components/schemas/MoveTokenCommand"
+        }, {
+          "$ref" : "#/components/schemas/DrawCommand"
+        }, {
+          "$ref" : "#/components/schemas/EraseCommand"
+        }, {
+          "$ref" : "#/components/schemas/EraseEverythingCommand"
+        }, {
+          "$ref" : "#/components/schemas/PointCommand"
+        } ]
+      },
+      "TableMessage" : {
+        "discriminator" : {
+          "propertyName" : "type"
+        },
+        "oneOf" : [ {
+          "$ref" : "#/components/schemas/TableChangedMessage"
+        }, {
+          "$ref" : "#/components/schemas/MapChangedMessage"
+        }, {
+          "$ref" : "#/components/schemas/TokenMessage"
+        }, {
+          "$ref" : "#/components/schemas/TokenGoneMessage"
+        }, {
+          "$ref" : "#/components/schemas/TokenHeldMessage"
+        }, {
+          "$ref" : "#/components/schemas/TokenLetGoMessage"
+        }, {
+          "$ref" : "#/components/schemas/DrawingMessage"
+        }, {
+          "$ref" : "#/components/schemas/DrawingsGoneMessage"
+        }, {
+          "$ref" : "#/components/schemas/PointedMessage"
+        } ]
+      },
+      "TableResponse" : {
+        "type" : "object",
+        "properties" : {
+          "dm" : {
+            "type" : "boolean",
+            "description" : "Whether whoever is asking is the DM"
+          },
+          "map" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Missing while there is no map on the table"
+          },
+          "playersDraw" : {
+            "type" : "boolean"
+          },
+          "stamp" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The last change that is in here"
+          }
+        },
+        "required" : [ "dm", "playersDraw", "stamp" ]
+      },
+      "TabletopProblem" : {
+        "type" : "string",
+        "enum" : [ "MAP_NOT_FOUND", "MAP_NAME_NOT_VALID", "MAP_CHANGED", "GRID_NOT_VALID", "PLACE_NOT_VALID", "TOKEN_NOT_FOUND", "TOKEN_NOT_VALID", "TOKEN_OWNER_NOT_FOUND", "NOT_YOUR_TOKEN", "TOKEN_IN_ANOTHER_HAND", "TOKEN_CHANGED", "PLAYERS_CANNOT_DRAW", "DRAWING_NOT_VALID", "NOT_YOUR_DRAWING", "TOO_MANY_THINGS" ]
+      },
+      "TabletopProblemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "$ref" : "#/components/schemas/TabletopProblem",
+            "description" : "Only when a rule refused it"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "status" ]
+      },
+      "TakeTokenCommand" : {
+        "type" : "object",
+        "description" : "From here on nobody else can take it",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "TAKE_TOKEN"
+          }
+        },
+        "required" : [ "token", "type" ]
+      },
+      "Thickness" : {
+        "type" : "string",
+        "enum" : [ "FINE", "MEDIUM", "BROAD" ]
+      },
+      "TokenGoneMessage" : {
+        "type" : "object",
+        "description" : "It has been taken away, or whoever receives this cannot see it any more",
+        "properties" : {
+          "by" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "map" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "stamp" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "TOKEN_GONE"
+          }
+        },
+        "required" : [ "by", "map", "stamp", "token", "type" ]
+      },
+      "TokenHeldMessage" : {
+        "type" : "object",
+        "description" : "Somebody has it in the hand, and by now it is there",
+        "properties" : {
+          "by" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "map" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "TOKEN_HELD"
+          },
+          "x" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "by", "map", "token", "type", "x", "y" ]
+      },
+      "TokenImageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ]
+      },
+      "TokenLetGoMessage" : {
+        "type" : "object",
+        "description" : "Nobody has it in the hand. It is where the last message with a stamp said",
+        "properties" : {
+          "map" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "TOKEN_LET_GO"
+          }
+        },
+        "required" : [ "map", "token", "type" ]
+      },
+      "TokenMessage" : {
+        "type" : "object",
+        "description" : "A token as it is now. If it was not there, it is new",
+        "properties" : {
+          "by" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The account that has done it"
+          },
+          "map" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "stamp" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "token" : {
+            "$ref" : "#/components/schemas/TokenView"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "TOKEN"
+          }
+        },
+        "required" : [ "by", "map", "stamp", "token", "type" ]
+      },
+      "TokenView" : {
+        "type" : "object",
+        "properties" : {
+          "hidden" : {
+            "type" : "boolean",
+            "description" : "Only the DM and its owner see it"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "image" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Missing when it only has its letter"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "owner" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The account that can move it. When it is missing, only the DM can"
+          },
+          "rotation" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "In degrees, clockwise"
+          },
+          "size" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "How many squares it takes up on each side"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "To send back with each change"
+          },
+          "x" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Its centre, in pixels of the image of the map"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "hidden", "id", "name", "rotation", "size", "version", "x", "y" ]
+      },
+      "TurnTokenCommand" : {
+        "type" : "object",
+        "properties" : {
+          "rotation" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "TURN_TOKEN"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "rotation", "token", "type", "version" ]
       }
     }
   }

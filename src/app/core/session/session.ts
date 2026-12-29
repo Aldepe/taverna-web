@@ -21,6 +21,12 @@ export class Session {
     return known;
   }
 
+  /** Asks again, for the pages that stay open for hours. */
+  async isStillOpen(): Promise<boolean> {
+    this.answer.set(await this.api.invoke(getSession));
+    return !!this.account();
+  }
+
   async signIn(email: string, password: string): Promise<void> {
     this.signedInAs(await this.api.invoke(signIn, { body: { email, password } }));
   }

@@ -1,0 +1,76 @@
+<div class="around-page" #aroundPage></div>
+<div class="around-table" #aroundTable></div>
+
+<!-- Its keys are not the usual ones of a page, so a screen reader has to let them through. -->
+<div
+  #surface
+  class="surface"
+  role="application"
+  aria-label="El mapa"
+  aria-describedby="how-to-play"
+  tabindex="0"
+  [class]="cursor()"
+  (pointerleave)="leave()"
+>
+  @for (token of tokens(); track token.id) {
+    <button
+      type="button"
+      class="token"
+      [attr.aria-label]="describe(token)"
+      [attr.aria-pressed]="token.id === tools.chosen()?.id"
+      (focus)="reach(token)"
+    ></button>
+  }
+</div>
+
+<div class="frame" aria-hidden="true"></div>
+<div class="far blur" aria-hidden="true"></div>
+<div class="near blur" aria-hidden="true"></div>
+
+<div class="captions" aria-hidden="true">
+  @for (tag of tags(); track tag.key) {
+    <span #label class="label" [style.--owner]="tag.colour">
+      {{ tag.name }}
+      @if (tag.by) {
+        <i>{{ tag.by }}</i>
+      }
+    </span>
+  }
+  @if (measured(); as it) {
+    <span #ruler class="ruler">{{ it.text }}</span>
+  }
+</div>
+
+@if (writing()) {
+  <input
+    #words
+    class="words"
+    type="text"
+    maxlength="120"
+    aria-label="Texto para el mapa"
+    placeholder="Escribe y pulsa Intro"
+    (keydown.enter)="write(words.value)"
+    (keydown.escape)="write('')"
+    (blur)="write(words.value)"
+  />
+}
+
+@if (cannotDraw()) {
+  <p class="notice" role="alert">
+    Este navegador no puede dibujar el mapa. Actualízalo, o comprueba que tiene activada la
+    aceleración por hardware.
+  </p>
+} @else if (picture() === 'lost') {
+  <div class="notice" role="alert">
+    <p>No se ha podido cargar la imagen del mapa.</p>
+    <button type="button" (click)="tryAgain()">Volver a intentarlo</button>
+  </div>
+} @else if (map() && picture() === 'coming') {
+  <p class="notice waiting">Desenrollando el mapa…</p>
+}
+
+<p id="how-to-play" class="spoken">
+  Con el tabulador se pasa de una ficha a otra y con las flechas se mueve la elegida. R la gira, más
+  y menos acercan y alejan el mapa, y el cero lo muestra entero.
+</p>
+<p class="spoken" aria-live="polite">{{ said() }}</p>

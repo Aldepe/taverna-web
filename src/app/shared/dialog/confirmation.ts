@@ -1,8 +1,8 @@
 import { Component, input, output, signal } from '@angular/core';
 import { FormField, FormRoot, validate } from '@angular/forms/signals';
-import { FormProblem } from '../../shared/forms/form-problem';
-import { sendingForm } from '../../shared/forms/sending-form';
-import { TextField } from '../../shared/forms/text-field';
+import { FormProblem } from '../forms/form-problem';
+import { sendingForm } from '../forms/sending-form';
+import { TextField } from '../forms/text-field';
 
 /** The question before something that cannot be undone. The worst ones also ask to write a name. */
 @Component({

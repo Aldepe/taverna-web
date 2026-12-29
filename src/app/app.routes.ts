@@ -35,6 +35,13 @@ export const routes: Routes = [
     ],
   },
   {
+    // The whole window is for the map, so it is not one more page of the book.
+    path: 'campanas/:id/mesa',
+    title: 'La mesa · Taverna',
+    canActivate: [signedIn],
+    loadComponent: () => import('./features/table/table-page').then((m) => m.TablePage),
+  },
+  {
     path: '',
     loadComponent: () => import('./core/layout/book').then((m) => m.Book),
     children: [

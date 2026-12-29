@@ -1,0 +1,228 @@
+@use '../small' as *;
+
+:host {
+  position: absolute;
+  inset: 0;
+}
+
+// Only to know what is free for the map in each one. The scene asks where they are.
+.around-page,
+.around-table {
+  position: absolute;
+  inset: var(--top) var(--right) var(--bottom) var(--left);
+  visibility: hidden;
+}
+
+.around-table {
+  inset: 0.5rem 4.6rem 0.5rem 5.8rem;
+
+  @include small {
+    inset: 4rem 0.25rem var(--bottom);
+  }
+}
+
+.surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+
+  &.over {
+    cursor: pointer;
+  }
+
+  &.dragging {
+    cursor: grabbing;
+  }
+
+  &.aiming {
+    cursor: crosshair;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  ::ng-deep canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+// They are for the keyboard and for whoever listens. The scene draws the one that is chosen.
+.token {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1px;
+  min-height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.frame {
+  position: absolute;
+  inset: var(--top) var(--right) var(--bottom) var(--left);
+  outline: 2px solid var(--outline);
+  outline-offset: 13px;
+  box-shadow:
+    0 0 0 2px var(--outline),
+    0 0 0 7px #a01f18,
+    0 0 0 9px var(--outline),
+    0 0 0 13px #dba634;
+  pointer-events: none;
+  transition:
+    inset 0.8s cubic-bezier(0.6, 0, 0.3, 1),
+    opacity 0.5s 0.2s;
+
+  :host(.tilted) & {
+    inset: -20px;
+    opacity: 0;
+  }
+
+  .surface:focus-visible + & {
+    box-shadow:
+      0 0 0 2px var(--outline),
+      0 0 0 7px #ffe9a8,
+      0 0 0 9px var(--outline),
+      0 0 0 13px #dba634;
+  }
+
+  @include small {
+    outline-offset: 9px;
+    box-shadow:
+      0 0 0 1px var(--outline),
+      0 0 0 5px #a01f18,
+      0 0 0 6px var(--outline),
+      0 0 0 9px #dba634;
+  }
+}
+
+// What is far and what is very near is out of focus, as in the photos of small things.
+.blur {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 24%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s;
+
+  &.far {
+    mask: linear-gradient(#000 10%, transparent);
+  }
+
+  &.near {
+    inset: auto 0 0;
+    mask: linear-gradient(transparent, #000 80%);
+  }
+
+  :host(.tilted) & {
+    opacity: 1;
+    backdrop-filter: blur(3px);
+  }
+}
+
+.captions {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.label,
+.ruler {
+  position: absolute;
+  inset: 0 auto auto 0;
+  white-space: nowrap;
+  line-height: 1.35;
+}
+
+.label {
+  max-width: 16rem;
+  padding: 0 0.7rem 0.15rem;
+  overflow: hidden;
+  border: 1.5px solid var(--outline);
+  border-radius: 2px;
+  color: #1f1a14;
+  background: linear-gradient(90deg, #ecdcb4, #fbf3da 18% 82%, #ecdcb4);
+  box-shadow:
+    0 2px 5px #0007,
+    inset 0 -3px 0 var(--owner);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  animation: appear 0.18s;
+
+  &[hidden] {
+    display: none;
+  }
+
+  i {
+    margin-left: 0.35rem;
+    color: #6b2a1a;
+    font-weight: 600;
+  }
+}
+
+.ruler {
+  padding: 0 0.7rem 0.1rem;
+  border-radius: 20px;
+  color: #fff8e2;
+  background: #1f1a14e0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.words {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: min(22rem, 90vw);
+  padding: 0.1em 0.4em;
+  border: 2px dashed var(--outline);
+  border-radius: 3px;
+  background: #fffaf0e6;
+  font: 750 1.6rem/1.2 var(--title-font);
+  text-align: center;
+  text-shadow: 0 0 2px #0006;
+
+  &::placeholder {
+    color: #5e5141;
+    font-size: 1.1rem;
+    text-shadow: none;
+  }
+}
+
+.notice {
+  position: absolute;
+  left: calc((100% + var(--left) - var(--right)) / 2);
+  top: calc((100% + var(--top) - var(--bottom)) / 2);
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+  width: min(28rem, 80%);
+  font-size: 1.35rem;
+  text-align: center;
+  transform: translate(-50%, -50%);
+
+  :host(.tilted) & {
+    color: #fff3d2;
+  }
+}
+
+// Most of the times the map is there before anybody can read it.
+.waiting {
+  color: var(--soft);
+  animation: appear 0.4s 0.6s both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
