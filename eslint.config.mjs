@@ -33,6 +33,15 @@ export default defineConfig([
         'error',
         { type: 'attribute', prefix: 'app', style: 'camelCase' },
       ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'ClassDeclaration:has(> Decorator[expression.callee.name="Component"]) CallExpression[callee.name="inject"][arguments.0.name="Api"]',
+          message:
+            'A component does not talk to the server. A service does, and the component shows it.',
+        },
+      ],
     },
   },
   {

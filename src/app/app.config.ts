@@ -1,14 +1,43 @@
-import { provideHttpClient } from '@angular/common/http';
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { registerLocaleData } from '@angular/common';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import spanish from '@angular/common/locales/es';
+import {
+  ApplicationConfig,
+  inject,
+  LOCALE_ID,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
+import {
+  provideRouter,
+  RedirectCommand,
+  Router,
+  withComponentInputBinding,
+  withInMemoryScrolling,
+  withNavigationErrorHandler,
+  withViewTransitions,
+} from '@angular/router';
 import { routes } from './app.routes';
 import { provideApiConfiguration } from './core/api/api-configuration';
+import { turnThePage } from './core/layout/page-turn';
+import { sessionEnded } from './core/session/session-ended';
+
+registerLocaleData(spanish);
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(),
+    { provide: LOCALE_ID, useValue: 'es' },
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
+      withViewTransitions({ skipInitialTransition: true, onViewTransitionCreated: turnThePage }),
+      // When the server cannot even say who is signed in, the page about the server explains why.
+      withNavigationErrorHandler(
+        () => new RedirectCommand(inject(Router).parseUrl('/estado'), { skipLocationChange: true }),
+      ),
+    ),
+    provideHttpClient(withInterceptors([sessionEnded])),
     // The paths already start with a slash. With the default they would become //api, which is another host.
     provideApiConfiguration(''),
   ],

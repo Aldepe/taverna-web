@@ -1,0 +1,57 @@
+<div class="top">
+  <h1>Mis campañas</h1>
+  @if (campaigns.hasValue() && campaigns.value().length) {
+    <button type="button" (click)="creation.open()">Crear una campaña</button>
+  }
+</div>
+
+@if (campaigns.error(); as error) {
+  <div role="alert">
+    <p>{{ explain(error) }}</p>
+    <button type="button" (click)="campaigns.reload()">Volver a intentarlo</button>
+  </div>
+} @else if (campaigns.hasValue()) {
+  <ul>
+    @for (campaign of campaigns.value(); track campaign.id) {
+      <li class="written" [style.--order]="$index">
+        <a [routerLink]="['/campanas', campaign.id]">
+          <app-initial [of]="campaign.name" [seed]="campaign.id" />
+          <div>
+            <h2>{{ campaign.name }}</h2>
+            <p class="description">{{ campaign.description }}</p>
+            <p class="role" [class.dm]="campaign.role === 'DM'">
+              @if (campaign.role === 'DM') {
+                Eres DM ·
+                @switch (campaign.players) {
+                  @case (0) {
+                    Aún sin jugadores
+                  }
+                  @case (1) {
+                    1 jugador
+                  }
+                  @default {
+                    {{ campaign.players }} jugadores
+                  }
+                }
+              } @else {
+                Juegas · DM: {{ campaign.dm }}
+              }
+            </p>
+          </div>
+        </a>
+      </li>
+    } @empty {
+      <li class="nothing written">
+        <p>Todavía no estás en ninguna campaña.</p>
+        <p>Si vas a dirigir, crea la tuya. Si vas a jugar, abre el enlace que te mande tu DM.</p>
+        <button type="button" (click)="creation.open()">Crear una campaña</button>
+      </li>
+    }
+  </ul>
+}
+
+<app-dialog #creation title="Una campaña nueva">
+  <ng-template>
+    <app-campaign-form action="Crear la campaña" [save]="create" (cancelled)="creation.close()" />
+  </ng-template>
+</app-dialog>

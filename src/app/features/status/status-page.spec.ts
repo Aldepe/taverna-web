@@ -1,65 +1,35 @@
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { appConfig } from '../../app.config';
-import { StatusPage } from './status-page';
+import { open, PretendServer, refuses } from '../../../testing/pretend-server';
 
-describe('StatusPage', () => {
-  let page: ComponentFixture<StatusPage>;
-  let server: HttpTestingController;
+const working = {
+  version: '0.2.0',
+  starts: 7,
+  firstStartedAt: '2026-12-28T18:00:00Z',
+  startedAt: '2026-12-29T18:00:00Z',
+};
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [...appConfig.providers, provideHttpClient(), provideHttpClientTesting()],
-    });
-    page = TestBed.createComponent(StatusPage);
-    server = TestBed.inject(HttpTestingController);
-    page.detectChanges();
-  });
-
-  afterEach(() => server.verify());
-
-  const text = () => (page.nativeElement as HTMLElement).textContent;
-
-  // The exact address matters: //api/v1/status would ask another host.
-  const request = () => server.expectOne('/api/v1/status');
-
+describe('the status of the server', () => {
   it('shows the version and the number of starts', async () => {
-    expect(text()).toContain('Checking…');
+    const web = await open(new PretendServer().on('GET /api/v1/status', working), '/estado');
 
-    request().flush({
-      version: '0.1.0',
-      starts: 7,
-      firstStartedAt: '2026-12-28T18:00:00Z',
-      startedAt: '2026-12-29T18:00:00Z',
-    });
-    await page.whenStable();
-
-    expect(text()).toContain('Everything is working.');
-    expect(text()).toContain('0.1.0');
-    expect(text()).toContain('7');
+    expect(web.text()).toContain('Todo funciona.');
+    expect(web.text()).toContain('0.2.0');
+    expect(web.text()).toContain('7');
   });
 
-  it('gives the reason when the server is not ready', async () => {
-    request().flush(
-      { detail: 'The database is not responding.' },
-      { status: 503, statusText: 'Service Unavailable' },
-    );
-    await page.whenStable();
+  it('says that the server is not ready', async () => {
+    const web = await open(new PretendServer().on('GET /api/v1/status', refuses(503)), '/estado');
 
-    expect(text()).toContain('The database is not responding.');
+    expect(web.text()).toContain('su base de datos no responde');
   });
 
   it('checks again when nobody answered', async () => {
-    request().error(new ProgressEvent('error'));
-    await page.whenStable();
-    expect(text()).toContain('The server does not answer.');
+    const server = new PretendServer().on('GET /api/v1/status', refuses(0));
+    const web = await open(server, '/estado');
+    expect(web.text()).toContain('Taverna no responde.');
 
-    (page.nativeElement as HTMLElement).querySelector('button')!.click();
-    TestBed.tick();
+    server.on('GET /api/v1/status', working);
+    await web.press('Comprobar otra vez');
 
-    request().flush({ version: '0.1.0', starts: 8, firstStartedAt: '', startedAt: '' });
-    await page.whenStable();
-    expect(text()).toContain('Everything is working.');
+    expect(web.text()).toContain('Todo funciona.');
   });
 });

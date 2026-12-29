@@ -1,0 +1,65 @@
+<section class="deed" aria-labelledby="invitation">
+  <h2 id="invitation">Invitación</h2>
+  @if (invitation(); as it) {
+    @if (it.works) {
+      <p>Manda este enlace a quien vaya a jugar.</p>
+      <div class="copy">
+        <input
+          #link
+          readonly
+          aria-label="Enlace de la invitación"
+          [value]="it.link"
+          (focus)="link.select()"
+        />
+        <button type="button" (click)="copy()">{{ copied() ? 'Copiado' : 'Copiar' }}</button>
+      </div>
+      <span class="spoken" role="status">{{ copied() ? 'Enlace copiado.' : '' }}</span>
+      @if (onlyHere()) {
+        <p class="warning">
+          Este enlace solo se abre en este PC. Para que entren otros dispositivos, permite la red
+          local en los ajustes de Taverna y copia el enlace otra vez.
+        </p>
+      }
+      <div class="about">
+        <span>
+          Caduca el {{ it.expiresAt | date: "EEEE d 'de' MMMM, H:mm" }}. Usada {{ it.uses }} de
+          {{ it.maxUses }} veces.
+        </span>
+        <button type="button" class="quiet danger" (click)="cancel()">Anular</button>
+      </div>
+    } @else {
+      <p>
+        @if (it.uses >= it.maxUses) {
+          La última ya la han usado todos los que podían.
+        } @else {
+          La última ha caducado.
+        }
+      </p>
+    }
+  }
+  @if (!invitation()?.works) {
+    <form [formRoot]="form">
+      <div class="limits">
+        <label>
+          Para cuántas personas
+          <select [formField]="form.people">
+            @for (number of people; track number) {
+              <option [value]="number">{{ number }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Cuánto dura
+          <select [formField]="form.days">
+            @for (number of days; track number) {
+              <option [value]="number">{{ number }} {{ number === 1 ? 'día' : 'días' }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <app-form-problem [of]="form" />
+      <button type="submit" [disabled]="form().submitting()">Crear el enlace</button>
+    </form>
+  }
+  <p class="warning" role="alert">{{ problem() }}</p>
+</section>

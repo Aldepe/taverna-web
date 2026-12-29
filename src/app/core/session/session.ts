@@ -1,0 +1,41 @@
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { Api } from '../api/api';
+import { getSession, signIn, signOut } from '../api/functions';
+import { AccountResponse, SessionResponse } from '../api/models';
+
+/** Who is using this browser. The server decides it, and here it is only remembered to show it. */
+@Injectable({ providedIn: 'root' })
+export class Session {
+  private readonly api = inject(Api);
+  private readonly answer = signal<SessionResponse | undefined>(undefined);
+
+  readonly account = computed(() => this.answer()?.account);
+
+  /** In a new Taverna nobody has an account yet, and the first one needs no invitation. */
+  readonly firstAccount = computed(() => !!this.answer()?.firstAccount);
+
+  /** Asks the server the first time, which also brings the cookie that protects the forms. */
+  async known(): Promise<SessionResponse> {
+    const known = this.answer() ?? (await this.api.invoke(getSession));
+    this.answer.set(known);
+    return known;
+  }
+
+  async signIn(email: string, password: string): Promise<void> {
+    this.signedInAs(await this.api.invoke(signIn, { body: { email, password } }));
+  }
+
+  signedInAs(account: AccountResponse): void {
+    this.answer.set({ account, firstAccount: false });
+  }
+
+  async signOut(): Promise<void> {
+    await this.api.invoke(signOut);
+    this.forget();
+  }
+
+  /** The session has ended somewhere else, so the next one who needs it has to ask again. */
+  forget(): void {
+    this.answer.set(undefined);
+  }
+}

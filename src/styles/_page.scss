@@ -1,0 +1,118 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: linear-gradient(var(--veil), var(--veil)), var(--stains), var(--page);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--ink);
+  font: 500 1.25rem/1.45 var(--text-font);
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--title);
+  font-family: var(--title-font);
+  font-weight: 750;
+  line-height: 1.08;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: clamp(2.25rem, 4.6vw, 3.25rem);
+}
+
+h2 {
+  color: var(--red);
+  font-size: 1.75rem;
+}
+
+// Only gets the focus so that a screen reader says where we are.
+h1:focus {
+  outline: none;
+}
+
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--blue);
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: var(--on-lapis);
+  background: var(--lapis);
+}
+
+[role='alert']:empty {
+  display: none;
+}
+
+// One thing under the other, with air between them.
+.flow {
+  display: grid;
+  gap: 1rem;
+}
+
+// Before being inside, the name of Taverna is the big one.
+app-gate {
+  h1 {
+    color: var(--red);
+    font-size: 1.95rem;
+  }
+
+  h2 {
+    font-size: 1.45rem;
+  }
+}
+
+// For whoever listens to the page instead of looking at it.
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Things that arrive one after the other, as if somebody were writing them.
+.written {
+  animation: written 0.7s calc(var(--order, 0) * 0.09s + 0.12s) both;
+}
+
+@keyframes written {
+  from {
+    opacity: 0;
+    transform: translateX(-0.9rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

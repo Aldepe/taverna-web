@@ -1,0 +1,106 @@
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem 1.5rem;
+  margin-bottom: 1.1rem;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Between two campaigns, the painted strip that fills the lines of a manuscript.
+li + li::before {
+  content: '';
+  display: block;
+  height: 0.75rem;
+  margin-left: 9.6rem;
+  border: 1.5px solid var(--outline);
+  background: repeating-linear-gradient(
+    90deg,
+    #1b3a93 0 26px,
+    #d9a634 26px 30px,
+    #b8231a 30px 56px,
+    #d9a634 56px 60px
+  );
+}
+
+a {
+  display: grid;
+  grid-template-columns: 8.2rem minmax(0, 1fr);
+  gap: 1.4rem;
+  align-items: start;
+  padding: 1rem 0;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+
+  app-initial {
+    transition: transform 0.3s;
+  }
+
+  h2 {
+    color: var(--title);
+    font-size: 2.1rem;
+    transition: color 0.2s;
+  }
+
+  &:hover {
+    app-initial {
+      transform: rotate(-2deg) scale(1.04);
+    }
+
+    h2 {
+      color: var(--blue);
+    }
+  }
+}
+
+.description {
+  display: -webkit-box;
+  max-width: 60ch;
+  margin-top: 0.25rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.role {
+  margin-top: 0.3rem;
+  color: var(--blue);
+  font-weight: 700;
+
+  &.dm {
+    color: var(--red);
+  }
+}
+
+.nothing {
+  display: grid;
+  justify-items: start;
+  gap: 0.8rem;
+}
+
+@media (max-width: 47.5rem) {
+  .top button {
+    width: 100%;
+  }
+
+  li + li::before {
+    margin-left: 0;
+  }
+
+  a {
+    grid-template-columns: 5.2rem minmax(0, 1fr);
+    gap: 0.9rem;
+
+    h2 {
+      font-size: 1.7rem;
+    }
+  }
+}

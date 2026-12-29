@@ -1,0 +1,103 @@
+@if (campaign.error(); as error) {
+  <h1>No se puede abrir</h1>
+  <p role="alert">{{ explain(error) }}</p>
+  <p class="actions">
+    <button type="button" (click)="campaign.reload()">Volver a intentarlo</button>
+    <a routerLink="/campanas">Mis campañas</a>
+  </p>
+} @else if (campaign.hasValue()) {
+  @let it = campaign.value();
+  @let isDm = it.role === 'DM';
+
+  <a class="back" routerLink="/campanas">← Mis campañas</a>
+  <div class="columns">
+    <section class="story written">
+      <app-initial [of]="it.name" [seed]="it.id" />
+      <h1>{{ it.name }}</h1>
+      <p class="description">{{ it.description }}</p>
+      <div class="actions">
+        @if (isDm) {
+          <button type="button" (click)="edition.open()">Editar</button>
+          <button type="button" class="quiet danger" (click)="deletion.open()">
+            Borrar la campaña…
+          </button>
+        } @else {
+          <button type="button" class="quiet danger" (click)="departure.open()">
+            Dejar la campaña…
+          </button>
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="table">
+      <h2 id="table">En la mesa</h2>
+      <ul>
+        @for (member of it.members; track member.account) {
+          <li class="written" [style.--order]="$index + 1">
+            <app-shield [name]="member.name" [seed]="member.account" />
+            <strong>{{ member.name }}</strong>
+            @if (member.role === 'DM') {
+              <span class="dm">DM</span>
+            } @else if (isDm) {
+              <button
+                type="button"
+                class="quiet"
+                (click)="leaving.set(member); removal.open()"
+                [attr.aria-label]="'Quitar a ' + member.name"
+              >
+                Quitar
+              </button>
+            }
+          </li>
+        }
+      </ul>
+      @if (isDm) {
+        <app-invitation-deed
+          class="written"
+          [style.--order]="it.members.length + 1"
+          [invitation]="it.invitation"
+        />
+      }
+    </section>
+  </div>
+
+  <app-dialog #edition title="Editar la campaña" (closed)="campaign.reload()">
+    <ng-template>
+      <app-campaign-form action="Guardar" [text]="it" [save]="edit" (cancelled)="edition.close()" />
+    </ng-template>
+  </app-dialog>
+
+  <app-dialog #deletion title="¿Borrar la campaña?">
+    <ng-template>
+      <app-confirmation
+        action="Borrar para siempre"
+        [write]="it.name"
+        [confirm]="delete"
+        (cancelled)="deletion.close()"
+      >
+        Desaparece para todos, con todo lo que tiene dentro. No se puede deshacer.
+      </app-confirmation>
+    </ng-template>
+  </app-dialog>
+
+  <app-dialog #departure title="¿Dejar la campaña?">
+    <ng-template>
+      <app-confirmation action="Dejar la campaña" [confirm]="leave" (cancelled)="departure.close()">
+        Para volver necesitarás otra invitación.
+      </app-confirmation>
+    </ng-template>
+  </app-dialog>
+
+  <app-dialog #removal title="¿Quitar de la campaña?" (closed)="campaign.reload()">
+    <ng-template>
+      <app-confirmation action="Quitar" [confirm]="remove" (cancelled)="removal.close()">
+        <strong>{{ leaving()?.name }}</strong> está en la mesa desde el
+        {{ leaving()?.joinedAt | date: "d 'de' MMMM" }}. Dejará de ver la campaña ahora mismo.
+        @if (it.invitation?.works) {
+          Con la invitación que tienes abierta podría volver a entrar, así que quizá quieras
+          anularla.
+        }
+      </app-confirmation>
+    </ng-template>
+  </app-dialog>
+}

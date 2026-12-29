@@ -1,0 +1,95 @@
+.back {
+  display: inline-block;
+  margin-bottom: 0.9rem;
+  padding: 0.3rem 0;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 2.8rem;
+  align-items: start;
+}
+
+// The text flows around the big letter, as in the old books.
+.story {
+  app-initial {
+    float: left;
+    width: 10.5rem;
+    margin: 0.35rem 1.25rem 0.3rem 0;
+  }
+
+  .actions {
+    clear: both;
+    padding-top: 1.4rem;
+  }
+}
+
+.description {
+  margin-top: 0.6rem;
+  font-size: 1.3rem;
+  white-space: pre-line;
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 1.2rem 0.6rem;
+  margin: 0.9rem 0 1.8rem;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  app-shield {
+    width: 5.5rem;
+    margin-bottom: 0.3rem;
+    transition: transform 0.3s;
+  }
+
+  &:hover app-shield {
+    transform: translateY(-4px) rotate(-3deg);
+  }
+}
+
+.dm {
+  color: var(--red);
+  font-weight: 700;
+}
+
+@media (max-width: 68rem) {
+  .columns {
+    gap: 2rem;
+  }
+
+  .story app-initial {
+    width: 7.5rem;
+  }
+}
+
+@media (max-width: 47.5rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.8rem;
+  }
+
+  .story app-initial {
+    width: 6.5rem;
+    margin-right: 0.9rem;
+  }
+
+  ul {
+    grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr));
+  }
+
+  li app-shield {
+    width: 4.6rem;
+  }
+}

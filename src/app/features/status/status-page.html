@@ -1,31 +1,38 @@
-<h1>Server status</h1>
+<h1>Estado del servidor</h1>
 
-<div role="status">
+<div class="deed" role="status">
   @let state = server.state();
   @switch (state.kind) {
     @case ('checking') {
-      <p>Checking…</p>
+      <p>Comprobando…</p>
     }
     @case ('working') {
-      <p>Everything is working.</p>
+      <p><strong>Todo funciona.</strong></p>
       <dl>
-        <dt>Version</dt>
+        <dt>Versión</dt>
         <dd>{{ state.details.version }}</dd>
-        <dt>Running since</dt>
+        <dt>Encendida desde</dt>
         <dd>{{ state.details.startedAt | date: 'medium' }}</dd>
-        <dt>Number of starts</dt>
+        <dt>Veces que se ha encendido</dt>
         <dd>{{ state.details.starts }}</dd>
-        <dt>First start</dt>
+        <dt>Primera vez</dt>
         <dd>{{ state.details.firstStartedAt | date: 'medium' }}</dd>
       </dl>
     }
     @case ('not-ready') {
-      <p>The server is running, but it cannot be used yet. {{ state.reason }}</p>
+      <p>Taverna está encendida, pero su base de datos no responde.</p>
+      <p>Espera un momento. Si sigue igual, apágala y vuelve a encenderla en el PC donde está.</p>
     }
     @case ('unreachable') {
-      <p>The server does not answer. Start Taverna and check again.</p>
+      <p>Taverna no responde.</p>
+      <p>Comprueba que está encendida y que este dispositivo está en la misma red.</p>
     }
   }
 </div>
 
-<button type="button" (click)="server.check()">Check again</button>
+<div class="actions">
+  <button type="button" (click)="server.check()">Comprobar otra vez</button>
+  @if (state.kind === 'working') {
+    <a routerLink="/">Volver a Taverna</a>
+  }
+</div>

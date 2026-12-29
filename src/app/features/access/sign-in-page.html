@@ -1,0 +1,24 @@
+<form [formRoot]="form">
+  <h1>Entrar</h1>
+  @if (arrival.passwordChanged) {
+    <p role="status">La contraseña ya está cambiada. Entra con la nueva.</p>
+  }
+  <app-text-field
+    label="Correo electrónico"
+    type="email"
+    autocomplete="username"
+    [formField]="form.email"
+  />
+  <app-text-field
+    label="Contraseña"
+    type="password"
+    autocomplete="current-password"
+    [formField]="form.password"
+  />
+  <app-form-problem [of]="form" />
+  <button type="submit" [disabled]="form().submitting()">Entrar</button>
+</form>
+<div class="after">
+  <a routerLink="/contrasena">He olvidado la contraseña</a>
+  <p>¿No tienes cuenta? Pide a tu DM el enlace de su campaña y ábrelo aquí.</p>
+</div>

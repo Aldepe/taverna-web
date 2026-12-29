@@ -1,0 +1,32 @@
+@if (offer.error(); as error) {
+  <h1>Una invitación</h1>
+  <p role="alert">{{ explain(error) }}</p>
+  <p><a routerLink="/">Ir al principio</a></p>
+} @else if (!invitation()) {
+  <h1>Una invitación</h1>
+  <p>A este enlace le falta el final. Cópialo entero, o pide a tu DM que te lo mande otra vez.</p>
+} @else if (offer.hasValue()) {
+  @let it = offer.value();
+  <h1>{{ it.campaign }}</h1>
+  <p>
+    <strong>{{ it.dm }}</strong> te invita a jugar en esta campaña.
+  </p>
+  <p role="alert">{{ problem() }}</p>
+  @if (me(); as me) {
+    <div class="actions">
+      <button type="button" [disabled]="joining()" (click)="join()">
+        Unirme como {{ me.name }}
+      </button>
+      <button type="button" class="quiet" (click)="changePerson()">No soy {{ me.name }}</button>
+    </div>
+  } @else {
+    <h2>¿Es tu primera vez?</h2>
+    <app-request-link [invitation]="invitation()!" />
+    <div class="after">
+      <p>
+        ¿Ya tienes cuenta?
+        <a routerLink="/entrar" [state]="comingFrom()">Entra y únete</a>
+      </p>
+    </div>
+  }
+}
