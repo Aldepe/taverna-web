@@ -13,29 +13,36 @@ import {
   viewChildren,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TableMessage, TokenView } from '../../../core/api/models';
+import { BlowKind, BlowView, TableMessage, TokenView } from '../../../core/api/models';
 import { newId } from '../../../core/new-id';
 import { Theme } from '../../../core/theme/theme';
+import { Combat } from '../combat/combat';
+import { CONDITIONS } from '../creature/conditions';
+import { healthOf, partOf, toneOf } from '../creature/health';
 import { LETTERS } from '../geometry/drawing';
 import { freePlace, next, Place, snap, squareAt } from '../geometry/grid';
 import { INKS } from '../inks';
 import { Margins } from '../scene/eye';
-import { Stage } from '../scene/stage';
+import { Dress, Stage } from '../scene/stage';
 import { Table } from '../table';
 import { OpenMap } from '../table-state';
-import { colourOf, nextName, ringOf } from '../token-look';
+import { colourOf, newCreature, nextName, ringOf } from '../token-look';
 import { Tools } from '../tools';
+import { type Pick } from '../panels/bag-panel';
 import { Actions, Measured, TAP } from './actions';
 import { Action, Gestures } from './gestures';
 import { tableImages } from './table-images';
 
-/** A name over the map, for as long as somebody is interested in it. */
+/** A name over the map, for as long as somebody is interested in it, or the points that somebody has just lost. */
 interface Tag {
   key: string | number;
   name: string;
   colour: string;
   /** Who has it in the hand. */
   by?: string;
+  /** What is known of its health. */
+  health?: string;
+  points?: BlowKind;
   /** It goes with a token, or it stays in a place. */
   token?: string;
   place?: Place;
@@ -52,10 +59,22 @@ const ARROWS: Record<string, [number, number]> = {
 const NEARER = 0.72;
 /** How long it is said who has pointed, in milliseconds. */
 const POINTED = 2_100;
+/** How long the points that somebody has lost or got back go up, in milliseconds. */
+const FLOATING = 1_500;
 const EIGHTH = 45;
 /** How near the edge one has to be to go on, and how much the map moves each time, in pixels. */
 const EDGE = 40;
 const PUSH = 9;
+
+/** What the scene has to know of each token to draw it. */
+const DRESS: Dress = {
+  colour: ringOf,
+  vital: ({ creature }) => {
+    const part = partOf(creature);
+    const seals = creature.states.map(({ condition }) => CONDITIONS[condition]);
+    return { part, colour: toneOf(part ?? 0), seals };
+  },
+};
 
 /** The map, with everything that can be done on it. */
 @Component({
@@ -66,6 +85,7 @@ const PUSH = 9;
 })
 export class Board {
   private readonly table = inject(Table);
+  protected readonly combat = inject(Combat);
   private readonly theme = inject(Theme);
   protected readonly tools = inject(Tools);
 
@@ -90,8 +110,9 @@ export class Board {
   protected readonly said = signal('');
   private readonly hovered = signal<string | undefined>(undefined);
   private readonly dragging = signal(false);
-  private readonly pointed = signal<readonly Tag[]>([]);
-  private points = 0;
+  /** The ones that are only there for a moment. */
+  private readonly passing = signal<readonly Tag[]>([]);
+  private passed = 0;
   private readonly tries = signal(0);
   private shows = 0;
 
@@ -108,28 +129,34 @@ export class Board {
   private begun = '';
 
   protected readonly cursor = computed(() => {
-    if (this.tools.tool() !== 'move' || this.tools.marking()) {
+    if (this.tools.tool() !== 'move' || this.tools.marking() || this.combat.targets()) {
       return 'aiming';
     }
     return this.dragging() ? 'dragging' : this.hovered() ? 'over' : '';
   });
 
   protected readonly tags = computed<Tag[]>(() => {
-    const hands = this.table.hands();
-    const shown = new Set([...hands.keys(), this.tools.chosen()?.id, this.hovered()]);
+    const [hands, targets] = [this.table.hands(), this.combat.targets()];
+    const chosen = targets?.keys() ?? [this.tools.chosen()?.id];
+    const shown = new Set([...hands.keys(), ...chosen, this.hovered()]);
     // Whoever carries one knows which one it is, and the ruler goes there.
     shown.delete(this.table.mine()?.token);
     const names = this.tokens()
       .filter(({ id }) => shown.has(id))
       .map((token): Tag => {
-        const { id, name } = token;
+        const { id, creature } = token;
         const by = hands.get(id)?.by;
         return {
-          ...{ key: id, token: id, name, colour: ringOf(token) },
+          ...{ key: id, token: id, name: creature.name, colour: ringOf(token) },
           by: by && by !== this.table.me() ? this.table.nameOf(by) : undefined,
+          health: targets?.has(id)
+            ? targets.get(id) === 'half'
+              ? 'la mitad'
+              : 'todo el daño'
+            : healthOf(creature),
         };
       });
-    return [...names, ...this.pointed()];
+    return [...names, ...this.passing()];
   });
 
   constructor() {
@@ -151,9 +178,10 @@ export class Board {
       const [drawings, me] = [this.table.drawings(), this.table.me()];
       this.stage()?.setDrawings(drawings, (id) => drawings.get(id)?.author === me);
     });
-    effect(() => this.stage()?.setTokens(this.table.tokens(), { colour: ringOf }));
+    effect(() => this.stage()?.setTokens(this.table.tokens(), DRESS));
     effect(() => this.stage()?.setHands(this.everyHand()));
-    effect(() => this.stage()?.choose(this.tools.chosen()?.id));
+    effect(() => this.stage()?.choose(this.combat.targets() ?? new Set([this.tools.chosen()?.id])));
+    effect(() => this.stage()?.play(this.combat.playing()?.id));
     effect(() => {
       // It may arrive late, when somebody has already begun with the new tool.
       if (this.doing() !== this.begun) {
@@ -190,22 +218,30 @@ export class Board {
   }
 
   /** Puts a new token there, or somewhere free near the middle. */
-  put({ name, image }: { name: string; image?: string }, at?: Place): void {
+  put({ name, image, creature }: Pick, at?: Place): void {
     const [stage, map] = [this.stage(), this.map()];
     if (!stage || !map) {
       return;
     }
     const tokens = this.table.tokens();
     const place = at
-      ? snap(map.grid, stage.eye.placeAt(at), 1)
+      ? snap(map.grid, stage.eye.placeAt(at), creature?.size ?? 1)
       : freePlace(map.grid, stage.eye.placeAt(this.middle()), [...tokens.values()]);
     const id = newId();
     this.table.put({
-      ...{ id, name: nextName(name, tokens.values()), image, ...this.inside(place) },
-      ...{ size: 1, rotation: 0, hidden: false, version: 0 },
+      ...{ id, ...this.inside(place), rotation: 0, hidden: false, version: 0 },
+      creature: creature ?? newCreature(nextName(name, tokens.values()), image),
     });
     this.tools.choose(id);
-    this.tools.unnamed.set(image ? undefined : id);
+    this.tools.unnamed.set(image || creature ? undefined : id);
+  }
+
+  /** Shows where a token is, if it is not on the screen. */
+  seek(id: string): void {
+    const token = this.table.tokens().get(id);
+    if (token) {
+      this.look(({ eye }) => eye.show(token));
+    }
   }
 
   /** Whether the key meant something here. */
@@ -228,7 +264,7 @@ export class Board {
       this.table.turn(chosen.id, shiftKey ? -EIGHTH : EIGHTH);
     } else if ((key === 'Delete' || key === 'Backspace') && chosen && this.table.dm()) {
       this.focus();
-      this.table.remove(chosen.id);
+      this.combat.remove(chosen);
     } else {
       return false;
     }
@@ -253,11 +289,15 @@ export class Board {
 
   protected describe(token: TokenView): string {
     const by = this.table.hands().get(token.id)?.by;
+    const { name, owner, states } = token.creature;
     return [
-      token.name,
+      name,
+      healthOf(token.creature),
+      ...states.map(({ condition }) => CONDITIONS[condition].name),
       this.square(token),
-      token.owner && `de ${this.table.nameOf(token.owner)}`,
+      owner && `de ${this.table.nameOf(owner)}`,
       token.hidden && 'oculta',
+      token.id === this.combat.playing()?.id && 'le toca',
       by && `en la mano de ${this.table.nameOf(by)}`,
     ]
       .filter(Boolean)
@@ -325,7 +365,13 @@ export class Board {
     this.fit(stage);
     stage.stand(this.tools.tilted(), true);
     const watcher = new ResizeObserver(() => this.fit(stage));
-    watcher.observe(surface);
+    for (const each of [
+      surface,
+      this.aroundPage().nativeElement,
+      this.aroundTable().nativeElement,
+    ]) {
+      watcher.observe(each);
+    }
     this.stop = () => {
       watcher.disconnect();
       this.gestures?.close();
@@ -454,6 +500,9 @@ export class Board {
     if (tools.marking()) {
       return actions.mark(at);
     }
+    if (this.combat.targets()) {
+      return this.aiming(at);
+    }
     switch (tools.tool()) {
       case 'draw':
         return actions.draw(at, event);
@@ -466,6 +515,20 @@ export class Board {
       default:
         return this.moving(at, this.stage()!.tokenAt(at));
     }
+  }
+
+  /** Each tap says who gets the blow. The map can still be moved. */
+  private aiming(at: Place): Action {
+    const id = this.stage()!.tokenAt(at);
+    const { move } = this.gestures!.panning(at);
+    return {
+      move,
+      end: (now) => {
+        if (id !== undefined && Math.hypot(now.x - at.x, now.y - at.y) < TAP) {
+          this.combat.tap(id);
+        }
+      },
+    };
   }
 
   private moving(at: Place, id?: string): Action {
@@ -537,7 +600,7 @@ export class Board {
   private step([x, y]: [number, number], chosen?: TokenView): void {
     const map = this.map();
     if (chosen && map && this.table.obeys(chosen)) {
-      const place = this.inside(next(map.grid, chosen, chosen.size, x, y));
+      const place = this.inside(next(map.grid, chosen, chosen.creature.size, x, y));
       this.table.move(chosen.id, place);
       this.look(({ eye }) => eye.show(place));
     } else {
@@ -568,6 +631,9 @@ export class Board {
         this.said.set(`${this.table.nameOf(news.by)} señala ${this.square(news)}.`);
         break;
       case 'TOKEN':
+        if (news.blow) {
+          this.showBlow(news.token, news.blow);
+        }
         this.said.set(`${this.describe(news.token)}.`);
         break;
       case 'TOKEN_GONE':
@@ -578,13 +644,31 @@ export class Board {
     }
   }
 
+  /** The amount is only there for whoever sees the numbers of their health. */
+  private showBlow({ id }: TokenView, { kind, amount }: BlowView): void {
+    if (kind !== 'TEMPORARY') {
+      this.stage()?.strike(id, kind === 'HEAL');
+    }
+    if (amount !== undefined) {
+      const name = `${kind === 'HURT' ? '−' : '+'}${amount}`;
+      this.showFor(FLOATING, { name, colour: '', token: id, points: kind });
+    }
+  }
+
+  private showFor(milliseconds: number, what: Omit<Tag, 'key'>): void {
+    const tag = { ...what, key: ++this.passed };
+    this.passing.update((all) => [...all, tag]);
+    setTimeout(
+      () => this.passing.update((all) => all.filter((each) => each !== tag)),
+      milliseconds,
+    );
+  }
+
   private showWhoPoints({ by, x, y }: { by: string } & Place): void {
     const colour = colourOf(by);
     this.stage()?.point({ x, y }, colour);
     if (by !== this.table.me()) {
-      const tag = { key: ++this.points, name: this.table.nameOf(by), colour, place: { x, y } };
-      this.pointed.update((all) => [...all, tag]);
-      setTimeout(() => this.pointed.update((all) => all.filter((each) => each !== tag)), POINTED);
+      this.showFor(POINTED, { name: this.table.nameOf(by), colour, place: { x, y } });
     }
   }
 

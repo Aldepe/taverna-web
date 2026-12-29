@@ -14,10 +14,10 @@
 }
 
 .around-table {
-  inset: 0.5rem 4.6rem 0.5rem 5.8rem;
+  inset: calc(0.5rem + var(--over)) 4.6rem 0.5rem 5.8rem;
 
   @include small {
-    inset: 4rem 0.25rem var(--bottom);
+    inset: calc(4rem + var(--over)) 0.25rem var(--bottom);
   }
 }
 
@@ -136,6 +136,7 @@
 }
 
 .label,
+.points,
 .ruler {
   position: absolute;
   inset: 0 auto auto 0;
@@ -167,6 +168,37 @@
     margin-left: 0.35rem;
     color: #6b2a1a;
     font-weight: 600;
+  }
+
+  .health {
+    color: #5e5141;
+    font-style: normal;
+    font-variant-numeric: lining-nums;
+  }
+}
+
+// What somebody has just lost, or got back.
+.points {
+  &[hidden] {
+    display: none;
+  }
+
+  b {
+    display: block;
+    color: #d3261a;
+    font: 800 2rem/1 var(--title-font);
+    font-variant-numeric: lining-nums;
+    -webkit-text-stroke: 5px #fffaf0;
+    paint-order: stroke;
+    animation: float 1.5s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+
+    &.HEAL {
+      color: #24602f;
+    }
+
+    &.TEMPORARY {
+      color: #1b3a93;
+    }
   }
 }
 
@@ -219,6 +251,31 @@
 .waiting {
   color: var(--soft);
   animation: appear 0.4s 0.6s both;
+}
+
+@keyframes float {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.5);
+  }
+
+  18% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1.25);
+  }
+
+  32% {
+    transform: translateY(-10px);
+  }
+
+  75% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-46px);
+  }
 }
 
 @keyframes appear {

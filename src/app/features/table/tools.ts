@@ -4,9 +4,10 @@ import { Table } from './table';
 
 export type Tool = 'move' | 'draw' | 'erase' | 'measure' | 'point';
 /** What is open next to the tools. Only one at a time, because they share the place. */
-export type Panel = 'ink' | 'eraser' | 'bag' | 'maps' | 'grid';
+export type Panel = 'ink' | 'eraser' | 'bag' | 'maps' | 'grid' | 'combat' | 'several';
 
 const TILTED = 'table-tilted';
+const QUIET = 'table-quiet';
 
 /** What this person is using. The server does not need to know any of it. */
 @Injectable()
@@ -46,7 +47,9 @@ export class Tools {
   });
 
   /** Whether this person looks at the table from the chair. Their browser remembers it. */
-  readonly tilted = signal(wasTilted());
+  readonly tilted = signal(isRemembered(TILTED));
+  /** Whether nothing sounds when it is their turn. */
+  readonly quiet = signal(isRemembered(QUIET));
 
   use(tool: Tool): void {
     if (tool === 'draw' && !this.table.canDraw()) {
@@ -77,24 +80,29 @@ export class Tools {
 
   tilt(): void {
     this.tilted.update((tilted) => !tilted);
-    remember(this.tilted());
+    remember(TILTED, this.tilted());
+  }
+
+  hush(): void {
+    this.quiet.update((quiet) => !quiet);
+    remember(QUIET, this.quiet());
   }
 }
 
-function wasTilted(): boolean {
+function isRemembered(what: string): boolean {
   try {
-    return localStorage.getItem(TILTED) !== null;
+    return localStorage.getItem(what) !== null;
   } catch {
     return false;
   }
 }
 
-function remember(tilted: boolean): void {
+function remember(what: string, yes: boolean): void {
   try {
-    if (tilted) {
-      localStorage.setItem(TILTED, 'yes');
+    if (yes) {
+      localStorage.setItem(what, 'yes');
     } else {
-      localStorage.removeItem(TILTED);
+      localStorage.removeItem(what);
     }
   } catch {
     // It lasts until the page is closed.

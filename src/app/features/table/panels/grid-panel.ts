@@ -57,12 +57,12 @@ import { Panel } from './panel';
           (valueChange)="change({ y: $event })"
         />
         <app-number-field
-          label="Pies por casilla"
-          [least]="1"
-          [most]="5280"
-          [step]="5"
-          [value]="it.feet"
-          (valueChange)="change({ feet: rounded($event) })"
+          label="Metros por casilla"
+          [least]="0.1"
+          [most]="10000"
+          [step]="1.5"
+          [value]="it.metres"
+          (valueChange)="change({ metres: $event })"
         />
         <label class="check">
           <input
@@ -132,7 +132,6 @@ export class GridPanel implements OnDestroy {
     { kind: 'HEX_COLUMNS', name: 'Hexágonos en columnas' },
   ];
   protected readonly asKind = (kind: string) => kind as GridKind;
-  protected readonly rounded = Math.round;
 
   protected readonly grid = computed(() => this.tools.trial() ?? this.table.map()?.grid);
   protected readonly saving = signal(false);

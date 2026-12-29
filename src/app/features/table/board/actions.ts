@@ -55,7 +55,7 @@ export class Actions {
     let frame = 0;
     const target = (place: Place, free: boolean) => {
       const under = { x: from.x + place.x - grip.x, y: from.y + place.y - grip.y };
-      return free ? under : snap(this.bench.grid(), under, token.size);
+      return free ? under : snap(this.bench.grid(), under, token.creature.size);
     };
     const follow = () => {
       const place = this.placeOf(last.at);
@@ -334,9 +334,9 @@ export class Actions {
   }
 
   private inWords(squares: number): string {
-    const { feet } = this.bench.grid();
+    const { metres } = this.bench.grid();
     const many = tidy(squares);
-    return `${many} ${many === '1' ? 'casilla' : 'casillas'} · ${tidy(squares * feet)} pies`;
+    return `${many} ${many === '1' ? 'casilla' : 'casillas'} · ${tidy(squares * metres)} m`;
   }
 
   /** The shapes go from corner to corner or from the middle of the squares, which is how the spells do. */

@@ -1,4 +1,5 @@
-import { TokenView } from '../../core/api/models';
+import { CreatureView, TokenView } from '../../core/api/models';
+import { newId } from '../../core/new-id';
 import { armsOf } from '../../shared/codex/arms';
 
 /** The ones that only the DM moves. */
@@ -10,7 +11,8 @@ export const colourOf = (account: string): string => armsOf(account).colour;
 /** The most letters that a name can have. */
 const LONGEST = 40;
 
-export const ringOf = ({ owner }: TokenView): string => (owner ? colourOf(owner) : NOBODYS);
+export const ringOf = ({ creature: { owner } }: TokenView): string =>
+  owner ? colourOf(owner) : NOBODYS;
 
 /** How D&D calls each size, which is how many squares it takes up. */
 export const SIZES: readonly { size: number; name: string }[] = [
@@ -22,15 +24,35 @@ export const SIZES: readonly { size: number; name: string }[] = [
   { size: 6, name: 'Gargantuesca (6 × 6)' },
 ];
 
+/** Several goblins are of the same one, so the number at the end does not count. */
+export const familyOf = (name: string): string => name.replace(/\s+\d+$/, '') || name;
+
 /** "Trasgo" and "Trasgo 2" give "Trasgo 3", so that nobody has to number them. */
 export function nextName(name: string, others: Iterable<TokenView>): string {
-  const family = name.replace(/\s+\d+$/, '');
+  const family = familyOf(name);
   const numbers = [...others]
-    .filter((other) => other.name.replace(/\s+\d+$/, '') === family)
-    .map((other) => Number(/\s(\d+)$/.exec(other.name)?.[1] ?? 1));
+    .map(({ creature }) => creature.name)
+    .filter((other) => familyOf(other) === family)
+    .map((other) => Number(/\s(\d+)$/.exec(other)?.[1] ?? 1));
   if (!numbers.length) {
     return name;
   }
   const number = ` ${Math.max(...numbers) + 1}`;
   return family.slice(0, LONGEST - number.length) + number;
+}
+
+/** Somebody about whom nothing is known yet. */
+export const newCreature = (name: string, image?: string): CreatureView => ({
+  ...{ id: newId(), name, image, size: 1, fallen: false, states: [] },
+  sheet: { version: 0, initiativeBonus: 0, speed: '', secrets: { notes: '' } },
+});
+
+/** Another one of its kind, that has not been in any fight yet. */
+export function twinOf(creature: CreatureView, name: string): CreatureView {
+  const { health } = creature;
+  return {
+    ...creature,
+    ...{ id: newId(), name, fallen: false, states: [] },
+    health: health?.type === 'NUMBERS' ? { ...health, current: health.max, temporary: 0 } : health,
+  };
 }

@@ -1,0 +1,107 @@
+<svg class="paint" aria-hidden="true">
+  <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff1bd" />
+    <stop offset=".5" stop-color="#f1cf72" />
+    <stop offset="1" stop-color="#d79f2f" />
+  </linearGradient>
+</svg>
+
+<section aria-label="Orden del combate">
+  <p id="how-to-look" class="spoken">Con las flechas se pasa de uno a otro.</p>
+  <div class="round">
+    {{ combat.round() ? 'Asalto' : 'Iniciativa' }}
+    <span class="number" [appMovesWith]="combat.round()" [how]="turned">
+      @if (combat.round(); as round) {
+        <b>{{ round }}</b>
+      } @else {
+        <app-icon name="die" />
+      }
+    </span>
+  </div>
+
+  <ol
+    #list
+    tabindex="-1"
+    aria-describedby="how-to-look"
+    (scroll)="place()"
+    (keydown)="walk($event)"
+  >
+    @for (each of combat.order(); track each.token.id) {
+      <li
+        #item
+        [id]="'arch-' + each.token.id"
+        [style.--i]="$index"
+        [attr.aria-current]="each.playing ? 'true' : null"
+      >
+        <app-arch
+          [of]="each"
+          [opens]="table.obeys(each.token)"
+          [open]="open() === each.token.id"
+          [reachable]="reachable() === each.token.id"
+          [choosing]="!!combat.targets()"
+          [share]="combat.targets()?.get(each.token.id)"
+          (picked)="pick(each)"
+          (focusin)="focused.set(each.token.id)"
+        />
+      </li>
+    }
+  </ol>
+
+  <div class="controls">
+    @if (table.dm()) {
+      <div class="turns">
+        @if (combat.round()) {
+          <button
+            type="button"
+            class="back"
+            aria-label="Volver al turno anterior"
+            title="Turno anterior"
+            (click)="combat.back()"
+          >
+            ‹
+          </button>
+        }
+        <button
+          type="button"
+          class="next"
+          aria-keyshortcuts="T"
+          [disabled]="!combat.ready()"
+          (click)="combat.next()"
+        >
+          {{ combat.round() ? 'Siguiente' : 'Primer asalto' }}
+        </button>
+      </div>
+      <button type="button" class="quiet" (click)="several()">Daño a varios</button>
+      <app-end-combat>Terminar</app-end-combat>
+    } @else {
+      @if (combat.isMyTurn()) {
+        <button type="button" class="next" aria-keyshortcuts="T" (click)="combat.next()">
+          Terminar turno
+        </button>
+      }
+      <button
+        type="button"
+        class="quiet sound"
+        [attr.aria-pressed]="!tools.quiet()"
+        aria-label="Que suene cuando me toque"
+        title="Que suene cuando me toque"
+        (click)="tools.hush()"
+      >
+        <app-icon [name]="tools.quiet() ? 'quiet' : 'sound'" />
+      </button>
+    }
+  </div>
+</section>
+
+@if (opened(); as fighter) {
+  <app-quick-sheet
+    [of]="fighter"
+    [before]="before()"
+    (whole)="showSheet(fighter)"
+    (closed)="close()"
+  />
+} @else if (combat.waiting()[0]; as token) {
+  <app-initiative [token]="token" />
+}
+
+<p class="spoken" aria-live="polite">{{ said() }}</p>

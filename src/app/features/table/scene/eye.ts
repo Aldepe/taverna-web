@@ -60,7 +60,20 @@ export class Eye {
     return this.now;
   }
 
+  /** How much of the world is in a pixel of the screen, for each step away from the camera. */
+  get pixel(): number {
+    return (2 * HALF) / this.height;
+  }
+
   resize(width: number, height: number, margins: Margins): void {
+    if (width === this.width && height === this.height) {
+      // Only what is around it has changed, so there is no hurry.
+      this.leave(margins);
+      if (this.fitted) {
+        this.fit();
+      }
+      return;
+    }
     Object.assign(this, { width, height });
     this.camera.aspect = width / height;
     this.leave(margins);

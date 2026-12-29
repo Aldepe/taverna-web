@@ -2,7 +2,7 @@
 
 Web of Taverna, a campaign manager and virtual tabletop for D&D 5e that runs on your own PC. The backend has its own repository, `taverna-api`, which also has the scripts that start everything.
 
-**Where it is now:** accounts, campaigns and the table. People come in through an entrance where a knight fights a dragon, see the campaigns they are in, and open each of them. A DM creates campaigns, invites the players and uploads the maps and the tokens. Then everybody moves, draws, measures and points on the same map, which is a page of the book and turns into a model on a wooden table with a button. It is in Spanish and looks like an old manuscript, light or dark as the browser asks, with a button to change it. There are no dice or characters yet.
+**Where it is now:** accounts, campaigns, the table and the combat. People come in through an entrance where a knight fights a dragon, see the campaigns they are in, and open each of them. A DM creates campaigns, invites the players and uploads the maps and the tokens. Then everybody moves, draws, measures and points on the same map, which is a page of the book and turns into a model on a wooden table with a button. During a combat, the header becomes a frieze with everybody who is fighting, their health, their states and whose turn it is, and the DM does everything from there. It is in Spanish and looks like an old manuscript, light or dark as the browser asks, with a button to change it. The character sheets and the monsters of the books come later, so for now the numbers are written by hand.
 
 ## Change it
 
@@ -45,6 +45,8 @@ features/table/
   board/          turns fingers and keys into what they mean
   scene/          draws the map with Three.js. It does not know about Angular or about the server
   geometry/       squares, hexagons, distances and shapes. Only sums, so it is the easiest part to test
+  creature/       what is known of each creature: its sheet, its health and its states
+  combat/         the frieze, the turns, the initiative and the blows for several
   around/         the tools, the people and the buttons around the map
   panels/         what each tool needs, and what only the DM has
 ```
@@ -52,3 +54,9 @@ features/table/
 The unit tests and the browser tests answer the requests themselves, so none of them needs the server. The test with both pieces together is `scripts\smoke-test.ps1`, in `taverna-api`.
 
 The reasons behind this are in [docs/decisions](docs/decisions), and the way of working in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## The rules
+
+The names of the states and the other words of the game are the ones of the official Spanish translation:
+
+> This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.

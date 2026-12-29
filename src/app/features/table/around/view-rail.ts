@@ -1,5 +1,6 @@
 import { Component, inject, output } from '@angular/core';
 import { ThemeSwitch } from '../../../core/layout/theme-switch';
+import { Combat } from '../combat/combat';
 import { Tools } from '../tools';
 import { Icon } from './icon';
 
@@ -23,7 +24,7 @@ import { Icon } from './icon';
       <app-icon [name]="tools.tilted() ? 'page' : 'model'" />
       <span class="spoken">Ver como </span>{{ tools.tilted() ? 'Página' : 'Maqueta' }}
     </button>
-    @if (tools.tilted()) {
+    @if (tools.tilted() || combat.on()) {
       <app-theme-switch />
     }
   `,
@@ -133,6 +134,7 @@ import { Icon } from './icon';
 })
 export class ViewRail {
   protected readonly tools = inject(Tools);
+  protected readonly combat = inject(Combat);
   /** Nearer or farther. */
   readonly zoomed = output<boolean>();
   readonly all = output();

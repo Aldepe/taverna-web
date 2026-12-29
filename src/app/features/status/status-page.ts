@@ -13,6 +13,13 @@ import { ServerStatus } from './server-status';
       margin: 1.2rem 0;
     }
 
+    .source {
+      max-width: 34rem;
+      margin-bottom: 1.2rem;
+      color: var(--soft);
+      font-size: 1.05rem;
+    }
+
     dl {
       display: grid;
       grid-template-columns: auto 1fr;

@@ -1,0 +1,278 @@
+:host {
+  position: relative;
+  display: block;
+  width: 5.5rem;
+  height: var(--arch, 7.6rem);
+  color: #fff3d2;
+  font-variant-numeric: lining-nums;
+}
+
+.stone {
+  position: absolute;
+  inset: 3px 1px -2px;
+  width: calc(100% - 2px);
+  height: calc(100% - 1px);
+  fill: #0d1f5ce6;
+  stroke: #e3b448;
+  stroke-width: 2.4;
+
+  path {
+    vector-effect: non-scaling-stroke;
+    transition: fill 0.5s;
+  }
+}
+
+.rays {
+  position: absolute;
+  top: 3rem;
+  left: 50%;
+  width: 6.5rem;
+  height: 6.5rem;
+  margin: -3.25rem;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#ffe9a8 0 7deg, #ffe9a800 9deg 20deg);
+  mask: radial-gradient(circle, #000 45%, transparent 70%);
+  animation: spin 26s linear infinite;
+  animation-play-state: var(--rays, running);
+}
+
+button {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  min-height: 0;
+  padding: 1.45rem 0.45rem 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 2.6rem 2.6rem 0 0;
+  outline: 0;
+  color: inherit;
+  background: none;
+  font-weight: 600;
+  text-shadow: none;
+
+  &::after {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #ffe9a8;
+    outline-offset: -4px;
+  }
+}
+
+.face {
+  position: relative;
+  width: 2.75rem;
+  transition:
+    width 0.4s,
+    margin 0.4s;
+}
+
+app-portrait {
+  transition: filter 0.6s;
+}
+
+// In red ink, first one line and then the other.
+.cross {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  fill: none;
+  stroke: #c3281b;
+  stroke-width: 9;
+  stroke-linecap: round;
+  opacity: 0;
+
+  path {
+    stroke-dasharray: 130;
+    stroke-dashoffset: 130;
+  }
+}
+
+.blot {
+  position: absolute;
+  inset: -14%;
+  border-radius: 44% 56% 61% 39% / 53% 41% 59% 47%;
+  background: radial-gradient(circle, #c3150bcc 35%, #a01f1800 72%);
+  opacity: 0;
+}
+
+.name {
+  display: flex;
+  justify-content: center;
+  gap: 0.25em;
+  max-width: 100%;
+  margin-top: 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+app-life {
+  width: 3.9rem;
+  margin: 0 0 0.15rem;
+}
+
+.points {
+  font: 750 0.88rem/1 var(--title-font);
+  white-space: nowrap;
+
+  small {
+    font-size: 0.75em;
+    opacity: 0.85;
+  }
+
+  em {
+    color: #9ccbff;
+    font-size: 0.85em;
+    font-style: normal;
+  }
+}
+
+.word {
+  font: 600 0.95rem/1.1 var(--text-font);
+}
+
+.initiative {
+  position: absolute;
+  z-index: 1;
+  top: 1px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-left: -0.8rem;
+  color: #fff3d0;
+  font: 750 0.85rem/1 var(--title-font);
+  pointer-events: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    z-index: -1;
+    border: 1.5px solid #e3b448;
+    outline: 1.5px solid var(--outline);
+    background: #1b3a93;
+    transform: rotate(45deg);
+  }
+
+  :host(.foe) &::before {
+    background: #a01f18;
+  }
+}
+
+.seals {
+  --seal: 1.3rem;
+
+  position: absolute;
+  top: 1.4rem;
+  right: 0.2rem;
+  display: grid;
+  pointer-events: none;
+
+  // Only the first ones fit. The others are in the sheet.
+  app-seal:nth-child(n + 5) {
+    display: none;
+  }
+
+  app-seal + app-seal {
+    margin-top: -0.3rem;
+  }
+}
+
+.share {
+  position: absolute;
+  inset: -6px;
+  display: grid;
+  place-items: center;
+  border: 4px solid #ff6a55;
+  border-radius: 50%;
+  background: #7a0f0a99;
+  color: #fff;
+  font: 800 1.6rem/1 var(--title-font);
+  animation: land 0.25s cubic-bezier(0.2, 1.7, 0.4, 1);
+}
+
+:host(.done:not(.playing)) app-portrait {
+  filter: brightness(0.72);
+}
+
+:host(.secret) app-portrait {
+  border-style: dashed;
+  filter: opacity(0.62) saturate(0.6);
+}
+
+:host(.playing) {
+  color: #1f1a14;
+
+  .stone path {
+    fill: url(#leaf);
+  }
+
+  .face {
+    width: 3.05rem;
+    margin-top: -0.2rem;
+  }
+
+  .name {
+    margin-top: 0.15rem;
+  }
+
+  em {
+    color: #1b3a93;
+  }
+}
+
+:host(.fallen) {
+  .cross {
+    opacity: 0.92;
+
+    path {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.28s cubic-bezier(0.6, 0, 0.4, 1) 0.15s;
+    }
+
+    path + path {
+      transition-delay: 0.45s;
+    }
+  }
+
+  app-portrait {
+    filter: grayscale(1) brightness(0.7);
+  }
+
+  .seals {
+    display: none;
+  }
+}
+
+:host(.open) .stone {
+  stroke: #fff8e2;
+  stroke-width: 4;
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(2.4) rotate(-90deg);
+  }
+}

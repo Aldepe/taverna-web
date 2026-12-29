@@ -16,7 +16,8 @@ export const TOOLS: readonly { tool: Tool; name: string; key: string }[] = [
 ];
 
 /** What only the DM has. */
-const PANELS: readonly { panel: Panel & ('bag' | 'maps' | 'grid'); name: string }[] = [
+const PANELS: readonly { panel: Panel & ('combat' | 'bag' | 'maps' | 'grid'); name: string }[] = [
+  { panel: 'combat', name: 'Combate' },
   { panel: 'bag', name: 'Fichas' },
   { panel: 'maps', name: 'Mapas' },
   { panel: 'grid', name: 'Cuadrícula' },

@@ -21,12 +21,14 @@ import { TALL, Workshop } from './figure';
 import { Inks } from './inks';
 import { Marks } from './marks';
 import { Mood } from './mood';
-import { clamp, ease, mix } from './motion';
+import { clamp, ease, mix, towards } from './motion';
 import { Look, Piece } from './piece';
 import { Ribbon } from './ribbon';
 import { Room } from './room';
 import { Sheet } from './sheet';
+import { Sun } from './sun';
 import { parchment, reflections, wood } from './textures';
+import { type Vital, Vitals } from './vitals';
 
 /** The images come from outside, because here nothing knows where they are. */
 export interface Images {
@@ -34,9 +36,10 @@ export interface Images {
   face: (image: string) => Promise<Texture>;
 }
 
-/** Whose token it is, as a colour, and who has it in the hand. */
+/** What cannot be seen in a token: the colour of whose it is, and how it is. */
 export interface Dress {
   colour: (token: TokenView) => string;
+  vital: (token: TokenView) => Vital;
 }
 
 const DUSK = 0.9;
@@ -65,12 +68,14 @@ export class Stage {
   private readonly workshop: Workshop;
   private readonly marks = new Marks();
   private readonly inks: Inks;
+  private readonly vitals: Vitals;
+  private readonly glory: Sun;
   private readonly pieces = new Map<string, Piece>();
   private readonly table = new Group();
   private room?: Room;
   /** What there has to be on the map. While another one is on its way, it waits here. */
   private tokens: ReadonlyMap<string, TokenView> = new Map();
-  private dress: Dress = { colour: () => '#000' };
+  private dress: Dress = { colour: () => '#000', vital: () => ({ colour: '#000', seals: [] }) };
   private drawings: ReadonlyMap<string, DrawingView> = new Map();
   private hands: ReadonlyMap<string, Place & { colour: string }> = new Map();
   private busy = false;
@@ -89,6 +94,8 @@ export class Stage {
   private standing = 0;
   private rising = 0;
   private margins: Record<'page' | 'table', Margins> = { page: NO_MARGINS, table: NO_MARGINS };
+  /** The ones of the page as they are now, on their way to where they have to be. */
+  private readonly edge: Margins = { ...NO_MARGINS };
   private size = { width: 1, height: 1 };
   private readonly ray = new Raycaster();
   private readonly effort = new Effort();
@@ -115,6 +122,8 @@ export class Stage {
     this.faces = new Faces((image) => images.face(image));
     this.workshop = new Workshop(this.mood);
     this.inks = new Inks(this.mood, (place) => this.eye.toWorld(place));
+    this.vitals = new Vitals(this.mood);
+    this.glory = new Sun(this.mood);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
     this.sun.shadow.blurSamples = 14;
@@ -123,6 +132,7 @@ export class Stage {
     this.scene.add(
       ...[this.sun, this.sun.target, this.sky, this.table],
       ...[this.sheet.mesh, this.ribbon.mesh, this.inks.group, this.marks.group],
+      ...[this.glory.mesh, this.vitals.mesh],
     );
     this.eye.measure(EMPTY);
     this.prepare();
@@ -135,6 +145,9 @@ export class Stage {
 
   /** The margins are what other things take up around the map, which is not the same on the page and on the table. */
   resize(width: number, height: number, margins: Record<'page' | 'table', Margins>): void {
+    if (width !== this.size.width || height !== this.size.height || this.still) {
+      Object.assign(this.edge, margins.page);
+    }
     this.size = { width, height };
     this.margins = margins;
     this.sharpen();
@@ -238,8 +251,9 @@ export class Stage {
     }
     for (const [id, token] of tokens) {
       const look = this.look(token, dress.colour(token));
-      const face = this.faces.of(token.name, token.image, (arrived) => {
-        if (this.tokens.get(id)?.image === token.image) {
+      const { name, image } = token.creature;
+      const face = this.faces.of(name, image, (arrived) => {
+        if (this.tokens.get(id)?.creature.image === image) {
           this.pieces.get(id)?.setFace(arrived);
           this.wake();
         }
@@ -252,6 +266,7 @@ export class Stage {
         this.addPiece(new Piece(look, face, this.mood, this.workshop, this.steps));
       }
     }
+    this.vitals.set(new Map([...tokens].map(([id, token]) => [id, dress.vital(token)])));
     this.wake();
   }
 
@@ -295,11 +310,32 @@ export class Stage {
     this.wake();
   }
 
-  choose(id?: string): void {
+  choose(chosen: { has: (id: string) => boolean }): void {
     for (const piece of this.pieces.values()) {
-      piece.chosen = piece.id === id;
+      piece.chosen = chosen.has(piece.id);
     }
     this.wake();
+  }
+
+  /** Whose turn it is. */
+  play(id?: string): void {
+    this.glory.shine(id);
+    this.wake();
+  }
+
+  /** Somebody has been hit, or has got better. */
+  strike(id: string, better: boolean): void {
+    const piece = this.pieces.get(id);
+    if (piece && !this.busy) {
+      const { x, z } = piece.position;
+      if (better) {
+        this.marks.bless(x, z, piece.size * 0.55);
+      } else {
+        piece.shake();
+        this.marks.splash(x, z, piece.size * 0.5);
+      }
+      this.wake();
+    }
   }
 
   point(place: Place, colour: string): void {
@@ -332,7 +368,8 @@ export class Stage {
     const { x, z, height } = piece.position;
     const { width, height: high, grid } = this.map;
     const place = { x: x * grid.size + width / 2, y: z * grid.size + high / 2 };
-    const at = this.eye.over(place, (height + TALL * piece.size) * this.standing);
+    const tall = TALL * piece.size * (piece.fallen ? 0.3 : 1);
+    const at = this.eye.over(place, (height + tall) * this.standing);
     return { ...at, size: this.eye.scaleAt(place) * piece.size };
   }
 
@@ -347,8 +384,8 @@ export class Stage {
     cancelAnimationFrame(this.frame);
     this.maps++;
     this.pieces.forEach((piece) => piece.dispose());
-    const { sheet, ribbon, inks, marks, faces, workshop, room } = this;
-    for (const each of [sheet, ribbon, inks, marks, faces, workshop, room]) {
+    const { sheet, ribbon, inks, marks, faces, workshop, room, vitals, glory } = this;
+    for (const each of [sheet, ribbon, inks, marks, faces, workshop, room, vitals, glory]) {
       each?.dispose();
     }
     this.scene.environment?.dispose();
@@ -367,8 +404,12 @@ export class Stage {
   };
 
   private look(token: TokenView, colour: string): Look {
-    const { id, name, image, size, rotation, hidden } = token;
-    return { ...{ id, name, image, size, rotation, hidden, colour }, ...this.eye.toWorld(token) };
+    const { id, creature, rotation, hidden } = token;
+    const { name, image, size, fallen } = creature;
+    return {
+      ...{ id, name, image, size, rotation, hidden, fallen, colour },
+      ...this.eye.toWorld(token),
+    };
   }
 
   private addPiece(piece: Piece): void {
@@ -420,12 +461,17 @@ export class Stage {
     const { inks, marks, mood, workshop, steps } = this;
     if (!this.samples.children.length) {
       this.samples.visible = false;
-      this.samples.add(inks.samples(), marks.sample());
+      this.samples.add(inks.samples(), marks.samples());
       this.scene.add(this.samples);
     }
-    for (const hidden of [false, true]) {
+    for (const [hidden, fallen] of [
+      [false, false],
+      [true, false],
+      [false, true],
+      [true, true],
+    ]) {
       const letter = this.faces.of(' ', undefined, () => undefined);
-      const piece = new Piece({ ...SAMPLE, hidden }, letter, mood, workshop, steps);
+      const piece = new Piece({ ...SAMPLE, hidden, fallen }, letter, mood, workshop, steps);
       if (this.room) {
         piece.advance({ seconds: 0, standing: 1, floating: false, still: true, shadows: true });
       }
@@ -480,6 +526,7 @@ export class Stage {
     this.standing = approach(this.standing, this.rising, seconds / RISING);
     const changing = before[0] !== this.night || before[1] !== this.standing;
     const seen = this.eye.advance(still ? 1 : seconds);
+    const framing = this.reframe(seconds);
     const turning = this.sheet.advance(seconds, this.standing > 0.5);
     const { standing } = this;
     const floating = this.sheet.changing && standing > 0.5;
@@ -501,7 +548,25 @@ export class Stage {
     }
     const drawing = this.inks.advance(seconds, still);
     const marking = this.marks.advance(seconds);
-    return changing || seen || turning || moving || drawing || marking;
+    const shining = this.glory.advance(this.pieces, seconds, still);
+    const { pixel } = this.eye;
+    const pace = still ? 1e3 : seconds;
+    const draining = this.vitals.advance(this.pieces, pace, ease(standing), pixel);
+    const busy = drawing || marking || shining || draining;
+    return changing || seen || framing || turning || moving || busy;
+  }
+
+  /** The frame of the page goes softly to its place, and the map with it. */
+  private reframe(seconds: number): boolean {
+    const { edge, margins } = this;
+    let left = 0;
+    for (const side of Object.keys(edge) as (keyof Margins)[]) {
+      const gap = margins.page[side] - edge[side];
+      edge[side] =
+        Math.abs(gap) < 0.3 ? margins.page[side] : edge[side] + gap * towards(7, seconds);
+      left = Math.max(left, Math.abs(gap));
+    }
+    return left > 0;
   }
 
   private render(): void {
@@ -524,7 +589,7 @@ export class Stage {
       this.lightFrom(night);
     }
     // On the page, what is out of the frame is not seen, so it is not painted.
-    const { left, right, top, bottom } = this.margins.page;
+    const { left, right, top, bottom } = this.edge;
     const { width, height } = this.size;
     const out = 1 - standing;
     const [x, y] = [left * out, bottom * out];
@@ -553,7 +618,8 @@ export class Stage {
 const EMPTY: Measures = { width: 24, height: 15, square: 1 };
 
 const SAMPLE: Look = {
-  ...{ id: '', name: ' ', x: 0, z: 0, size: 1, rotation: 0, colour: '#000', hidden: false },
+  ...{ id: '', name: ' ', x: 0, z: 0, size: 1, rotation: 0, colour: '#000' },
+  ...{ hidden: false, fallen: false },
 };
 
 const NO_MARGINS: Margins = { left: 0, right: 0, top: 0, bottom: 0 };
