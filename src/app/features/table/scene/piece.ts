@@ -2,7 +2,7 @@ import { Group, type Mesh, type Texture, Vector2 } from 'three';
 import { Figure, type Workshop } from './figure';
 import { Medal } from './medal';
 import { type Mood } from './mood';
-import { clamp, ease, mix, overshoot, Span, towards } from './motion';
+import { clamp, ease, overshoot, Span, towards } from './motion';
 
 /** What has to be known of a token to draw it. The place is in squares, from the middle of the map. */
 export interface Look {
@@ -40,6 +40,7 @@ export interface Moment {
   /** There is no map under the pieces for a moment, so they wait in the air. */
   floating: boolean;
   still: boolean;
+  shadows: boolean;
 }
 
 interface Trip {
@@ -166,11 +167,14 @@ export class Piece {
 
   /** Whether it is still moving. */
   advance(moment: Moment): boolean {
-    const { seconds, standing, still } = moment;
+    const { seconds, standing, still, shadows } = moment;
     if (standing > 0 && !this.figure) {
       this.figure = new Figure(this.workshop);
       this.group.add(this.figure.group);
       this.dress();
+    }
+    if (this.figure) {
+      this.figure.shadows = shadows;
     }
     const before = this.at.clone();
     const flying = this.travel(seconds, standing);
@@ -303,7 +307,7 @@ export class Piece {
     const turn = (this.turn * Math.PI) / 180;
     group.position.set(this.at.x, this.height * standing + 0.004, this.at.y);
     group.scale.setScalar(Math.max(0.0001, this.grown) * size);
-    const up = mix(1 + this.lift * 0.07, 0.72, standing);
+    const up = 1 + this.lift * 0.07;
     medal.mesh.scale.set(up, 1, up);
     medal.mesh.position.y = 0.01 / size;
     medal.pose(this.lift, turn, 1 - ease(standing), this.chosen, grip?.colour);

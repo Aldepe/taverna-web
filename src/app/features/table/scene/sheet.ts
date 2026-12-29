@@ -198,7 +198,7 @@ export class Sheet {
     this.uniforms.start.value.set(x / square, y / square);
     this.uniforms.size.value.set(width / square, height / square);
     const { image, blur } = this.uniforms;
-    const pixels = (image.value?.image as { width?: number } | undefined)?.width ?? width;
+    const pixels = (image.value?.userData['width'] as number | undefined) ?? width;
     blur.value = Math.max(0, Math.log2((square * pixels) / width));
   }
 

@@ -32,6 +32,8 @@ async function load(from: string, biggest = Infinity): Promise<Texture> {
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 8;
   texture.needsUpdate = true;
-  texture.addEventListener('dispose', () => bitmap.close());
+  texture.userData['width'] = bitmap.width;
+  // The graphics card has its own copy, and this one can take up more than a hundred megabytes.
+  texture.onUpdate = () => bitmap.close();
   return texture;
 }

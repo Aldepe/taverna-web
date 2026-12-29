@@ -6,7 +6,10 @@ const REACH = 1.16;
 
 const plane = new PlaneGeometry(REACH, REACH).rotateX(-Math.PI / 2);
 
-/** How a token looks on the page: painted, with its line of ink and a golden edge. */
+/**
+ * How a token looks on the page: painted, with its line of ink and a golden edge. On the table there is a figure
+ * instead, but what goes around it is the same: who has it, whether it is chosen and where it looks.
+ */
 export class Medal {
   readonly mesh: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly uniforms;
@@ -65,7 +68,9 @@ export class Medal {
     if (holder) {
       uniforms.holder.value.set(holder);
     }
-    mesh.visible = seen > 0.001;
+    mesh.visible = seen > 0.001 || chosen || !!holder || turn % (2 * Math.PI) !== 0;
+    // On the page the order decides who is on top. On the table there are things in front of others.
+    mesh.material.depthTest = seen < 0.5;
   }
 
   dispose(): void {
@@ -105,19 +110,19 @@ void main() {
   vec3 picture = texture2D(face, vec2(inside.x, -inside.y) / 0.768 + 0.5).rgb;
   color = over(color, picture, smoothstep(soft, -soft, far - 0.38));
   color = over(color, INK, band(far, 0.381, 0.006, soft));
+  color.a *= mix(1.0, 0.5, hidden) * seen;
 
   // A golden point says where it looks, once somebody has turned it.
   float up_ = -inside.y;
-  float point = max(abs(inside.x) - (0.57 - up_) * 0.85, 0.45 - up_);
+  float point = max(abs(inside.x) - (0.578 - up_) * 0.95, 0.43 - up_);
   float turned = step(0.01, abs(turn));
   color = over(color, INK, smoothstep(soft, -soft, point) * turned);
   color = over(color, gold, smoothstep(soft, -soft, point + 0.018) * turned);
 
   float dashes = smoothstep(0.24, 0.2, abs(fract(around * 2.2281692 + clock * 0.12) - 0.5) * 0.7);
-  color.a *= mix(1.0, 0.5, hidden);
-  color = over(color, vec3(0.42, 0.012, 0.008), band(far, 0.505, 0.014, soft) * dashes * chosen);
-  color = over(color, holder, band(far, 0.505, 0.016, soft) * held);
+  color = over(color, vec3(0.42, 0.012, 0.008), band(far, 0.52, 0.021, soft) * dashes * chosen);
+  color = over(color, holder, band(far, 0.52, 0.021, soft) * held);
 
-  gl_FragColor = vec4(color.rgb * mix(1.0, 0.86, night), color.a * seen);
+  gl_FragColor = vec4(color.rgb * mix(1.0, 0.86, night), color.a);
   #include <colorspace_fragment>
 }`;

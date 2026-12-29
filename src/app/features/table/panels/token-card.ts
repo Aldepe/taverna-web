@@ -18,6 +18,8 @@ import { Tools } from '../tools';
 
 const EIGHTH = 45;
 
+type Changes = Partial<Pick<TokenView, 'name' | 'owner' | 'image' | 'size' | 'hidden'>>;
+
 /** What is known about the token that is chosen, and what can be done with it. */
 @Component({
   selector: 'app-token-card',
@@ -27,62 +29,69 @@ const EIGHTH = 45;
     @if (token && !table.mine()) {
       <section class="deed" [class.whole]="whole()" [attr.aria-label]="'Ficha: ' + token.name">
         @if (table.dm()) {
-          @for (key of [token.id + ' ' + refusals()]; track key) {
+          <!-- After asking for a change, each control goes back to how the token still is. It changes with it. -->
+          <input
+            #name
+            class="name"
+            aria-label="Nombre de la ficha"
+            maxlength="40"
+            [value]="token.name"
+            (change)="rename(token, name.value.trim()); name.value = token.name"
+            (keydown.enter)="name.blur()"
+          />
+          <div class="fields">
+            <label for="token-owner">La lleva</label>
+            <select
+              #owner
+              id="token-owner"
+              (change)="
+                edit(token, { owner: owner.value || undefined }); owner.value = token.owner ?? ''
+              "
+            >
+              <option value="">Solo tú</option>
+              @for (person of players(); track person.account) {
+                <option [value]="person.account" [selected]="person.account === token.owner">
+                  {{ person.name }}
+                </option>
+              }
+            </select>
+            <label for="token-size">Tamaño</label>
+            <select
+              #size
+              id="token-size"
+              (change)="resize(token, +size.value); size.value = '' + token.size"
+            >
+              @for (each of sizes; track each.size) {
+                <option [value]="each.size" [selected]="each.size === token.size">
+                  {{ each.name }}
+                </option>
+              }
+            </select>
+            <label for="token-image">Imagen</label>
+            <select
+              #image
+              id="token-image"
+              (change)="
+                edit(token, { image: image.value || undefined }); image.value = token.image ?? ''
+              "
+            >
+              <option value="">Su letra</option>
+              @for (each of images.all.value() ?? []; track each.id) {
+                <option [value]="each.id" [selected]="each.id === token.image">
+                  {{ each.name }}
+                </option>
+              }
+            </select>
+          </div>
+          <label class="check">
             <input
-              #name
-              class="name"
-              aria-label="Nombre de la ficha"
-              maxlength="40"
-              [value]="token.name"
-              (change)="rename(token, name.value.trim()); name.value = token.name"
-              (keydown.enter)="name.blur()"
+              #hide
+              type="checkbox"
+              [checked]="token.hidden"
+              (change)="edit(token, { hidden: hide.checked }); hide.checked = token.hidden"
             />
-            <div class="fields">
-              <label for="token-owner">La lleva</label>
-              <select
-                #owner
-                id="token-owner"
-                (change)="edit(token, { owner: owner.value || undefined })"
-              >
-                <option value="">Solo tú</option>
-                @for (person of players(); track person.account) {
-                  <option [value]="person.account" [selected]="person.account === token.owner">
-                    {{ person.name }}
-                  </option>
-                }
-              </select>
-              <label for="token-size">Tamaño</label>
-              <select #size id="token-size" (change)="resize(token, +size.value)">
-                @for (each of sizes; track each.size) {
-                  <option [value]="each.size" [selected]="each.size === token.size">
-                    {{ each.name }}
-                  </option>
-                }
-              </select>
-              <label for="token-image">Imagen</label>
-              <select
-                #image
-                id="token-image"
-                (change)="edit(token, { image: image.value || undefined })"
-              >
-                <option value="">Su letra</option>
-                @for (each of images.all.value() ?? []; track each.id) {
-                  <option [value]="each.id" [selected]="each.id === token.image">
-                    {{ each.name }}
-                  </option>
-                }
-              </select>
-            </div>
-            <label class="check">
-              <input
-                #hide
-                type="checkbox"
-                [checked]="token.hidden"
-                (change)="edit(token, { hidden: hide.checked })"
-              />
-              Que no la vean los jugadores
-            </label>
-          }
+            Que no la vean los jugadores
+          </label>
         } @else {
           <h2>{{ token.name }}</h2>
           <p>{{ bearer(token) }}</p>
@@ -249,7 +258,6 @@ export class TokenCard {
   protected readonly sizes = SIZES;
   protected readonly eighth = EIGHTH;
   protected readonly players = computed(() => this.table.people().filter(({ dm }) => !dm));
-  protected readonly refusals = signal(0);
   /** Only in the small windows. In the others there is always room for all of it. */
   protected readonly whole = signal(false);
   private readonly name = viewChild<ElementRef<HTMLInputElement>>('name');
@@ -273,25 +281,19 @@ export class TokenCard {
     return owner === this.table.me() ? 'Es tuya.' : `La lleva ${this.table.nameOf(owner)}.`;
   }
 
-  /** If it cannot be, the card has to say again what the token is like, and not what somebody wanted. */
-  protected async edit(
-    { id }: TokenView,
-    changes: Partial<Pick<TokenView, 'name' | 'owner' | 'image' | 'size' | 'hidden'>>,
-  ): Promise<void> {
-    if (!(await this.table.edit(id, changes))) {
-      this.refusals.update((refusals) => refusals + 1);
-    }
+  protected edit({ id }: TokenView, changes: Changes): void {
+    void this.table.edit(id, changes);
   }
 
   protected rename(token: TokenView, name: string): void {
     if (name && name !== token.name) {
-      void this.edit(token, { name });
+      this.edit(token, { name });
     }
   }
 
   /** A big one goes between the squares, so it may have to move a little. */
   protected resize(token: TokenView, size: number): void {
-    void this.edit(token, { size });
+    this.edit(token, { size });
     const place = snap(this.table.map()!.grid, token, size);
     if (place.x !== token.x || place.y !== token.y) {
       this.table.move(token.id, place);

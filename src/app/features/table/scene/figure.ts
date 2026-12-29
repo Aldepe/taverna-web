@@ -11,6 +11,7 @@ import {
   ShapeGeometry,
   type Texture,
 } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { type Mood } from './mood';
 import { overshoot } from './motion';
 import { disc, ring, turned } from './shapes';
@@ -24,9 +25,8 @@ export const TALL = BASE + HIGH + 0.03;
 
 /** What all the figures are made of. They are made once, for a token of one square. */
 export class Workshop {
-  readonly side: BufferGeometry;
+  readonly base: BufferGeometry;
   readonly enamel = ring(0.253, 0.421, BASE);
-  readonly top = disc(0.258, BASE);
   readonly plate: BufferGeometry;
   readonly front: BufferGeometry;
   readonly shade = new PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
@@ -34,7 +34,7 @@ export class Workshop {
 
   constructor(private readonly mood: Mood) {
     const r = 0.442;
-    this.side = turned([
+    const side = turned([
       ...([
         [0, 0],
         [r * 0.93, 0],
@@ -47,6 +47,8 @@ export class Workshop {
         [r * 0.95, BASE],
       ] as [number, number][]),
     ]);
+    // In one piece, because with many figures what takes long is how many things there are to draw.
+    this.base = mergeGeometries([side, disc(0.258, BASE)]);
     const arch = new Shape();
     arch.moveTo(-WIDE / 2, 0);
     arch.lineTo(WIDE / 2, 0);
@@ -113,8 +115,8 @@ export class Workshop {
   }
 
   dispose(): void {
-    const { side, enamel, top, plate, front, shade } = this;
-    for (const each of [side, enamel, top, plate, front, shade]) {
+    const { base, enamel, plate, front, shade } = this;
+    for (const each of [base, enamel, plate, front, shade]) {
       each.dispose();
     }
     this.materials.forEach((material) => material.dispose());
@@ -140,45 +142,49 @@ export class Workshop {
 /** How a token looks on the table: a plate standing on a base. It was lying on the page, and it stands up. */
 export class Figure {
   readonly group = new Group();
-  private readonly base: Mesh[];
+  private readonly base: Mesh;
   private readonly plate = new Group();
   private readonly gold: Mesh;
   private readonly front: Mesh;
   private readonly enamel: Mesh;
   readonly shade: Mesh<BufferGeometry, ShaderMaterial>;
   private dark = 1;
+  private hidden = false;
 
   constructor(private readonly workshop: Workshop) {
-    const { side, enamel, top, plate, front, shade } = workshop;
+    const { base, enamel, plate, front, shade } = workshop;
     const gold = workshop.gold(false);
     this.enamel = new Mesh(enamel, gold);
-    this.base = [new Mesh(side, gold), new Mesh(top, gold)];
+    this.base = new Mesh(base, gold);
     this.gold = new Mesh(plate, gold);
     this.front = new Mesh(front, gold);
     this.plate.position.y = BASE;
     this.plate.add(this.gold, this.front);
-    this.group.add(...this.base, this.enamel, this.plate);
+    this.group.add(this.base, this.enamel, this.plate);
     this.shade = new Mesh(shade, shadeMaterial());
     this.shade.renderOrder = 1;
   }
 
   /** The meshes that a finger can touch. */
   get solid(): Mesh[] {
-    return [...this.base, this.gold];
+    return [this.base, this.gold];
+  }
+
+  /** The other parts are inside the shadow of these ones, and what is hidden has none. */
+  set shadows(shadows: boolean) {
+    this.base.castShadow = this.gold.castShadow = shadows && !this.hidden;
   }
 
   dress(face: Texture, owner: string, hidden: boolean): void {
     const { workshop } = this;
     const gold = workshop.gold(hidden);
-    for (const mesh of [...this.base, this.gold]) {
+    this.hidden = hidden;
+    for (const mesh of this.solid) {
       mesh.material = gold;
     }
     this.enamel.material = workshop.paint(owner, hidden);
     this.front.material = workshop.picture(face, hidden);
-    this.group.traverse((each) => {
-      each.castShadow = !hidden;
-      each.receiveShadow = true;
-    });
+    this.group.traverse((each) => (each.receiveShadow = true));
     this.dark = hidden ? 0.4 : 1;
   }
 

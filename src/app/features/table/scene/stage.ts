@@ -14,6 +14,7 @@ import {
 import { DrawingView, TokenView } from '../../../core/api/models';
 import { Place } from '../geometry/grid';
 import { OpenMap } from '../table-state';
+import { Effort } from './effort';
 import { Eye, Margins, Measures } from './eye';
 import { Faces } from './faces';
 import { TALL, Workshop } from './figure';
@@ -43,8 +44,6 @@ const DUSK = 0.9;
 const RISING = 0.95;
 /** A flame and some leaves do not need more pictures than these, and the battery notices it. */
 const CALM = 1000 / 24;
-/** More than this is only noticed by the graphics card. */
-const SHARPEST = 2;
 
 /**
  * Everything that is drawn: the map with what is on it, on the page or on the table. It only draws while something
@@ -92,6 +91,7 @@ export class Stage {
   private margins: Record<'page' | 'table', Margins> = { page: NO_MARGINS, table: NO_MARGINS };
   private size = { width: 1, height: 1 };
   private readonly ray = new Raycaster();
+  private readonly effort = new Effort();
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -137,10 +137,15 @@ export class Stage {
   resize(width: number, height: number, margins: Record<'page' | 'table', Margins>): void {
     this.size = { width, height };
     this.margins = margins;
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, SHARPEST));
-    this.renderer.setSize(width, height, false);
+    this.sharpen();
     this.eye.resize(width, height, this.around);
     this.wake();
+  }
+
+  private sharpen(): void {
+    const { width, height } = this.size;
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.effort.sharpest));
+    this.renderer.setSize(width, height, false);
   }
 
   private get around(): Margins {
@@ -422,7 +427,7 @@ export class Stage {
       const letter = this.faces.of(' ', undefined, () => undefined);
       const piece = new Piece({ ...SAMPLE, hidden }, letter, mood, workshop, steps);
       if (this.room) {
-        piece.advance({ seconds: 0, standing: 1, floating: false, still: true });
+        piece.advance({ seconds: 0, standing: 1, floating: false, still: true, shadows: true });
       }
       this.samples.add(piece.group);
       if (piece.shade) {
@@ -451,9 +456,13 @@ export class Stage {
       this.frame = requestAnimationFrame(this.tick);
       return;
     }
-    const seconds = this.last ? Math.min((now - this.last) / 1000, 0.05) : 1 / 60;
+    const took = this.last ? now - this.last : 0;
     this.last = now;
-    const moving = this.advance(seconds);
+    // Two pictures in a row in which things move. With a new map there are other things that take their time.
+    if (took && !this.calm && !this.sheet.changing && this.effort.took(took)) {
+      this.sharpen();
+    }
+    const moving = this.advance(took ? Math.min(took / 1000, 0.05) : 1 / 60);
     this.render();
     this.drawn();
     // The candle and the leaves never stop, but they do not hurry either.
@@ -464,7 +473,7 @@ export class Stage {
   };
 
   private advance(seconds: number): boolean {
-    const { mood, still } = this;
+    const { mood, still, effort } = this;
     mood.uniforms.clock.value = (mood.uniforms.clock.value + seconds) % 1000;
     const before = [this.night, this.standing];
     this.night = approach(this.night, this.nightfall, seconds / DUSK);
@@ -472,11 +481,12 @@ export class Stage {
     const changing = before[0] !== this.night || before[1] !== this.standing;
     const seen = this.eye.advance(still ? 1 : seconds);
     const turning = this.sheet.advance(seconds, this.standing > 0.5);
-    const moment = { seconds, standing: this.standing, floating: this.sheet.changing, still };
+    const { standing } = this;
+    const floating = this.sheet.changing && standing > 0.5;
+    const moment = { seconds, standing, floating, still, shadows: effort.shadows };
     let moving = false;
     for (const [id, piece] of this.pieces) {
-      moving =
-        piece.advance({ ...moment, floating: moment.floating && this.standing > 0.5 }) || moving;
+      moving = piece.advance(moment) || moving;
       if (piece.shade && !piece.shade.parent) {
         this.table.add(piece.shade);
       }
