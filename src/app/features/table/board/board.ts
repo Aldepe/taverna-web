@@ -53,6 +53,9 @@ const NEARER = 0.72;
 /** How long it is said who has pointed, in milliseconds. */
 const POINTED = 2_100;
 const EIGHTH = 45;
+/** How near the edge one has to be to go on, and how much the map moves each time, in pixels. */
+const EDGE = 40;
+const PUSH = 9;
 
 /** The map, with everything that can be done on it. */
 @Component({
@@ -124,6 +127,7 @@ export class Board {
   });
 
   constructor() {
+    const whichMap = computed(() => this.table.map()?.id);
     afterNextRender(() => void this.start());
     inject(DestroyRef).onDestroy(() => {
       this.closed = true;
@@ -146,7 +150,8 @@ export class Board {
     effect(() => this.stage()?.setHands(this.everyHand()));
     effect(() => this.stage()?.choose(this.tools.chosen()?.id));
     effect(() => {
-      // Changing the tool leaves half done whatever was being done.
+      // With another tool or another map, whatever was half done stays undone.
+      whichMap();
       this.tools.tool();
       this.tools.kind();
       this.tools.marking();
@@ -304,6 +309,7 @@ export class Board {
       ...{ stage, table: this.table, tools: this.tools },
       grid: () => this.map()!.grid,
       measured: (what) => this.measured.set(what),
+      push: (at) => this.push(at),
       write: (at) => this.writing.set(at),
     });
     this.gestures = new Gestures(surface, {
@@ -477,6 +483,26 @@ export class Board {
         action.cancel?.();
       },
     };
+  }
+
+  /** Whoever carries a token to the edge wants to go on, if there is more map on that side. */
+  private push(at: Place): boolean {
+    const [stage, map] = [this.stage(), this.map()];
+    if (!stage || !map) {
+      return false;
+    }
+    const { left, right, top, bottom } = this.margins();
+    const { width, height } = this.size();
+    const start = stage.eye.over({ x: 0, y: 0 });
+    const end = stage.eye.over({ x: map.width, y: map.height });
+    const way = (value: number, from: number, to: number, first: number, last: number) =>
+      value < from + EDGE && first < from ? PUSH : value > to - EDGE && last > to ? -PUSH : 0;
+    const x = way(at.x, left, width - right, start.x, end.x);
+    const y = way(at.y, top, height - bottom, start.y, end.y);
+    if (x || y) {
+      this.look(({ eye }) => eye.pan(at, { x: at.x + x, y: at.y + y }));
+    }
+    return !!(x || y);
   }
 
   private hover(at: Place): void {

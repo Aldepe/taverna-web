@@ -64,8 +64,14 @@
   <app-board #board />
 
   <div class="notices">
-    @if (table.ready() && table.status() === 'lost') {
-      <p class="notice bad" role="status">Se ha cortado la conexión. Volviendo a la mesa…</p>
+    @if (table.status() === 'lost' && !table.problem()) {
+      <p class="notice bad" role="status">
+        @if (table.ready()) {
+          Se ha cortado la conexión. Volviendo a la mesa…
+        } @else {
+          No se puede llegar a la mesa. Sigo intentándolo…
+        }
+      </p>
     }
     @if (table.preparing()) {
       <div class="notice" role="status">

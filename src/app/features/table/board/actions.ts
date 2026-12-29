@@ -20,6 +20,8 @@ export interface Bench {
   tools: Tools;
   grid: () => GridView;
   measured: (what?: Measured) => void;
+  /** Moves the map a little when somebody gets to the edge of what is seen. Says whether it has. */
+  push: (at: Place) => boolean;
   /** Opens a box to write in, over the map. */
   write: (at: Place) => void;
 }
@@ -49,19 +51,39 @@ export class Actions {
     const grip = this.placeOf(at);
     let hand: 'empty' | 'full' | 'over' = 'empty';
     let to = from;
+    let last = { at, free: false };
+    let frame = 0;
     const target = (place: Place, free: boolean) => {
       const under = { x: from.x + place.x - grip.x, y: from.y + place.y - grip.y };
       return free ? under : snap(this.bench.grid(), under, token.size);
     };
+    const follow = () => {
+      const place = this.placeOf(last.at);
+      table.carry(target(place, true));
+      to = target(place, last.free);
+      this.measure(from, to);
+    };
+    // At the edge the finger is still, and the map goes on under it.
+    const goOn = () => {
+      if (table.mine() && this.bench.push(last.at)) {
+        follow();
+      }
+      frame = requestAnimationFrame(goOn);
+    };
     const finish = () => {
+      cancelAnimationFrame(frame);
       stage.measure();
       this.bench.measured();
     };
     return {
       move: (now, { altKey }) => {
+        last = { at: now, free: altKey };
         // Tapping on it only chooses it.
         if (hand === 'empty' && far(at, now) >= TAP) {
           hand = table.take(token.id) ? 'full' : 'over';
+          if (hand === 'full') {
+            goOn();
+          }
         }
         if (hand === 'full' && !table.mine()) {
           // Somebody else had it, or the map is not there any more.
@@ -69,10 +91,7 @@ export class Actions {
           finish();
         }
         if (hand === 'full') {
-          const place = this.placeOf(now);
-          table.carry(target(place, true));
-          to = target(place, altKey);
-          this.measure(from, to);
+          follow();
         }
       },
       end: () => {
