@@ -1,0 +1,132 @@
+<header>
+  <app-initial [of]="info.name() || '✶'" [seed]="story.campaign" />
+  <div>
+    <h1>{{ info.name() || 'La campaña' }}</h1>
+    <p class="about">{{ info.description() }}</p>
+  </div>
+</header>
+
+@if (isEmpty()) {
+  <p class="empty">
+    @if (story.dm()) {
+      Aquí se prepara la campaña. Empieza por una escena: qué verán, qué les vas a leer y lo que
+      solo sabes tú.
+    } @else {
+      Aquí quedará lo que vayáis descubriendo: escenas, gente, lugares y documentos.
+    }
+  </p>
+  @if (story.dm()) {
+    <button type="button" (click)="begin()">Escribir la primera escena</button>
+  }
+}
+
+<div class="parts">
+  @if (session(); as session) {
+    <section class="session">
+      <h2>{{ isPlaying() ? 'Se está jugando' : 'La próxima sesión' }}</h2>
+      <p class="name">
+        @if (story.way(session.id); as way) {
+          <a [routerLink]="way">{{ session.title }}</a>
+        }
+        @if (session.heldOn; as day) {
+          <span>{{ longDay(day) }}</span>
+        }
+      </p>
+      @if (story.dm()) {
+        @if (session.steps) {
+          <p>
+            <progress [value]="session.done" [max]="session.steps">
+              {{ session.done }} de {{ session.steps }}
+            </progress>
+            {{ session.done }} de {{ session.steps }} cosas preparadas
+          </p>
+        }
+        <ol>
+          @for (scene of plan(); track $index) {
+            <li [class]="scene.status">
+              <a [routerLink]="story.way(scene.id)">{{ scene.title }}</a>
+              @if (scene.status; as status) {
+                <small>{{ statuses[status] }}</small>
+              }
+            </li>
+          }
+        </ol>
+      }
+      @if (isPlaying()) {
+        <a class="button" [routerLink]="[...home, 'mesa']">Ir a la mesa</a>
+      }
+    </section>
+  } @else if (story.dm() && !isEmpty()) {
+    <section>
+      <h2>La próxima sesión</h2>
+      <p>No hay ninguna preparada.</p>
+      <button type="button" (click)="prepare()">Preparar una sesión</button>
+    </section>
+  }
+
+  @if (story.dm() && drafts().length) {
+    <section>
+      <h2>Sigue en borrador</h2>
+      <ul>
+        @for (scene of drafts(); track scene.id) {
+          <li>
+            <a [routerLink]="story.way(scene.id)">{{ scene.title }}</a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (quests().length) {
+    <section>
+      <h2>Misiones abiertas</h2>
+      <ul>
+        @for (quest of quests(); track quest.id) {
+          <li>
+            <a [routerLink]="story.way(quest.id)">{{ quest.title }}</a>
+            @if (quest.steps) {
+              <small>{{ quest.done }} de {{ quest.steps }}</small>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (story.dm() && written().length) {
+    <section>
+      <h2>Lo último que han apuntado</h2>
+      <ul>
+        @for (note of written(); track note.id) {
+          <li>
+            <strong>{{ note.author }}</strong>
+            @if (note.page; as page) {
+              <span> sobre </span><a [routerLink]="story.way(page.id)">{{ page.title }}</a>
+            }
+            <p class="said">{{ note.text }}</p>
+          </li>
+        }
+      </ul>
+      <a class="more" [routerLink]="[...home, 'notas']">Todas las notas</a>
+    </section>
+  }
+</div>
+
+@if (!story.dm() && last().length) {
+  <section class="last">
+    <h2>Lo último que habéis descubierto</h2>
+    <ul>
+      @for (cover of last(); track cover.id) {
+        <li class="written" [style.--order]="$index">
+          <a [routerLink]="story.way(cover.id)">
+            <app-emblem [of]="cover" />
+            <strong>{{ cover.title }}</strong>
+            @if (cover.aside) {
+              <small><app-icon name="eye" /> No lo sabéis todos</small>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}

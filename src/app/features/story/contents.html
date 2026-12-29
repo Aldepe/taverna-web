@@ -1,0 +1,157 @@
+<nav aria-label="Índice de la campaña">
+  <a
+    class="name"
+    [routerLink]="home"
+    routerLinkActive="open"
+    ariaCurrentWhenActive="page"
+    [routerLinkActiveOptions]="{ exact: true }"
+    >{{ info.name() || 'La campaña' }}</a
+  >
+  <a class="button" [routerLink]="[...home, 'mesa']">Ir a la mesa</a>
+
+  @let branches = tree();
+  @if (story.dm() || branches.acts.length || branches.chapters.length || branches.scenes.length) {
+    <section aria-labelledby="story-title" (appSort)="move($event)">
+      <h2 id="story-title">Historia</h2>
+      <div data-list="" data-of="ACT">
+        @for (act of branches.acts; track act.cover.id) {
+          <div class="act" data-kind="ACT" [attr.data-sort]="act.cover.id">
+            <ng-container
+              [ngTemplateOutlet]="line"
+              [ngTemplateOutletContext]="{ $implicit: act.cover }"
+            />
+            <ng-container
+              [ngTemplateOutlet]="chapters"
+              [ngTemplateOutletContext]="{ $implicit: act.chapters, act: act.cover.id }"
+            />
+          </div>
+        }
+      </div>
+      <ng-container
+        [ngTemplateOutlet]="chapters"
+        [ngTemplateOutletContext]="{ $implicit: branches.chapters }"
+      />
+      @if (branches.scenes.length) {
+        <ng-container
+          [ngTemplateOutlet]="scenes"
+          [ngTemplateOutletContext]="{ $implicit: branches.scenes }"
+        />
+      }
+      @if (story.dm()) {
+        <p class="add">
+          <button type="button" class="quiet" (click)="add('CHAPTER')">+ Capítulo</button>
+          <button type="button" class="quiet" (click)="add('SCENE')">+ Escena</button>
+          <button type="button" class="quiet" (click)="add('ACT')">+ Acto</button>
+        </p>
+      }
+    </section>
+  }
+
+  <ul class="sections">
+    @for (section of sections(); track section.path) {
+      <li>
+        <a
+          [routerLink]="[...home, section.path]"
+          routerLinkActive="open"
+          ariaCurrentWhenActive="page"
+        >
+          <app-icon [name]="section.icon" [style.background]="section.colour" />
+          <span>{{ section.many }}</span>
+          @if (section.count) {
+            <small>{{ section.count }}</small>
+          }
+        </a>
+      </li>
+    }
+    @if (story.dm()) {
+      <li>
+        <a
+          [routerLink]="[...home, 'secretos']"
+          routerLinkActive="open"
+          ariaCurrentWhenActive="page"
+        >
+          <app-icon name="seal" style="background: #8d1711" />
+          <span>Secretos</span>
+        </a>
+      </li>
+    }
+    <li>
+      <a [routerLink]="[...home, 'notas']" routerLinkActive="open" ariaCurrentWhenActive="page">
+        <app-icon name="draw" style="background: #4a463c" />
+        <span>Notas</span>
+        @if (notes.loose().length; as count) {
+          <small>{{ count }}</small>
+        }
+      </a>
+    </li>
+    <li>
+      <a [routerLink]="[...home, 'jugadores']" routerLinkActive="open" ariaCurrentWhenActive="page">
+        <app-icon name="players" style="background: #1e3f90" />
+        <span>Jugadores</span>
+      </a>
+    </li>
+  </ul>
+</nav>
+
+<ng-template #chapters let-all let-act="act">
+  <ol class="chapters" data-of="CHAPTER" [attr.data-list]="act ?? ''">
+    @for (chapter of all; track chapter.cover.id) {
+      <li data-kind="CHAPTER" [attr.data-sort]="chapter.cover.id">
+        <div class="chapter">
+          <button
+            type="button"
+            class="number"
+            [attr.aria-expanded]="!folded().has(chapter.cover.id)"
+            [attr.aria-label]="chapter.number + ', escenas de ' + chapter.cover.title"
+            (click)="fold(chapter.cover.id)"
+          >
+            {{ chapter.number }}
+          </button>
+          <ng-container
+            [ngTemplateOutlet]="line"
+            [ngTemplateOutletContext]="{ $implicit: chapter.cover }"
+          />
+        </div>
+        @if (!folded().has(chapter.cover.id)) {
+          <ng-container
+            [ngTemplateOutlet]="scenes"
+            [ngTemplateOutletContext]="{ $implicit: chapter.scenes, chapter: chapter.cover.id }"
+          />
+        }
+      </li>
+    }
+  </ol>
+</ng-template>
+
+<ng-template #scenes let-all let-chapter="chapter">
+  <ol class="scenes" data-of="SCENE" [attr.data-list]="chapter ?? ''">
+    @for (scene of all; track scene.id) {
+      <li [class]="scene.status" data-kind="SCENE" [attr.data-sort]="scene.id">
+        <ng-container [ngTemplateOutlet]="line" [ngTemplateOutletContext]="{ $implicit: scene }" />
+      </li>
+    }
+  </ol>
+  @if (story.dm() && chapter) {
+    <button type="button" class="quiet more" (click)="add('SCENE', chapter)">+ Escena</button>
+  }
+</ng-template>
+
+<ng-template #line let-it>
+  <a
+    class="line"
+    [class]="it.kind"
+    [routerLink]="to(it.id)"
+    routerLinkActive="open"
+    ariaCurrentWhenActive="page"
+  >
+    @if (story.dm()) {
+      <span class="grip" aria-hidden="true"><app-icon name="grip" /></span>
+    }
+    <span class="title">{{ it.title }}</span>
+    @if (story.stage().scene === it.id) {
+      <span class="live">En pantalla</span>
+    } @else if (isShown(it)) {
+      <app-icon name="eye" /><span class="spoken">, los jugadores la conocen</span>
+    }
+  </a>
+</ng-template>

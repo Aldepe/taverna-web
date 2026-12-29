@@ -1,0 +1,147 @@
+@let it = piece();
+@let backstage = it.backstage!;
+@let scene = page().kind === 'SCENE';
+
+<span class="grip" aria-hidden="true"><app-icon name="grip" /></span>
+
+@switch (it.kind) {
+  @case ('TEXT') {
+    <div class="read">
+      <p class="cue" [class.written]="backstage.cue">
+        <app-line
+          label="Cuándo sale este texto"
+          [value]="backstage.cue"
+          [hint]="scene ? 'Para leer en voz alta' : 'Lo que pueden saber'"
+          [save]="writeCue"
+        />
+      </p>
+      <ng-container
+        *ngTemplateOutlet="
+          text;
+          context: { hint: scene ? 'Lo que vas a leerles…' : 'Lo que sabrán cuando se lo enseñes…' }
+        "
+      />
+    </div>
+  }
+  @case ('NOTE') {
+    <div class="note">
+      <span class="hand" aria-hidden="true">☞</span>
+      <ng-container *ngTemplateOutlet="text; context: { hint: 'Solo lo lees tú…' }" />
+    </div>
+  }
+  @case ('SECRET') {
+    <app-wax [broken]="isShown()" />
+    <div class="body">
+      <p class="title">
+        <app-line
+          label="Título del secreto"
+          hint="Un secreto…"
+          [value]="it.title"
+          [save]="writeTitle"
+        />
+      </p>
+      <ng-container *ngTemplateOutlet="text; context: { hint: 'Lo que hay detrás del sello…' }" />
+    </div>
+  }
+  @case ('PICTURE') {
+    <figure>
+      <img [src]="address(it.picture!)" [alt]="it.title" />
+      <figcaption>
+        <app-line
+          label="Pie de la imagen"
+          hint="Qué se ve aquí…"
+          [value]="it.title"
+          [save]="writeTitle"
+        />
+      </figcaption>
+    </figure>
+  }
+  @case ('LINK') {
+    @if (other(); as other) {
+      <app-emblem [of]="other" />
+      <div class="body">
+        <p class="title">
+          <a [routerLink]="story.way(other.id)">{{ other.title }}</a>
+        </p>
+        <p class="about">
+          @if (page().kind === 'SESSION') {
+            {{ it.done ? 'Jugada en esta sesión' : 'Por jugar' }}
+          } @else {
+            {{ kindOfOther().one }}. Verán «{{ theirTitle(other) }}»
+          }
+        </p>
+      </div>
+    }
+  }
+  @default {
+    <label class="check">
+      <input #box type="checkbox" [checked]="it.done" (change)="tick(box.checked)" />
+      <span class="spoken">Hecho</span>
+    </label>
+    <p class="title">
+      <app-line
+        [label]="name()"
+        [hint]="it.kind === 'GOAL' ? 'Qué hay que conseguir…' : 'Qué tienes que preparar…'"
+        [value]="it.title"
+        [save]="writeTitle"
+      />
+    </p>
+  }
+}
+
+@if (draft.clash()) {
+  <app-clash (mine)="draft.keepMine(backstage.version)" (theirs)="takeTheirs()">
+    Esto ha cambiado en otra ventana mientras escribías.
+  </app-clash>
+}
+
+<div class="controls">
+  @if (it.kind !== 'NOTE' && it.kind !== 'TASK' && page().kind !== 'SESSION') {
+    <app-show-button
+      class="small"
+      [class.secret]="it.kind === 'SECRET'"
+      [what]="other()?.title || it.title || name()"
+      [verb]="it.kind === 'SECRET' ? 'Romper el sello' : 'Mostrar'"
+      [readers]="backstage.readers"
+      [players]="story.players()"
+      (changed)="show($event)"
+    />
+  } @else if (it.kind === 'TEXT') {
+    <app-show-button
+      class="small"
+      what="este texto"
+      [readers]="backstage.readers"
+      [players]="story.players()"
+      (changed)="show($event)"
+    />
+  }
+  <app-menu [label]="'Más opciones: ' + name()">
+    <ng-template let-close="close">
+      <button type="button" class="choice" [disabled]="isFirst()" (click)="moved.emit(-1); close()">
+        <app-icon name="up" /> Subir
+      </button>
+      <button type="button" class="choice" [disabled]="isLast()" (click)="moved.emit(1); close()">
+        <app-icon name="down" /> Bajar
+      </button>
+      <button type="button" class="choice danger" (click)="close(); deleted.emit()">
+        <app-icon name="close" /> Borrar…
+      </button>
+    </ng-template>
+  </app-menu>
+</div>
+
+<ng-template #text let-hint="hint">
+  @defer (on immediate) {
+    <app-editor
+      [text]="it.text"
+      [label]="name()"
+      [hint]="hint"
+      [names]="people()"
+      (written)="writeText($event)"
+      (finished)="draft.flush()"
+      (visited)="visit($event)"
+    />
+  } @placeholder {
+    <app-marked [text]="it.text" [way]="story.way" />
+  }
+</ng-template>

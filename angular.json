@@ -27,6 +27,7 @@
             "styles": [
               "@fontsource-variable/texturina/wght.css",
               "@fontsource-variable/eb-garamond/wght.css",
+              "@fontsource-variable/eb-garamond/wght-italic.css",
               "src/styles.scss"
             ],
             "assets": [

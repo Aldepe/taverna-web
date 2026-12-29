@@ -2,7 +2,7 @@ import { Component, inject, output } from '@angular/core';
 import { ThemeSwitch } from '../../../core/layout/theme-switch';
 import { Combat } from '../combat/combat';
 import { Tools } from '../tools';
-import { Icon } from './icon';
+import { Icon } from '../../../shared/codex/icon';
 
 /** From where one looks at the map, which only changes on this screen. */
 @Component({

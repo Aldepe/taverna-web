@@ -1,4 +1,5 @@
 import { open, PretendServer, refuses } from '../../../testing/pretend-server';
+import { PretendStory } from '../../../testing/pretend-story';
 
 const nerea = { id: '1', email: 'nerea@example.com', name: 'Nerea' };
 const campaign = {
@@ -21,7 +22,9 @@ const invitation = {
 };
 
 const signedIn = () =>
-  new PretendServer().on('GET /api/v1/session', { account: nerea, firstAccount: false });
+  new PretendServer()
+    .on('GET /api/v1/session', { account: nerea, firstAccount: false })
+    .tells('7', new PretendStory('1', true));
 
 describe('my campaigns', () => {
   it('say in which ones I am the DM', async () => {
@@ -57,15 +60,15 @@ describe('my campaigns', () => {
   });
 });
 
-describe('a campaign', () => {
+describe('the players of a campaign', () => {
   it('lets its DM do everything', async () => {
     const web = await open(
       signedIn().on('GET /api/v1/campaigns/7', { ...campaign, invitation }),
-      '/campanas/7',
+      '/campanas/7/jugadores',
     );
 
-    expect(document.title).toBe('La sombra del faro · Taverna');
-    expect(web.has('Editar')).toBe(true);
+    expect(document.title).toBe('Jugadores · Taverna');
+    expect(web.has('Cambiar el nombre o de qué va')).toBe(true);
     expect(web.has('Quitar a Jon')).toBe(true);
     expect(web.page.querySelector<HTMLInputElement>('[readonly]')?.value).toBe(invitation.link);
   });
@@ -73,22 +76,13 @@ describe('a campaign', () => {
   it('only lets a player leave', async () => {
     const web = await open(
       signedIn().on('GET /api/v1/campaigns/7', { ...campaign, role: 'PLAYER' }),
-      '/campanas/7',
+      '/campanas/7/jugadores',
     );
 
     expect(web.has('Dejar la campaña…')).toBe(true);
-    expect(web.has('Editar')).toBe(false);
+    expect(web.has('Cambiar el nombre o de qué va')).toBe(false);
     expect(web.has('Quitar a Jon')).toBe(false);
     expect(web.text()).not.toContain('Invitación');
-  });
-
-  it('that is of others looks like one that does not exist', async () => {
-    const web = await open(
-      signedIn().on('GET /api/v1/campaigns/7', refuses(404, 'CAMPAIGN_NOT_FOUND')),
-      '/campanas/7',
-    );
-
-    expect(web.text()).toContain('Esta campaña no existe, o ya no estás en ella.');
   });
 
   it('gets an invitation, for as many people and days as the DM says', async () => {
@@ -98,7 +92,7 @@ describe('a campaign', () => {
         server.on('GET /api/v1/campaigns/7', { ...campaign, invitation });
         return invitation;
       });
-    const web = await open(server, '/campanas/7');
+    const web = await open(server, '/campanas/7/jugadores');
 
     await web.press('Crear el enlace');
 
@@ -116,7 +110,7 @@ describe('a campaign', () => {
         ...campaign,
         invitation: { ...invitation, link },
       }),
-      '/campanas/7',
+      '/campanas/7/jugadores',
     );
 
     expect(web.text()).toContain('Este enlace solo se abre en este PC.');

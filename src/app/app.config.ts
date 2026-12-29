@@ -14,6 +14,7 @@ import {
   withComponentInputBinding,
   withInMemoryScrolling,
   withNavigationErrorHandler,
+  withRouterConfig,
   withViewTransitions,
 } from '@angular/router';
 import { routes } from './app.routes';
@@ -31,6 +32,8 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withComponentInputBinding(),
+      // The pages of a campaign need to know which campaign it is.
+      withRouterConfig({ paramsInheritanceStrategy: 'always' }),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
       withViewTransitions({ skipInitialTransition: true, onViewTransitionCreated: turnThePage }),
       // When the server cannot even say who is signed in, the page about the server explains why.

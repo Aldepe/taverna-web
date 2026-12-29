@@ -1,17 +1,13 @@
-import { Component, inject } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
-import { Shield } from '../../shared/codex/shield';
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 import { Vine } from '../../shared/codex/vine';
-import { Session } from '../session/session';
-import { ThemeSwitch } from './theme-switch';
+import { Header } from './header';
 
 /** The pages of the codex, with what is always at hand above them. */
 @Component({
   selector: 'app-book',
-  imports: [RouterOutlet, RouterLink, Shield, Vine, ThemeSwitch],
+  imports: [RouterOutlet, Header, Vine],
   templateUrl: './book.html',
   styleUrl: './book.scss',
 })
-export class Book {
-  protected readonly account = inject(Session).account;
-}
+export class Book {}

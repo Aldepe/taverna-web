@@ -1,8 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   Component,
   contentChild,
   ElementRef,
+  inject,
+  Injector,
   input,
   output,
   signal,
@@ -14,7 +17,7 @@ let dialogs = 0;
 
 /**
  * A sheet over the page. The browser keeps the focus inside and closes it with Escape. What it shows goes in an
- * ng-template, so that it is new each time it opens.
+ * ng-template, so that it is new each time it opens. If something in it says data-first, it gets the focus.
  */
 @Component({
   selector: 'app-dialog',
@@ -77,11 +80,17 @@ export class Dialog {
   protected readonly id = `dialog-${++dialogs}`;
   protected readonly isOpen = signal(false);
   protected readonly content = contentChild.required<TemplateRef<unknown>>(TemplateRef);
+  private readonly injector = inject(Injector);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   open(): void {
     this.isOpen.set(true);
-    this.dialog().nativeElement.showModal();
+    const { nativeElement } = this.dialog();
+    nativeElement.showModal();
+    // What is inside is new, and the browser has already looked for something to give the focus to.
+    afterNextRender(() => nativeElement.querySelector<HTMLElement>('[data-first]')?.focus(), {
+      injector: this.injector,
+    });
   }
 
   close(): void {

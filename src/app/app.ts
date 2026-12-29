@@ -24,6 +24,10 @@ export class App {
       )
       .subscribe(() => {
         setTimeout(() => {
+          // Somebody may be writing already, as in a page that they have just created.
+          if (document.activeElement?.matches('input, textarea, [contenteditable]')) {
+            return;
+          }
           const title = document.querySelector<HTMLElement>('h1');
           title?.setAttribute('tabindex', '-1');
           title?.focus({ preventScroll: true });

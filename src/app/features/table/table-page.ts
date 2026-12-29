@@ -8,7 +8,13 @@ import { People } from './around/people';
 import { Toolbar, TOOLS } from './around/toolbar';
 import { ViewRail } from './around/view-rail';
 import { Board } from './board/board';
-import { CampaignName } from './campaign-name';
+import { CampaignInfo } from '../../core/story/campaign-info';
+import { Story } from '../../core/story/story';
+import { titleForThePlayers } from '../../core/story/story-state';
+import { Cinema } from './cinema/cinema';
+import { HeldUp } from './cinema/held';
+import { Showing } from './cinema/showing';
+import { Script } from './script/script';
 import { Combat } from './combat/combat';
 import { CombatPanel } from './combat/combat-panel';
 import { Frieze } from './combat/frieze';
@@ -37,12 +43,13 @@ const NOTICE = 5_000;
     ...[RouterLink, Heading, Board, Toolbar, People, ViewRail],
     ...[InkPanel, EraserPanel, BagPanel, MapsPanel, GridPanel, CreatureSheet],
     ...[Frieze, YourTurn, CombatPanel, SeveralPanel],
+    ...[Cinema, HeldUp, Script],
   ],
   templateUrl: './table-page.html',
   styleUrl: './table-page.scss',
   providers: [
-    ...[Live, Table, Tools, Creatures, Characters, Combat],
-    ...[Maps, TokenImages, CampaignName],
+    ...[Live, Table, Tools, Creatures, Characters, Combat, Story, Showing],
+    ...[Maps, TokenImages, CampaignInfo],
   ],
   host: {
     '[class.tilted]': 'tools.tilted()',
@@ -50,6 +57,7 @@ const NOTICE = 5_000;
     '[class.open]': '!!tools.panel()',
     '[class.fighting]': 'combat.on()',
     '[class.turn]': 'combat.isMyTurn()',
+    '[class.scripted]': 'isScripted()',
     '(keydown)': 'press($event)',
   },
 })
@@ -58,12 +66,23 @@ export class TablePage {
   protected readonly tools = inject(Tools);
   protected readonly combat = inject(Combat);
   protected readonly maps = inject(Maps);
-  protected readonly campaign = inject(CampaignName);
+  protected readonly campaign = inject(CampaignInfo);
+  protected readonly showing = inject(Showing);
   private readonly board = viewChild(Board);
+  /** While there is a scene, the script is the only way that the DM has to go on. */
+  protected readonly isScripted = computed(
+    () => this.table.dm() && (this.tools.script() || !!this.showing.scene()),
+  );
 
   protected readonly explain = explain;
   protected readonly notice = signal('');
   protected readonly name = computed(() => this.table.map()?.name ?? 'La mesa');
+  /** For whoever does not see how the scene comes in. */
+  protected readonly onScreen = computed(() => {
+    const scene = this.showing.scene();
+    return scene ? `En pantalla: ${titleForThePlayers(scene)}` : '';
+  });
+  private readonly heading = computed(() => this.showing.scene()?.title ?? this.name());
   /** Where the players are while the DM looks at another map. */
   protected readonly theirs = computed(
     () => this.maps.all.value()?.find(({ id }) => id === this.table.onTable())?.name,
@@ -73,7 +92,7 @@ export class TablePage {
     const title = inject(Title);
     effect(() => {
       const turn = this.combat.isMyTurn() ? '● Te toca · ' : '';
-      title.setTitle(`${turn}${this.name()} · Taverna`);
+      title.setTitle(`${turn}${this.heading()} · Taverna`);
     });
     effect((onCleanup) => {
       const notice = this.table.notice();
@@ -102,7 +121,7 @@ export class TablePage {
   /** The letters only mean something on the map and on the tools, and never while somebody writes. */
   protected press(event: KeyboardEvent): void {
     const target = event.target as HTMLElement;
-    if (event.defaultPrevented || target.closest('input, textarea, select, dialog')) {
+    if (event.defaultPrevented || target.closest('input, textarea, select, dialog, app-script')) {
       return;
     }
     if ((event.ctrlKey || event.metaKey) && !event.altKey) {

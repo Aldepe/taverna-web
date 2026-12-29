@@ -1,8 +1,6 @@
 import { SRGBColorSpace, Texture } from 'three';
+import { address } from '../../../shared/images/address';
 import { Images } from '../scene/stage';
-
-export const address = (image: string) => `/api/v1/images/${image}`;
-export const smallAddress = (image: string) => `${address(image)}/small`;
 
 /** The images of the table, straight from the server. The browser keeps them, because they never change. */
 export const tableImages: Images = {

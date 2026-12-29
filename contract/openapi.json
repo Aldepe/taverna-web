@@ -613,6 +613,1183 @@
         "tags" : [ "maps" ]
       }
     },
+    "/api/v1/campaigns/{campaign}/notes" : {
+      "get" : {
+        "operationId" : "listNotes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/NoteView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such note for whoever is asking"
+          }
+        },
+        "summary" : "The notes of whoever asks and the shared ones. The DM gets the ones of everybody",
+        "tags" : [ "notes" ]
+      },
+      "post" : {
+        "operationId" : "addNote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddNoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such note for whoever is asking"
+          }
+        },
+        "summary" : "Write a new note",
+        "tags" : [ "notes" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/notes/{note}" : {
+      "delete" : {
+        "operationId" : "deleteNote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "note",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such note for whoever is asking"
+          }
+        },
+        "summary" : "Delete a note. Its author, and the DM if it is shared",
+        "tags" : [ "notes" ]
+      },
+      "put" : {
+        "operationId" : "writeNote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "note",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WriteNoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such note for whoever is asking"
+          }
+        },
+        "summary" : "Change a note. Only its author, unless it is shared. Only its author shares it or stops",
+        "tags" : [ "notes" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/pages" : {
+      "post" : {
+        "operationId" : "addPage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddPageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such page for whoever is asking"
+          }
+        },
+        "summary" : "Begin a page. The players do not know about it yet. Only the DM",
+        "tags" : [ "pages" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/pages/{page}" : {
+      "delete" : {
+        "operationId" : "deletePage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "page",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such page for whoever is asking"
+          }
+        },
+        "summary" : "Delete a page for good. The pages that were in it stay, outside. Only the DM",
+        "tags" : [ "pages" ]
+      },
+      "get" : {
+        "operationId" : "getPage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "page",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such page for whoever is asking"
+          }
+        },
+        "summary" : "A page with everything in it that whoever asks can read",
+        "tags" : [ "pages" ]
+      },
+      "put" : {
+        "operationId" : "editPage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "page",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EditPageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such page for whoever is asking"
+          }
+        },
+        "summary" : "Change its titles and everything else on its cover. Only the DM",
+        "tags" : [ "pages" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/pages/{page}/face" : {
+      "put" : {
+        "operationId" : "chooseFace",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "page",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FaceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such page for whoever is asking"
+          }
+        },
+        "summary" : "Give a person one of the images of the tokens, so that it is the same one on the map. Only the DM",
+        "tags" : [ "pages" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/pages/{page}/picture" : {
+      "delete" : {
+        "operationId" : "removePicture",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "page",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such page for whoever is asking"
+          }
+        },
+        "summary" : "Leave a page without its picture. Only the DM",
+        "tags" : [ "pages" ]
+      },
+      "post" : {
+        "operationId" : "uploadPicture",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "page",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "image" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  },
+                  "small" : {
+                    "type" : "string",
+                    "format" : "binary",
+                    "description" : "The same image, small enough for a list"
+                  }
+                },
+                "required" : [ "image", "small" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such page for whoever is asking"
+          }
+        },
+        "summary" : "Give a page its picture. The one that it had is deleted. Not for a person. Only the DM",
+        "tags" : [ "pages" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/pages/{page}/pieces" : {
+      "post" : {
+        "operationId" : "addPiece",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "page",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddPieceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such page or piece"
+          }
+        },
+        "summary" : "Add something at the end of a page. A picture has its own way",
+        "tags" : [ "pieces" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/pages/{page}/pieces/pictures" : {
+      "post" : {
+        "operationId" : "addPicture",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "page",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "image" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  },
+                  "piece" : {
+                    "$ref" : "#/components/schemas/PictureRequest"
+                  },
+                  "small" : {
+                    "type" : "string",
+                    "format" : "binary",
+                    "description" : "The same image, small enough for a list"
+                  }
+                },
+                "required" : [ "image", "piece", "small" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such page or piece"
+          }
+        },
+        "summary" : "Add a picture at the end of a page",
+        "tags" : [ "pieces" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/pages/{page}/pieces/{piece}" : {
+      "delete" : {
+        "operationId" : "deletePiece",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "page",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "piece",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such page or piece"
+          }
+        },
+        "summary" : "Delete it for good",
+        "tags" : [ "pieces" ]
+      },
+      "put" : {
+        "operationId" : "writePiece",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "page",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "piece",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WritePieceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such page or piece"
+          }
+        },
+        "summary" : "Change what is written in it",
+        "tags" : [ "pieces" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/pages/{page}/pieces/{piece}/done" : {
+      "put" : {
+        "operationId" : "tickPiece",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "page",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "piece",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TickRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such page or piece"
+          }
+        },
+        "summary" : "Whether a goal or a task is done",
+        "tags" : [ "pieces" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/pages/{page}/pieces/{piece}/place" : {
+      "put" : {
+        "operationId" : "movePiece",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "page",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "piece",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MovePieceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such page or piece"
+          }
+        },
+        "summary" : "Take it to another place of the page",
+        "tags" : [ "pieces" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/pages/{page}/pieces/{piece}/readers" : {
+      "put" : {
+        "operationId" : "showPiece",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "page",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "piece",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReadersView"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such page or piece"
+          }
+        },
+        "summary" : "Decide which players see it. They also get to know its page, and the one that it leads to",
+        "tags" : [ "pieces" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/pages/{page}/place" : {
+      "put" : {
+        "operationId" : "movePage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "page",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MovePageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such page for whoever is asking"
+          }
+        },
+        "summary" : "Take a page to another place of the story. Only the DM",
+        "tags" : [ "pages" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/pages/{page}/readers" : {
+      "put" : {
+        "operationId" : "showPage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "page",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReadersView"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such page for whoever is asking"
+          }
+        },
+        "summary" : "Decide which players know that this page exists. What is inside stays closed. Only the DM",
+        "tags" : [ "pages" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/search" : {
+      "get" : {
+        "operationId" : "searchStory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "words",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FoundResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "There is no such campaign for whoever is asking"
+          }
+        },
+        "summary" : "Where these words are, among what whoever asks can read. The best results go first",
+        "tags" : [ "search" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/secrets" : {
+      "get" : {
+        "operationId" : "listSecrets",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SecretResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "There is no such campaign for whoever is asking"
+          }
+        },
+        "summary" : "All the secrets of the story, open or not. Only the DM",
+        "tags" : [ "search" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/stage/scene" : {
+      "put" : {
+        "operationId" : "presentScene",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PresentSceneRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such page"
+          }
+        },
+        "summary" : "Put a scene on the screen of everybody, or go back to the map. Only the DM",
+        "tags" : [ "stage" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/stage/session" : {
+      "put" : {
+        "operationId" : "playSession",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlaySessionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such page"
+          }
+        },
+        "summary" : "Begin to play a session, or end the one that is open. Only the DM",
+        "tags" : [ "stage" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/story" : {
+      "get" : {
+        "operationId" : "getStory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such page for whoever is asking"
+          }
+        },
+        "summary" : "All the pages that whoever asks knows, without what is inside, and what is going on now",
+        "tags" : [ "pages" ]
+      }
+    },
     "/api/v1/campaigns/{campaign}/table" : {
       "get" : {
         "operationId" : "getTable",
@@ -1235,7 +2412,7 @@
             "description" : "A rule does not allow it, or there is no such image for whoever is asking"
           }
         },
-        "summary" : "The image itself. The players only get the ones that are on the table",
+        "summary" : "The image itself. The players only get the ones that they are being shown",
         "tags" : [ "images" ]
       }
     },
@@ -1269,7 +2446,7 @@
             "description" : "A rule does not allow it, or there is no such image for whoever is asking"
           }
         },
-        "summary" : "The image of a map, small enough for a list",
+        "summary" : "The image of a map or a picture, small enough for a list",
         "tags" : [ "images" ]
       }
     },
@@ -1582,6 +2759,93 @@
         },
         "required" : [ "email", "id", "name" ]
       },
+      "AddNoteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it"
+          },
+          "page" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The page it is about, if it is about one"
+          },
+          "shared" : {
+            "type" : "boolean"
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 16000,
+            "minLength" : 0
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "id", "shared", "text", "title" ]
+      },
+      "AddPageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/PageKind"
+          },
+          "parent" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The act of a chapter, the chapter of a scene, or the place where another one is"
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "id", "kind", "title" ]
+      },
+      "AddPieceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "cue" : {
+            "type" : "string",
+            "maxLength" : 400,
+            "minLength" : 0
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/PieceKind"
+          },
+          "link" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The page that a link leads to"
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 16000,
+            "minLength" : 0
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 400,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "cue", "id", "kind", "text", "title" ]
+      },
       "AnswerMessage" : {
         "type" : "object",
         "description" : "What happened with a command. It only goes to the device that sent it",
@@ -1834,6 +3098,101 @@
       "Condition" : {
         "type" : "string",
         "enum" : [ "BLINDED", "CHARMED", "DEAFENED", "EXHAUSTION", "FRIGHTENED", "GRAPPLED", "INCAPACITATED", "INVISIBLE", "PARALYZED", "PETRIFIED", "POISONED", "PRONE", "RESTRAINED", "STUNNED", "UNCONSCIOUS" ]
+      },
+      "CoverBackstageView" : {
+        "type" : "object",
+        "properties" : {
+          "map" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Where a scene is played"
+          },
+          "playersTitle" : {
+            "type" : "string",
+            "description" : "Empty when they know it by the same one"
+          },
+          "readers" : {
+            "$ref" : "#/components/schemas/ReadersView"
+          },
+          "tags" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "To send back when it is edited"
+          }
+        },
+        "required" : [ "playersTitle", "readers", "tags", "version" ]
+      },
+      "CoverView" : {
+        "type" : "object",
+        "properties" : {
+          "aside" : {
+            "type" : "boolean",
+            "description" : "Only some of the players know it, and this is one"
+          },
+          "backstage" : {
+            "$ref" : "#/components/schemas/CoverBackstageView",
+            "description" : "Only for the DM"
+          },
+          "done" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many of its goals or tasks are done"
+          },
+          "focus" : {
+            "$ref" : "#/components/schemas/FocusView",
+            "description" : "What has to stay in sight of it"
+          },
+          "heldOn" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "The day of a session"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/PageKind"
+          },
+          "parent" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The page where this one is, if whoever asks knows it"
+          },
+          "picture" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The one of a person is one of the images of the tokens"
+          },
+          "since" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When it was shown for the last time to somebody new"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/PageStatus",
+            "description" : "For a player, only how a quest is going and whether a session is over"
+          },
+          "steps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "For a player, the one that the DM has chosen"
+          },
+          "weather" : {
+            "$ref" : "#/components/schemas/Weather",
+            "description" : "Only in a scene"
+          }
+        },
+        "required" : [ "aside", "done", "focus", "id", "kind", "steps", "title" ]
       },
       "CreateAccountRequest" : {
         "type" : "object",
@@ -2177,6 +3536,58 @@
         },
         "required" : [ "grid", "name", "version" ]
       },
+      "EditPageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "focus" : {
+            "$ref" : "#/components/schemas/FocusView"
+          },
+          "heldOn" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Only for a session"
+          },
+          "map" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Only for a scene"
+          },
+          "playersTitle" : {
+            "type" : "string",
+            "description" : "How the players know it. Empty when it is by the same one",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/PageStatus",
+            "description" : "A chapter, a scene, a session and a quest have one"
+          },
+          "tags" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 100,
+              "minLength" : 0
+            },
+            "maxItems" : 24,
+            "minItems" : 0
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "weather" : {
+            "$ref" : "#/components/schemas/Weather",
+            "description" : "A scene has one"
+          }
+        },
+        "required" : [ "focus", "playersTitle", "tags", "title", "version" ]
+      },
       "EmailLinkRequest" : {
         "type" : "object",
         "properties" : {
@@ -2236,6 +3647,16 @@
         },
         "required" : [ "type" ]
       },
+      "FaceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "image" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "image" ]
+      },
       "FighterView" : {
         "type" : "object",
         "properties" : {
@@ -2250,6 +3671,56 @@
           }
         },
         "required" : [ "token" ]
+      },
+      "FocusView" : {
+        "type" : "object",
+        "description" : "In hundredths, from the top left corner",
+        "properties" : {
+          "x" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "y" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "x", "y" ]
+      },
+      "FoundResponse" : {
+        "type" : "object",
+        "description" : "It is either in a page or in a note",
+        "properties" : {
+          "note" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "page" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "words" : {
+            "type" : "array",
+            "description" : "The text around it, in parts. Empty when what was found is the title of a page",
+            "items" : {
+              "$ref" : "#/components/schemas/FragmentResponse"
+            }
+          }
+        },
+        "required" : [ "words" ]
+      },
+      "FragmentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "text" : {
+            "type" : "string"
+          },
+          "wanted" : {
+            "type" : "boolean",
+            "description" : "Whether it is one of the words asked for"
+          }
+        },
+        "required" : [ "text", "wanted" ]
       },
       "GridKind" : {
         "type" : "string",
@@ -2604,6 +4075,31 @@
         },
         "required" : [ "account", "joinedAt", "me", "name", "role" ]
       },
+      "MovePageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "after" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The one that will be before it. Without it, it goes first"
+          },
+          "parent" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Without it, it is in none"
+          }
+        }
+      },
+      "MovePieceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "after" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The one that will be before it. Without it, it goes first"
+          }
+        }
+      },
       "MoveTokenCommand" : {
         "type" : "object",
         "description" : "Put it down there",
@@ -2678,6 +4174,78 @@
           }
         },
         "required" : [ "round", "type" ]
+      },
+      "NoteGoneMessage" : {
+        "type" : "object",
+        "description" : "It has been deleted, or it is not shared any more",
+        "properties" : {
+          "note" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "NOTE_GONE"
+          }
+        },
+        "required" : [ "note", "type" ]
+      },
+      "NoteMessage" : {
+        "type" : "object",
+        "properties" : {
+          "note" : {
+            "$ref" : "#/components/schemas/NoteView"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "NOTE"
+          }
+        },
+        "required" : [ "note", "type" ]
+      },
+      "NoteView" : {
+        "type" : "object",
+        "properties" : {
+          "author" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "changedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "changedBy" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Missing when that account does not exist any more"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "page" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The page it is about, if whoever asks knows it"
+          },
+          "shared" : {
+            "type" : "boolean",
+            "description" : "Everybody at the table can read it and change it"
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "With the same marks as the pieces of a page"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "To send back when it is edited"
+          }
+        },
+        "required" : [ "author", "changedAt", "id", "shared", "text", "title", "version" ]
       },
       "NumbersView" : {
         "type" : "object",
@@ -2756,6 +4324,101 @@
         },
         "required" : [ "type" ]
       },
+      "PageGoneMessage" : {
+        "type" : "object",
+        "description" : "It has been deleted, or whoever receives this cannot see it any more",
+        "properties" : {
+          "page" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "PAGE_GONE"
+          }
+        },
+        "required" : [ "page", "type" ]
+      },
+      "PageKind" : {
+        "type" : "string",
+        "enum" : [ "ACT", "CHAPTER", "SCENE", "SESSION", "PERSON", "PLACE", "FACTION", "QUEST", "ITEM", "DOCUMENT", "LORE" ]
+      },
+      "PageMessage" : {
+        "type" : "object",
+        "description" : "Something is different in a page. It comes whole and as it is now for whoever receives it. They come in order, so the last one is always the good one",
+        "properties" : {
+          "isNew" : {
+            "type" : "boolean",
+            "description" : "Whoever receives this did not know this page"
+          },
+          "newPieces" : {
+            "type" : "array",
+            "description" : "The pieces that whoever receives this had not seen until now",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "page" : {
+            "$ref" : "#/components/schemas/PageView"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "PAGE"
+          }
+        },
+        "required" : [ "isNew", "newPieces", "page", "type" ]
+      },
+      "PageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "mentionedIn" : {
+            "type" : "array",
+            "description" : "Where else whoever asks can read about it",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "page" : {
+            "$ref" : "#/components/schemas/PageView"
+          }
+        },
+        "required" : [ "mentionedIn", "page" ]
+      },
+      "PageStatus" : {
+        "type" : "string",
+        "enum" : [ "DRAFT", "READY", "DONE", "OPEN", "FAILED" ]
+      },
+      "PageView" : {
+        "type" : "object",
+        "description" : "A page as whoever asks can read it",
+        "properties" : {
+          "after" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "It goes behind this other one, of the same kind and in the same page. Or it is the first"
+          },
+          "cover" : {
+            "$ref" : "#/components/schemas/CoverView"
+          },
+          "guests" : {
+            "type" : "array",
+            "description" : "The players who came to a session",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "pieces" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PieceView"
+            }
+          }
+        },
+        "required" : [ "cover", "guests", "pieces" ]
+      },
       "PasswordRequest" : {
         "type" : "object",
         "properties" : {
@@ -2820,6 +4483,91 @@
         },
         "required" : [ "account", "dm", "here", "name" ]
       },
+      "PictureRequest" : {
+        "type" : "object",
+        "properties" : {
+          "caption" : {
+            "type" : "string",
+            "maxLength" : 400,
+            "minLength" : 0
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it"
+          }
+        },
+        "required" : [ "caption", "id" ]
+      },
+      "PieceBackstageView" : {
+        "type" : "object",
+        "properties" : {
+          "cue" : {
+            "type" : "string",
+            "description" : "When it comes"
+          },
+          "readers" : {
+            "$ref" : "#/components/schemas/ReadersView"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "To send back when it is edited"
+          }
+        },
+        "required" : [ "cue", "readers", "version" ]
+      },
+      "PieceKind" : {
+        "type" : "string",
+        "enum" : [ "TEXT", "NOTE", "SECRET", "PICTURE", "LINK", "GOAL", "TASK" ]
+      },
+      "PieceView" : {
+        "type" : "object",
+        "properties" : {
+          "aside" : {
+            "type" : "boolean",
+            "description" : "Only some of the players see it, and this is one"
+          },
+          "backstage" : {
+            "$ref" : "#/components/schemas/PieceBackstageView",
+            "description" : "Only for the DM"
+          },
+          "done" : {
+            "type" : "boolean",
+            "description" : "Of a goal, a task, or a scene of a session"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/PieceKind"
+          },
+          "link" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The page that a link leads to"
+          },
+          "picture" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "since" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When it was shown for the last time to somebody new. In the cinema they go in this order"
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "With a few marks: **bold**, *italics*, \"## \" for a heading, \"- \" and \"1. \" for lists, and [a name](page:its identifier). A bar in front of a mark makes it a normal letter"
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "Of a secret, a goal, a task or a picture"
+          }
+        },
+        "required" : [ "aside", "done", "id", "kind", "text", "title" ]
+      },
       "PlayBeforeCommand" : {
         "type" : "object",
         "description" : "Among two who tie, who goes first. Only the DM",
@@ -2838,6 +4586,16 @@
           }
         },
         "required" : [ "other", "token", "type" ]
+      },
+      "PlaySessionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "session" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Without one, the session is over"
+          }
+        }
       },
       "PlayersDrawRequest" : {
         "type" : "object",
@@ -2903,6 +4661,16 @@
         }, {
           "$ref" : "#/components/schemas/OutMessage"
         } ]
+      },
+      "PresentSceneRequest" : {
+        "type" : "object",
+        "properties" : {
+          "scene" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Without one, everybody goes back to the map"
+          }
+        }
       },
       "PreviousTurnCommand" : {
         "type" : "object",
@@ -3014,6 +4782,27 @@
         },
         "required" : [ "creature", "hidden", "id", "rotation", "type", "x", "y" ]
       },
+      "ReadersView" : {
+        "type" : "object",
+        "description" : "Who has been shown something. Without anybody, only the DM knows about it",
+        "properties" : {
+          "everybody" : {
+            "type" : "boolean",
+            "description" : "Also whoever comes to the campaign later"
+          },
+          "players" : {
+            "type" : "array",
+            "description" : "When it is not everybody: only these players",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "everybody", "players" ]
+      },
       "RemoveTokenCommand" : {
         "type" : "object",
         "description" : "Only the DM",
@@ -3047,6 +4836,30 @@
           }
         },
         "required" : [ "token", "type" ]
+      },
+      "SecretResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "open" : {
+            "type" : "boolean",
+            "description" : "Whether some player already knows it"
+          },
+          "page" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "open", "page", "text", "title" ]
       },
       "SecretsView" : {
         "type" : "object",
@@ -3169,6 +4982,36 @@
         },
         "required" : [ "email" ]
       },
+      "StageMessage" : {
+        "type" : "object",
+        "description" : "There is another scene on the screen, or none, or a session has begun or is over",
+        "properties" : {
+          "stage" : {
+            "$ref" : "#/components/schemas/StageView"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "STAGE"
+          }
+        },
+        "required" : [ "stage", "type" ]
+      },
+      "StageView" : {
+        "type" : "object",
+        "description" : "What is going on now",
+        "properties" : {
+          "scene" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The one on the screen of everybody. Without it, they are looking at the map"
+          },
+          "session" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The one that is being played"
+          }
+        }
+      },
       "StateView" : {
         "type" : "object",
         "properties" : {
@@ -3210,6 +5053,63 @@
           }
         },
         "required" : [ "firstStartedAt", "startedAt", "starts", "version" ]
+      },
+      "StoryMessage" : {
+        "discriminator" : {
+          "propertyName" : "type"
+        },
+        "oneOf" : [ {
+          "$ref" : "#/components/schemas/PageMessage"
+        }, {
+          "$ref" : "#/components/schemas/PageGoneMessage"
+        }, {
+          "$ref" : "#/components/schemas/StageMessage"
+        }, {
+          "$ref" : "#/components/schemas/NoteMessage"
+        }, {
+          "$ref" : "#/components/schemas/NoteGoneMessage"
+        } ]
+      },
+      "StoryProblem" : {
+        "type" : "string",
+        "enum" : [ "PAGE_NOT_FOUND", "PAGE_NOT_VALID", "PAGE_TITLE_NOT_VALID", "PAGE_CHANGED", "TAGS_NOT_VALID", "TOO_MANY_PAGES", "PIECE_NOT_FOUND", "PIECE_NOT_VALID", "PIECE_CHANGED", "TEXT_TOO_LONG", "TOO_MANY_PIECES", "NEVER_SHOWN", "READER_NOT_FOUND", "NOT_A_SCENE", "NOT_A_SESSION", "NOTE_NOT_FOUND", "NOTE_TITLE_NOT_VALID", "NOTE_CHANGED", "NOT_YOUR_NOTE", "TOO_MANY_NOTES" ]
+      },
+      "StoryProblemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "$ref" : "#/components/schemas/StoryProblem",
+            "description" : "Only when a rule refused it"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "status" ]
+      },
+      "StoryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "covers" : {
+            "type" : "array",
+            "description" : "The ones of the same kind that are in the same page come in their order",
+            "items" : {
+              "$ref" : "#/components/schemas/CoverView"
+            }
+          },
+          "dm" : {
+            "type" : "boolean",
+            "description" : "Whether whoever is asking is the DM"
+          },
+          "stage" : {
+            "$ref" : "#/components/schemas/StageView"
+          }
+        },
+        "required" : [ "covers", "dm", "stage" ]
       },
       "StrikeCommand" : {
         "type" : "object",
@@ -3429,6 +5329,15 @@
         "type" : "string",
         "enum" : [ "FINE", "MEDIUM", "BROAD" ]
       },
+      "TickRequest" : {
+        "type" : "object",
+        "properties" : {
+          "done" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "done" ]
+      },
       "TokenGoneMessage" : {
         "type" : "object",
         "description" : "It has been taken away, or whoever receives this cannot see it any more",
@@ -3629,6 +5538,10 @@
         },
         "required" : [ "blows", "type" ]
       },
+      "Weather" : {
+        "type" : "string",
+        "enum" : [ "DUST", "RAIN", "SNOW", "EMBERS", "NOTHING" ]
+      },
       "WordView" : {
         "type" : "object",
         "properties" : {
@@ -3664,6 +5577,29 @@
           }
         },
         "required" : [ "token", "type", "value" ]
+      },
+      "WriteNoteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "shared" : {
+            "type" : "boolean"
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 16000,
+            "minLength" : 0
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "shared", "text", "title", "version" ]
       },
       "WriteNotesCommand" : {
         "type" : "object",
@@ -3722,6 +5658,31 @@
           }
         },
         "required" : [ "initiativeBonus", "speed", "token", "type", "version" ]
+      },
+      "WritePieceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "cue" : {
+            "type" : "string",
+            "maxLength" : 400,
+            "minLength" : 0
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 16000,
+            "minLength" : 0
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 400,
+            "minLength" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "cue", "text", "title", "version" ]
       }
     }
   }

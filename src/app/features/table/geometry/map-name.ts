@@ -1,3 +1,5 @@
+import { nameOf } from '../../../shared/images/file-name';
+
 /** What the name of a file says about the map that is inside. */
 export interface Guess {
   name: string;
@@ -19,19 +21,9 @@ export function guess(file: string, width: number, height: number): Guess {
   const isRight = columns > 1 && rows > 1 && Math.abs(columns / rows / (width / height) - 1) < 0.05;
   const square = USUAL.find((size) => fits(width, size) && fits(height, size)) ?? 100;
   return {
-    name: named(isRight ? plain.replace(said![0], '') : plain),
+    name: nameOf(isRight ? plain.replace(said![0], '') : plain),
     columns: isRight ? columns : Math.max(1, Math.round(width / square)),
   };
 }
 
 const fits = (side: number, square: number) => side % square === 0 && side / square >= 8;
-
-/** From "the_old-lighthouse (night) []" to "The old lighthouse (night)". */
-function named(text: string): string {
-  const clean = text
-    .replace(/[_-]+/g, ' ')
-    .replace(/\[\s*\]|\(\s*\)|\{\s*\}/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  return clean.charAt(0).toLocaleUpperCase('es') + clean.slice(1, 80);
-}

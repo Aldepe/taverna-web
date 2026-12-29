@@ -2,7 +2,7 @@
 
 Web of Taverna, a campaign manager and virtual tabletop for D&D 5e that runs on your own PC. The backend has its own repository, `taverna-api`, which also has the scripts that start everything.
 
-**Where it is now:** accounts, campaigns, the table and the combat. People come in through an entrance where a knight fights a dragon, see the campaigns they are in, and open each of them. A DM creates campaigns, invites the players and uploads the maps and the tokens. Then everybody moves, draws, measures and points on the same map, which is a page of the book and turns into a model on a wooden table with a button. During a combat, the header becomes a frieze with everybody who is fighting, their health, their states and whose turn it is, and the DM does everything from there. It is in Spanish and looks like an old manuscript, light or dark as the browser asks, with a button to change it. The character sheets and the monsters of the books come later, so for now the numbers are written by hand.
+**Where it is now:** accounts, campaigns, the story, the table and the combat. People come in through an entrance where a knight fights a dragon, see the campaigns they are in, and open each of them. A campaign is a book with an index: the DM writes the scenes, the people and the secrets in it, with the private notes in the margin, and the players have the same book with only what they know. At the table, the DM reads the script on one side and shows each thing when its moment comes. A scene fills the screen of everybody, with its picture, the words that are being read and the people who come in. Then the map comes back, and everybody moves, draws, measures and points on the same map, which is a page of the book and turns into a model on a wooden table with a button. During a combat, the header becomes a frieze with everybody who is fighting, their health, their states and whose turn it is, and the DM does everything from there. It is in Spanish and looks like an old manuscript, light or dark as the browser asks, with a button to change it. The character sheets and the monsters of the books come later, so for now the numbers are written by hand.
 
 ## Change it
 
@@ -28,10 +28,11 @@ It opens at http://localhost:4210 and sends what starts with `/api` to the serve
 ```
 contract/openapi.json   what the server offers. It comes from taverna-api and is not edited here
 src/app/
-  core/                 what there is only one of: the session, the theme, the frame of the pages
+  core/                 what there is only one of: the session, the theme, the frame of the pages, the live
+                        connection and the story of the campaign that is open
     api/                the client, generated from the contract. It is not in Git
   features/             one folder for each part of the application
-  shared/               pieces for several features: forms, dialogs, ornaments and the duel
+  shared/               pieces for several features: forms, dialogs, the editor, ornaments and the duel
 tools/duel/             makes the figures of the duel
 ```
 
@@ -47,6 +48,8 @@ features/table/
   geometry/       squares, hexagons, distances and shapes. Only sums, so it is the easiest part to test
   creature/       what is known of each creature: its sheet, its health and its states
   combat/         the frieze, the turns, the initiative and the blows for several
+  script/         what the DM reads while playing, with the buttons that show each thing
+  cinema/         a scene on the screen of everybody, and what is held up in front of them
   around/         the tools, the people and the buttons around the map
   panels/         what each tool needs, and what only the DM has
 ```

@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { Colour, DrawingKind, Thickness } from '../../../core/api/models';
-import { Icon, IconName } from '../around/icon';
+import { Icon, IconName } from '../../../shared/codex/icon';
 import { INKS } from '../inks';
 import { Table } from '../table';
 import { Tools } from '../tools';

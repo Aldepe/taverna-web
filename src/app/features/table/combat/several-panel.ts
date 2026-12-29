@@ -2,7 +2,7 @@ import { Component, computed, inject, OnDestroy } from '@angular/core';
 import { BlowKind } from '../../../core/api/models';
 import { Creatures } from '../creature/creatures';
 import { healthOf } from '../creature/health';
-import { Portrait } from '../creature/portrait';
+import { Portrait } from '../../../shared/codex/portrait';
 import { Strike } from '../creature/strike';
 import { Panel } from '../panels/panel';
 import { Table } from '../table';

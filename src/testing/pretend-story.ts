@@ -1,0 +1,348 @@
+import {
+  AddPageRequest,
+  AddPieceRequest,
+  CoverBackstageView,
+  CoverView,
+  EditPageRequest,
+  NoteView,
+  PageKind,
+  PageView,
+  PieceBackstageView,
+  PieceKind,
+  PieceView,
+  ReadersView,
+  StageView,
+  StoryMessage,
+} from '../app/core/api/models';
+
+/** A page as the DM has it, with everything. */
+type Page = Omit<PageView, 'cover' | 'pieces'> & {
+  cover: Whole<CoverView, CoverBackstageView>;
+  pieces: Piece[];
+};
+type Piece = Whole<PieceView, PieceBackstageView>;
+type Whole<View, Backstage> = Omit<View, 'backstage'> & { backstage: Backstage };
+type More = Partial<Omit<CoverView, 'backstage'>> &
+  Partial<CoverBackstageView> & { pieces?: Piece[]; guests?: string[] };
+
+/** What the server answers: a body, or why it does not do it. */
+export interface Answered {
+  body?: unknown;
+  refused?: { status: number; reason: string };
+}
+
+const NOBODY: ReadersView = { everybody: false, players: [] };
+export const everybody: ReadersView = { everybody: true, players: [] };
+/** Long enough ago not to look like something that has just happened. */
+const BEFORE = '2026-12-01T18:00:00Z';
+
+const isShown = ({ everybody, players }: ReadersView) => everybody || players.length > 0;
+
+/** A piece of a page. If it says who reads it, it was shown some time ago. */
+export function piece(
+  kind: PieceKind,
+  id: string,
+  {
+    readers = NOBODY,
+    cue = '',
+    ...more
+  }: Partial<PieceView & { readers: ReadersView; cue: string }> = {},
+): Piece {
+  const since = isShown(readers) ? BEFORE : undefined;
+  return {
+    ...{ id, kind, title: '', text: '', done: false, aside: false, since },
+    ...more,
+    backstage: { cue, readers, version: 0 },
+  };
+}
+
+/**
+ * The story of the server, for the tests of the web: enough of it to prepare a scene and show it. As the real one, a
+ * player only gets what they have been shown. The rules have their own tests in the backend.
+ */
+export class PretendStory {
+  readonly pages: Page[] = [];
+  notes: NoteView[] = [];
+  stage: StageView = {};
+  /** What is said about it to whoever has the campaign open. */
+  tell: (message: StoryMessage) => void = () => undefined;
+
+  constructor(
+    readonly me: string,
+    readonly dm: boolean,
+  ) {}
+
+  add(kind: PageKind, id: string, title: string, more: More = {}): this {
+    const { pieces = [], guests = [], playersTitle = '', tags = [], map, readers = NOBODY } = more;
+    const cover = {
+      ...{ id, kind, title, aside: false, focus: { x: 50, y: 50 } },
+      ...{ done: more.done ?? 0, steps: more.steps ?? 0 },
+      ...(isShown(readers) && { since: BEFORE }),
+      ...(['CHAPTER', 'SCENE', 'SESSION'].includes(kind) && { status: 'DRAFT' as const }),
+      ...(kind === 'QUEST' && { status: 'OPEN' as const }),
+      ...(kind === 'SCENE' && { weather: 'DUST' as const }),
+    };
+    const { parent, picture, status, weather, heldOn } = more;
+    const known = { parent, picture, status, weather, heldOn };
+    this.pages.push({
+      cover: {
+        ...cover,
+        ...(Object.fromEntries(Object.entries(known).filter(([, it]) => it)) as object),
+        backstage: { playersTitle, tags, map, readers, version: 0 },
+      },
+      pieces,
+      guests,
+    });
+    return this;
+  }
+
+  /** The DM shows a page, or a piece with its page and whatever it leads to. */
+  show(page: string, id?: string, readers: ReadersView = everybody): void {
+    const link = this.page(page)?.pieces.find((it) => it.id === id)?.link;
+    if (link && isShown(readers)) {
+      this.show(link, undefined, readers);
+    }
+    const since = isShown(readers) ? new Date().toISOString() : undefined;
+    this.change(page, ({ cover, pieces, ...rest }) => ({
+      ...rest,
+      cover:
+        !id || (isShown(readers) && !isShown(cover.backstage.readers))
+          ? { ...cover, since, backstage: { ...cover.backstage, readers } }
+          : cover,
+      pieces: pieces.map((it) =>
+        it.id === id ? { ...it, since, backstage: { ...it.backstage, readers } } : it,
+      ),
+    }));
+  }
+
+  present(scene?: string): void {
+    if (scene && !isShown(this.page(scene)!.cover.backstage.readers)) {
+      this.show(scene);
+    }
+    this.stage = { ...this.stage, scene };
+    this.tell({ type: 'STAGE', stage: this.stage });
+  }
+
+  play(session?: string): void {
+    this.stage = { ...this.stage, session };
+    this.tell({ type: 'STAGE', stage: this.stage });
+  }
+
+  /** Somebody writes a note, or changes it. */
+  write(note: NoteView): void {
+    this.notes = [note, ...this.notes.filter(({ id }) => id !== note.id)];
+    this.tell({ type: 'NOTE', note });
+  }
+
+  /** What is asked inside the campaign, such as "PUT /pages/door/readers". If it is about nothing of this, nothing. */
+  answer(what: string, body: unknown): Answered | undefined {
+    const [method, address] = what.split(' ');
+    const [, place, id = '', part = '', piece = '', change = ''] = address.split('/');
+    switch (place) {
+      case 'story':
+        return { body: { dm: this.dm, covers: this.covers(), stage: this.stage } };
+      case 'stage':
+        return this.setTheStage(id, body as StageView);
+      case 'notes':
+        return this.aboutNotes(method, id, body as NoteView);
+      case 'pages':
+        return part === 'pieces'
+          ? this.aboutPieces(method, id, piece, change, body)
+          : this.aboutPages(method, id, part, body);
+      default:
+        return undefined;
+    }
+  }
+
+  /** Changes a page, and says so to whoever is looking if it is another one for them. */
+  change(id: string, how: (page: Page) => Page): void {
+    const at = this.pages.findIndex(({ cover }) => cover.id === id);
+    const before = this.seen(this.pages[at]);
+    this.pages[at] = how(this.pages[at]);
+    const now = this.seen(this.pages[at]);
+    if (!now) {
+      if (before) {
+        this.tell({ type: 'PAGE_GONE', page: id });
+      }
+    } else if (JSON.stringify(now) !== JSON.stringify(before)) {
+      const old = new Set(before?.pieces.map((it) => it.id));
+      const newPieces = now.pieces.map((it) => it.id).filter((it) => !old.has(it));
+      this.tell({ type: 'PAGE', page: now, isNew: !before, newPieces });
+    }
+  }
+
+  page(id: string): Page | undefined {
+    return this.pages.find(({ cover }) => cover.id === id);
+  }
+
+  private covers(): CoverView[] {
+    return this.pages.flatMap((page) => this.seen(page)?.cover ?? []);
+  }
+
+  private isForMe({ everybody, players }: ReadersView): boolean {
+    return this.dm || everybody || players.includes(this.me);
+  }
+
+  private seen(page: Page): PageView | undefined {
+    const { backstage, ...cover } = page.cover;
+    if (!this.isForMe(backstage.readers)) {
+      return undefined;
+    }
+    const row = this.pages.filter(
+      (it) => it.cover.kind === cover.kind && it.cover.parent === cover.parent,
+    );
+    const after = row
+      .slice(0, row.indexOf(page))
+      .filter((it) => this.isForMe(it.cover.backstage.readers))
+      .at(-1)?.cover.id;
+    if (this.dm) {
+      return { ...page, after };
+    }
+    const parent = this.page(cover.parent ?? '');
+    return {
+      ...{ after, guests: page.guests },
+      cover: {
+        ...cover,
+        title: backstage.playersTitle || cover.title,
+        parent: parent && this.isForMe(parent.cover.backstage.readers) ? cover.parent : undefined,
+        aside: !backstage.readers.everybody,
+      },
+      pieces: page.pieces
+        .filter((it) => this.isForMe(it.backstage.readers))
+        .map(({ backstage: { readers }, ...it }) => ({ ...it, aside: !readers.everybody })),
+    };
+  }
+
+  private setTheStage(what: string, { scene, session }: StageView): Answered {
+    if (what === 'scene') {
+      this.present(scene);
+    } else {
+      this.play(session);
+    }
+    return {};
+  }
+
+  private aboutPages(method: string, id: string, part: string, body: unknown): Answered {
+    if (method === 'POST' && !id) {
+      const { id: added, kind, title, parent } = body as AddPageRequest;
+      this.add(kind, added, title, { parent });
+      this.tell({ type: 'PAGE', page: this.seen(this.page(added)!)!, isNew: true, newPieces: [] });
+      return {};
+    }
+    const page = this.page(id);
+    const seen = page && this.seen(page);
+    if (!seen) {
+      return { refused: { status: 404, reason: 'PAGE_NOT_FOUND' } };
+    }
+    if (method === 'GET') {
+      const mentions = (it: Page) =>
+        it.pieces.some(({ link, text }) => link === id || text.includes(`(page:${id})`));
+      const others = this.pages.filter((it) => mentions(it) && this.seen(it));
+      return { body: { page: seen, mentionedIn: others.map(({ cover }) => cover.id) } };
+    }
+    if (method === 'DELETE') {
+      this.pages.splice(this.pages.indexOf(page), 1);
+      this.tell({ type: 'PAGE_GONE', page: id });
+    } else if (part === 'readers') {
+      this.show(id, undefined, body as ReadersView);
+    } else if (part === 'place') {
+      const { parent, after } = body as { parent?: string; after?: string };
+      this.pages.splice(this.pages.indexOf(page), 1);
+      const at = this.pages.findIndex(({ cover }) => cover.id === after);
+      this.pages.splice(at + 1, 0, page);
+      this.change(id, (it) => ({ ...it, cover: { ...it.cover, parent } }));
+    } else if (!part) {
+      return this.edit(id, body as EditPageRequest);
+    }
+    return {};
+  }
+
+  private edit(
+    id: string,
+    { playersTitle, tags, map, version, ...cover }: EditPageRequest,
+  ): Answered {
+    if (version !== this.page(id)!.cover.backstage.version) {
+      return { refused: { status: 409, reason: 'PAGE_CHANGED' } };
+    }
+    this.change(id, (page) => ({
+      ...page,
+      cover: {
+        ...page.cover,
+        ...cover,
+        backstage: { ...page.cover.backstage, playersTitle, tags, map, version: version + 1 },
+      },
+    }));
+    return {};
+  }
+
+  private aboutPieces(
+    method: string,
+    page: string,
+    id: string,
+    part: string,
+    body: unknown,
+  ): Answered {
+    const others = (it: Page) => it.pieces.filter((each) => each.id !== id);
+    if (method === 'POST') {
+      const { id: added, kind, cue, title, text, link } = body as AddPieceRequest;
+      const fresh = piece(kind, added, { cue, title, text, link });
+      this.change(page, (it) => ({ ...it, pieces: [...it.pieces, fresh] }));
+    } else if (method === 'DELETE') {
+      this.change(page, (it) => ({ ...it, pieces: others(it) }));
+    } else if (part === 'readers') {
+      this.show(page, id, body as ReadersView);
+    } else if (part === 'place') {
+      this.change(page, (it) => {
+        const moved = it.pieces.find((each) => each.id === id)!;
+        const pieces = others(it);
+        const { after } = body as { after?: string };
+        pieces.splice(pieces.findIndex((each) => each.id === after) + 1, 0, moved);
+        return { ...it, pieces };
+      });
+    } else {
+      return this.writePiece(page, id, body as AddPieceRequest & { version: number });
+    }
+    return {};
+  }
+
+  private writePiece(
+    page: string,
+    id: string,
+    { version, cue, ...some }: Partial<AddPieceRequest & { done: boolean; version: number }>,
+  ): Answered {
+    const before = this.page(page)!.pieces.find((it) => it.id === id)!;
+    if (version !== undefined && version !== before.backstage.version) {
+      return { refused: { status: 409, reason: 'PIECE_CHANGED' } };
+    }
+    const { backstage } = before;
+    const now = {
+      ...before,
+      ...some,
+      backstage: { ...backstage, cue: cue ?? backstage.cue, version: backstage.version + 1 },
+    };
+    this.change(page, (it) => ({
+      ...it,
+      pieces: it.pieces.map((each) => (each.id === id ? now : each)),
+    }));
+    return {};
+  }
+
+  private aboutNotes(method: string, id: string, body: NoteView): Answered {
+    if (method === 'GET') {
+      return { body: this.notes };
+    }
+    const before = this.notes.find((note) => note.id === id);
+    if (method === 'DELETE') {
+      this.notes = this.notes.filter((note) => note !== before);
+      this.tell({ type: 'NOTE_GONE', note: id });
+    } else if (before && body.version !== before.version) {
+      return { refused: { status: 409, reason: 'NOTE_CHANGED' } };
+    } else {
+      const changedAt = new Date().toISOString();
+      const fresh = { author: this.me, version: -1 };
+      const version = (before ?? fresh).version + 1;
+      this.write({ ...fresh, ...before, ...body, version, changedAt, changedBy: this.me });
+    }
+    return {};
+  }
+}

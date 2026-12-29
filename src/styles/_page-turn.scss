@@ -61,6 +61,34 @@
   }
 }
 
+// From one page of a campaign to another, only the page changes, and at once.
+[data-turn='inside'] {
+  &::view-transition-group(root) {
+    animation-duration: 0.2s;
+  }
+
+  &::view-transition-old(root) {
+    animation: leave 0.12s ease-in both;
+  }
+
+  &::view-transition-new(root) {
+    animation: come 0.22s ease-out both;
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes come {
+  from {
+    opacity: 0;
+    transform: translateX(0.7rem);
+  }
+}
+
 // Between day and night nothing turns: the light spreads from the button.
 [data-turn='light'] {
   &::view-transition-old(root) {

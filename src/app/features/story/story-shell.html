@@ -1,0 +1,46 @@
+<app-header>
+  <button type="button" class="find" aria-keyshortcuts="Control+K" (click)="finder.open()">
+    <app-icon name="search" />
+    <span>Buscar en la campaña</span>
+    <kbd aria-hidden="true">Ctrl K</kbd>
+  </button>
+</app-header>
+
+@if (story.problem(); as problem) {
+  <main class="closed">
+    <h1>No se puede abrir</h1>
+    <p role="alert">{{ explain(problem) }}</p>
+    <a routerLink="/campanas">Mis campañas</a>
+  </main>
+} @else {
+  <div class="book" [class.unfolded]="unfolded()">
+    <button
+      type="button"
+      class="unfold"
+      aria-controls="contents"
+      [attr.aria-expanded]="unfolded()"
+      (click)="unfolded.set(!unfolded())"
+    >
+      <app-icon [name]="unfolded() ? 'close' : 'menu'" /> Índice
+    </button>
+    <app-contents id="contents" />
+    <main>
+      @if (!story.dm() && scene(); as it) {
+        <a class="now" [routerLink]="['/campanas', story.campaign, 'mesa']">
+          Tu DM está enseñando «{{ it.title }}». <strong>Ir a la mesa</strong>
+        </a>
+      }
+      @if (story.ready()) {
+        <router-outlet />
+      } @else {
+        <p class="opening">Abriendo la campaña…</p>
+      }
+    </main>
+  </div>
+  @if (status() === 'lost') {
+    <p class="lost" role="status">Se ha cortado la conexión. Volviendo a entrar…</p>
+  }
+}
+
+<p class="notice" role="status" [class.gone]="!notice()">{{ notice() }}</p>
+<app-search-dialog #finder />

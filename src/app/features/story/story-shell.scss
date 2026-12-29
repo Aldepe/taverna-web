@@ -1,0 +1,207 @@
+:host {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+}
+
+// It is a box to write in, but writing happens in the dialog.
+.find {
+  flex: 0 1 26rem;
+  justify-content: flex-start;
+  gap: 0.6rem;
+  min-height: 2.6rem;
+  padding: 0 0.7rem;
+  border: 2px solid var(--outline);
+  outline: 2px solid var(--gold);
+  color: var(--soft);
+  background: var(--field);
+  font-weight: 500;
+  text-shadow: none;
+  cursor: text;
+
+  &::after {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #ffe9a8;
+    outline-offset: 2px;
+  }
+
+  app-icon {
+    flex: none;
+    width: 1.3rem;
+  }
+
+  span {
+    flex: 1;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  kbd {
+    padding: 0 0.4rem;
+    border: 1.5px solid currentColor;
+    border-radius: 4px;
+    font: 600 0.8rem/1.5 var(--text-font);
+  }
+}
+
+.book {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18.5rem minmax(0, 1fr);
+  min-height: 0;
+}
+
+main {
+  position: relative;
+  min-width: 0;
+  overflow: auto;
+}
+
+.closed {
+  display: grid;
+  align-content: start;
+  gap: 0.8rem;
+  padding: 2rem;
+}
+
+.opening {
+  padding: 2.5rem;
+  color: var(--soft);
+  animation: arrive 0.4s 0.5s backwards;
+}
+
+.now {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  display: block;
+  padding: 0.45rem 1.2rem;
+  border-bottom: 2px solid var(--outline);
+  color: #1f1a14;
+  background: linear-gradient(90deg, #ecdcb4, #fbf3da 12% 88%, #ecdcb4);
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+  animation: drop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+
+  strong {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.notice.gone {
+  display: none;
+}
+
+.lost,
+.notice {
+  position: fixed;
+  z-index: 9;
+  bottom: 1rem;
+  left: 50%;
+  padding: 0.3rem 1.2rem 0.4rem;
+  border: 2px solid var(--outline);
+  max-width: calc(100vw - 2rem);
+  color: #fff8e2;
+  background: #a01f18;
+  box-shadow: 0 4px 12px #0007;
+  font-weight: 600;
+  transform: translateX(-50%);
+}
+
+.lost + .notice {
+  bottom: 4rem;
+}
+
+.unfold {
+  display: none;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes drop {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@media (max-width: 62rem) {
+  .book {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .unfold {
+    display: flex;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 max(3vw, 1rem);
+    border: 0;
+    border-bottom: 2px solid var(--gold);
+    border-radius: 0;
+    outline: 0;
+    color: var(--blue);
+    background: color-mix(in srgb, var(--gold) 12%, var(--page));
+    text-shadow: none;
+
+    &::after {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--red);
+      outline-offset: -3px;
+    }
+
+    app-icon {
+      width: 1.4rem;
+    }
+  }
+
+  app-contents {
+    position: absolute;
+    z-index: 5;
+    inset: 2.75rem auto 0 0;
+    width: min(21rem, 88vw);
+    background: var(--page);
+    box-shadow: 8px 0 24px #0008;
+    visibility: hidden;
+    transform: translateX(-105%);
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1),
+      visibility 0s 0.35s;
+  }
+
+  .unfolded app-contents {
+    visibility: visible;
+    transform: none;
+    transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+}
+
+@media (max-width: 47.5rem) {
+  .find {
+    flex: 0 0 2.75rem;
+    justify-content: center;
+
+    span,
+    kbd {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}

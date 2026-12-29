@@ -3,6 +3,8 @@ export class NotAnImage extends Error {}
 
 /** The same limits as in the server. */
 const BIGGEST_MAP = 8192;
+/** Enough to fill a good screen. */
+const BIGGEST_PICTURE = 2560;
 const SMALL_MAP = 480;
 const TOKEN = 512;
 
@@ -32,10 +34,16 @@ export async function readImage(file: Blob): Promise<ImageBitmap> {
   }
 }
 
+export const prepareMap = (image: ImageBitmap): Promise<PreparedMap> => prepare(image, BIGGEST_MAP);
+
+/** For something to look at: a landscape, a letter, a door. */
+export const preparePicture = (image: ImageBitmap): Promise<PreparedMap> =>
+  prepare(image, BIGGEST_PICTURE);
+
 /** Makes it lighter. Painting it again also leaves out what is not the picture, such as where a photo was made. */
-export async function prepareMap(image: ImageBitmap): Promise<PreparedMap> {
+async function prepare(image: ImageBitmap, biggest: number): Promise<PreparedMap> {
   const whole = { x: 0, y: 0, width: image.width, height: image.height };
-  const { width, height } = fitted(whole, BIGGEST_MAP);
+  const { width, height } = fitted(whole, biggest);
   const small = fitted(whole, SMALL_MAP);
   return {
     image: await painted(image, whole, width, height, 'image/jpeg'),

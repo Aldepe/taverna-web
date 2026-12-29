@@ -1,97 +1,111 @@
-@if (combat.on()) {
-  <app-frieze (sought)="board.seek($event)" />
-} @else {
-  <app-heading />
-}
-
-<main>
-  <div class="top">
-    <div class="title">
-      <h1>{{ name() }}</h1>
-      <a [routerLink]="['/campanas', table.campaign]">
-        <span aria-hidden="true">← </span><span class="spoken">Volver a la campaña </span
-        >{{ campaign.value() || 'La campaña' }}
-      </a>
-    </div>
-    <app-people />
-  </div>
-
-  @if (table.problem(); as problem) {
-    <div class="empty" role="alert">
-      <h2>No se puede abrir la mesa</h2>
-      <p>{{ explain(problem) }}</p>
-      <a routerLink="/campanas">Mis campañas</a>
-    </div>
-  } @else if (!table.ready()) {
-    <p class="empty waiting">Abriendo la mesa…</p>
+<div class="play" [attr.inert]="showing.scene() || showing.held() ? '' : null">
+  @if (combat.on()) {
+    <app-frieze (sought)="board.seek($event)" />
   } @else {
-    <app-toolbar />
-    @switch (tools.panel()) {
-      @case ('ink') {
-        <app-ink-panel />
-      }
-      @case ('eraser') {
-        <app-eraser-panel />
-      }
-      @case ('bag') {
-        <app-bag-panel (picked)="put($event)" />
-      }
-      @case ('maps') {
-        <app-maps-panel />
-      }
-      @case ('grid') {
-        <app-grid-panel />
-      }
-      @case ('combat') {
-        <app-combat-panel />
-      }
-      @case ('several') {
-        <app-several-panel />
-      }
-    }
-    <app-creature-sheet />
-    <app-view-rail (zoomed)="board.zoom($event)" (all)="board.showAll()" />
-
-    @if (!table.map()) {
-      <div class="empty">
-        <h2>La mesa está vacía</h2>
-        @if (table.dm()) {
-          <p>Sube la imagen de un mapa, o abre uno de los que ya tienes, y ponlo en la mesa.</p>
-          @if (tools.panel() !== 'maps') {
-            <button type="button" (click)="tools.toggle('maps')">Ver los mapas</button>
-          }
-        } @else {
-          <p>Cuando tu DM ponga un mapa, aparecerá aquí.</p>
-        }
-      </div>
-    }
+    <app-heading />
   }
 
-  <!-- It is the last one, so that nobody has to go through all the tokens to get to the tools. -->
-  <app-board #board />
-
-  <app-your-turn />
-
-  <div class="notices">
-    @if (table.status() === 'lost' && !table.problem()) {
-      <p class="notice bad" role="status">
-        @if (table.ready()) {
-          Se ha cortado la conexión. Volviendo a la mesa…
-        } @else {
-          No se puede llegar a la mesa. Sigo intentándolo…
-        }
-      </p>
-    }
-    @if (table.preparing()) {
-      <div class="notice" role="status">
-        <p>
-          Este mapa solo lo ves tú.
-          {{ theirs() ? 'Los jugadores están en «' + theirs() + '».' : 'La mesa está vacía.' }}
-        </p>
-        <button type="button" class="quiet" (click)="showOnTheTable()">Ponerlo en la mesa</button>
-        <button type="button" class="quiet" (click)="table.open()">Volver a la mesa</button>
+  <div [attr.role]="showing.scene() ? null : 'main'">
+    <div class="top">
+      <div class="title">
+        <h1>{{ name() }}</h1>
+        <a [routerLink]="['/campanas', table.campaign]">
+          <span aria-hidden="true">← </span><span class="spoken">Volver a la campaña </span
+          >{{ campaign.name() || 'La campaña' }}
+        </a>
       </div>
+      <app-people />
+    </div>
+
+    @if (table.problem(); as problem) {
+      <div class="empty" role="alert">
+        <h2>No se puede abrir la mesa</h2>
+        <p>{{ explain(problem) }}</p>
+        <a routerLink="/campanas">Mis campañas</a>
+      </div>
+    } @else if (!table.ready()) {
+      <p class="empty waiting">Abriendo la mesa…</p>
+    } @else {
+      <app-toolbar />
+      @switch (tools.panel()) {
+        @case ('ink') {
+          <app-ink-panel />
+        }
+        @case ('eraser') {
+          <app-eraser-panel />
+        }
+        @case ('bag') {
+          <app-bag-panel (picked)="put($event)" />
+        }
+        @case ('maps') {
+          <app-maps-panel />
+        }
+        @case ('grid') {
+          <app-grid-panel />
+        }
+        @case ('combat') {
+          <app-combat-panel />
+        }
+        @case ('several') {
+          <app-several-panel />
+        }
+      }
+      <app-creature-sheet />
+      <app-view-rail (zoomed)="board.zoom($event)" (all)="board.showAll()" />
+
+      @if (!table.map()) {
+        <div class="empty">
+          <h2>La mesa está vacía</h2>
+          @if (table.dm()) {
+            <p>Sube la imagen de un mapa, o abre uno de los que ya tienes, y ponlo en la mesa.</p>
+            @if (tools.panel() !== 'maps') {
+              <button type="button" (click)="tools.toggle('maps')">Ver los mapas</button>
+            }
+          } @else {
+            <p>Cuando tu DM ponga un mapa, aparecerá aquí.</p>
+          }
+        </div>
+      }
     }
-    <p class="notice" role="status" [class.gone]="!notice()">{{ notice() }}</p>
+
+    <!-- It is the last one, so that nobody has to go through all the tokens to get to the tools. -->
+    <app-board #board />
+
+    <app-your-turn />
   </div>
-</main>
+</div>
+
+<p class="spoken" role="status">{{ onScreen() }}</p>
+@if (showing.scene()) {
+  <main [attr.inert]="showing.held() ? '' : null"><app-cinema /></main>
+}
+@if (isScripted()) {
+  <app-script />
+}
+@if (showing.held(); as held) {
+  <app-held [it]="held" (put)="showing.put()" />
+}
+
+<!-- Over everything else, because a scene would hide them. -->
+<div class="notices">
+  @if (table.status() === 'lost' && !table.problem()) {
+    <p class="notice bad" role="status">
+      @if (table.ready()) {
+        Se ha cortado la conexión. Volviendo a la mesa…
+      } @else {
+        No se puede llegar a la mesa. Sigo intentándolo…
+      }
+    </p>
+  }
+  @if (table.preparing() && !showing.scene()) {
+    <div class="notice" role="status">
+      <p>
+        Este mapa solo lo ves tú.
+        {{ theirs() ? 'Los jugadores están en «' + theirs() + '».' : 'La mesa está vacía.' }}
+      </p>
+      <button type="button" class="quiet" (click)="showOnTheTable()">Ponerlo en la mesa</button>
+      <button type="button" class="quiet" (click)="table.open()">Volver a la mesa</button>
+    </div>
+  }
+  <p class="notice" role="status" [class.gone]="!notice()">{{ notice() }}</p>
+</div>
