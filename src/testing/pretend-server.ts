@@ -1,0 +1,105 @@
+import {
+  HttpBackend,
+  HttpErrorResponse,
+  HttpEvent,
+  HttpRequest,
+  HttpResponse,
+} from '@angular/common/http';
+import { EnvironmentProviders, Provider } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { Observable, defer, delay, of, throwError } from 'rxjs';
+import { appConfig } from '../app/app.config';
+import { Reason } from '../app/core/problems/problems';
+
+type Answer = (body: unknown) => unknown;
+
+/** What the server says when a rule does not allow something. */
+export function refuses(status: number, reason?: Reason): Answer {
+  return () => new HttpErrorResponse({ status, error: reason ? { status, reason } : null });
+}
+
+/** A server for the tests. It answers what they tell it, and everything else of the web is the real thing. */
+export class PretendServer implements HttpBackend {
+  readonly requests: { what: string; body: unknown }[] = [];
+  private readonly answers = new Map<string, Answer>();
+
+  readonly providers: (Provider | EnvironmentProviders)[] = [
+    ...appConfig.providers,
+    { provide: HttpBackend, useValue: this },
+  ];
+
+  /** The address has to be exact: //api/v1/status would ask another host. */
+  on(what: string, answer: unknown): this {
+    this.answers.set(what, typeof answer === 'function' ? (answer as Answer) : () => answer);
+    return this;
+  }
+
+  handle(request: HttpRequest<unknown>): Observable<HttpEvent<unknown>> {
+    const what = `${request.method} ${request.url}`;
+    return defer(() => {
+      this.requests.push({ what, body: request.body });
+      const answer = this.answers.get(what);
+      if (!answer) {
+        throw new Error(`The test did not expect ${what}`);
+      }
+      const body = answer(request.body);
+      return body instanceof HttpErrorResponse
+        ? throwError(() => body)
+        : of(new HttpResponse({ status: 200, body: body ?? null })).pipe(delay(0));
+    });
+  }
+
+  /** The bodies of the requests of one kind, in order. */
+  received(what: string): unknown[] {
+    return this.requests.filter((request) => request.what === what).map(({ body }) => body);
+  }
+}
+
+/** Opens an address, as if somebody had written it in the browser. */
+export async function open(server: PretendServer, address: string) {
+  TestBed.configureTestingModule({ providers: server.providers });
+  const harness = await RouterTestingHarness.create(address);
+  const page = harness.fixture.nativeElement as HTMLElement;
+
+  const buttons = () => [...page.querySelectorAll('button')];
+  const fields = () => [...page.querySelectorAll('label')];
+  const settle = async () => {
+    // One thing leads to another: a form, its answer, the next page and what that page asks for.
+    for (let step = 0; step < 6; step++) {
+      await new Promise((resolve) => setTimeout(resolve));
+      await harness.fixture.whenStable();
+    }
+  };
+  await settle();
+
+  return {
+    page,
+    settle,
+    address: () => TestBed.inject(Router).url,
+    text: () => page.textContent.replace(/\s+/g, ' '),
+    has: (button: string) => buttons().some((each) => nameOf(each) === button),
+    async press(button: string): Promise<void> {
+      const found = buttons().find((each) => nameOf(each) === button);
+      if (!found) {
+        throw new Error(`No button "${button}", only: ${buttons().map(nameOf).join(', ')}`);
+      }
+      found.click();
+      await settle();
+    },
+    write(label: string, text: string): void {
+      const found = fields().find((each) => each.textContent.trim() === label);
+      const field = found && page.querySelector<HTMLInputElement>(`#${found.htmlFor}`);
+      if (!field) {
+        throw new Error(`No field "${label}"`);
+      }
+      field.value = text;
+      field.dispatchEvent(new Event('input'));
+    },
+  };
+}
+
+function nameOf(button: HTMLElement): string {
+  return (button.getAttribute('aria-label') ?? button.textContent).replace(/\s+/g, ' ').trim();
+}

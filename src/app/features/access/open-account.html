@@ -1,0 +1,31 @@
+<h1>Tu cuenta</h1>
+@if (link.error(); as error) {
+  <p role="alert">{{ explain(error) }}</p>
+  <p>
+    <a routerLink="/entrar">Ya tengo cuenta</a>
+  </p>
+} @else if (link.hasValue()) {
+  <form [formRoot]="form">
+    <app-text-field
+      label="Correo electrónico"
+      type="email"
+      autocomplete="username"
+      [formField]="form.email"
+    />
+    <app-text-field
+      label="Tu nombre"
+      hint="El que verán en la mesa. Puedes cambiarlo cuando quieras."
+      autocomplete="nickname"
+      [formField]="form.name"
+    />
+    <app-text-field
+      label="Contraseña"
+      type="password"
+      autocomplete="new-password"
+      [hint]="hint"
+      [formField]="form.password"
+    />
+    <app-form-problem [of]="form" />
+    <button type="submit" [disabled]="form().submitting()">Crear la cuenta</button>
+  </form>
+}
