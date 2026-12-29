@@ -13,5 +13,8 @@ if (!('showModal' in HTMLDialogElement.prototype)) {
     },
   });
 }
+if (!('scrollIntoView' in Element.prototype)) {
+  Object.assign(Element.prototype, { scrollIntoView: () => undefined });
+}
 
 export {};
