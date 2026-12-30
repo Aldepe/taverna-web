@@ -11,7 +11,7 @@ import { HealthShown, TokenView } from '../../../core/api/models';
 import { newId } from '../../../core/new-id';
 import { Icon } from '../../../shared/codex/icon';
 import { Combat } from '../combat/combat';
-import { freePlace, snap } from '../geometry/grid';
+import { freePlace, snap } from '../../../shared/geometry/grid';
 import { Table } from '../table';
 import { TokenImages } from '../token-images';
 import { nextName, SIZES, twinOf } from '../token-look';

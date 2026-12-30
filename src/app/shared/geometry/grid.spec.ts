@@ -1,4 +1,4 @@
-import { GridView } from '../../../core/api/models';
+import { GridView } from '../../core/api/models';
 import { distance, freePlace, gridFromMark, next, snap, squareAt } from './grid';
 
 const squares: GridView = { kind: 'SQUARE', size: 100, x: 0, y: 0, visible: true, metres: 1.5 };

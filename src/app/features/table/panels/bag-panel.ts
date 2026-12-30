@@ -7,7 +7,7 @@ import { Icon } from '../../../shared/codex/icon';
 import { address } from '../../../shared/images/address';
 import { Characters } from '../creature/characters';
 import { Portrait } from '../../../shared/codex/portrait';
-import { Place } from '../geometry/grid';
+import { Place } from '../../../shared/geometry/grid';
 import { NewMedal } from '../../../shared/images/new-medal';
 import { TokenImages } from '../token-images';
 import { Panel } from './panel';

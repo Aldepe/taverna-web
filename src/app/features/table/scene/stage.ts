@@ -12,7 +12,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { DrawingView, TokenView } from '../../../core/api/models';
-import { Place } from '../geometry/grid';
+import { Place } from '../../../shared/geometry/grid';
 import { OpenMap } from '../table-state';
 import { Effort } from './effort';
 import { Eye, Margins, Measures } from './eye';

@@ -15,7 +15,7 @@ import {
 import { isAboutTheTable, Live, LiveMessage } from '../../core/live/live';
 import { ConnectionLost, explain, isACut, reasonOf } from '../../core/problems/problems';
 import { Session } from '../../core/session/session';
-import { Place } from './geometry/grid';
+import { Place } from '../../shared/geometry/grid';
 import { after, NOTHING, opened, TableState, withOne, without } from './table-state';
 
 /** What somebody has done and the server has not answered yet. The screen already shows it. */

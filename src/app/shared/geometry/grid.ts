@@ -1,4 +1,4 @@
-import { GridView } from '../../../core/api/models';
+import { GridView } from '../../core/api/models';
 
 /** A place on a map, in pixels of its image. */
 export interface Place {

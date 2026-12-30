@@ -19,7 +19,7 @@ import { Combat } from '../combat/combat';
 import { CONDITIONS } from '../creature/conditions';
 import { healthOf, partOf, toneOf } from '../creature/health';
 import { LETTERS } from '../geometry/drawing';
-import { freePlace, next, Place, snap, squareAt } from '../geometry/grid';
+import { freePlace, next, Place, snap, squareAt } from '../../../shared/geometry/grid';
 import { INKS } from '../inks';
 import { Margins } from '../scene/eye';
 import { Dress, Stage } from '../scene/stage';
