@@ -82,6 +82,26 @@ test('the DM drags monsters to an encounter and sees how hard it gets', async ({
   ]);
 });
 
+test('on a phone, the encounter leaves the room to the sheet', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await openCampaign(page, at('bestiario', 'Merrow'));
+  await page.getByRole('button', { name: 'Añadir al encuentro' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Lo que sube del mar/ })
+    .click();
+
+  const tray = page.getByRole('region', { name: 'El encuentro que preparas' });
+  await expect(tray).toContainText('5 enemigos');
+  await expect(tray).not.toContainText('Guerrero sahuagin');
+  expect((await tray.boundingBox())!.height).toBeLessThan(100);
+  await expectForEveryone(page);
+
+  await tray.getByRole('button', { name: 'Quién hay en el encuentro' }).click();
+  await expect(tray).toContainText('Guerrero sahuagin');
+  await expectForEveryone(page);
+});
+
 test('the enemies are left where they are going to wait', async ({ page }) => {
   const { story } = await openCampaign(page, '/pagina/fight');
   const map = page.getByRole('group', { name: 'Dónde esperan en La costa' });

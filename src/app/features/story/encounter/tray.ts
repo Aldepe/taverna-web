@@ -1,7 +1,8 @@
-import { Component, computed, effect, ElementRef, inject, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EnemyView } from '../../../core/api/models';
 import { PATHS } from '../../../core/catalogue/words';
+import { difficultyOf } from '../../../core/encounters/difficulty';
 import { Encounters, MOST } from '../../../core/encounters/encounters';
 import { Story } from '../../../core/story/story';
 import { Carrying, isInside, Spot } from '../../../shared/carry/carrying';
@@ -19,7 +20,11 @@ import { EncounterPicker } from './encounter-picker';
   imports: [Dialog, EncounterPicker, Icon, Portrait, RouterLink, Steps, Weight],
   templateUrl: './tray.html',
   styleUrl: './tray.scss',
-  host: { '[class.near]': 'near()', '[class.empty]': '!cover()' },
+  host: {
+    '[class.near]': 'near()',
+    '[class.empty]': '!cover()',
+    '[class.folded]': '!!cover() && folded()',
+  },
 })
 export class Tray {
   protected readonly story = inject(Story);
@@ -34,6 +39,16 @@ export class Tray {
     this.story.known().get(this.encounters.current() ?? ''),
   );
   protected readonly encounter = computed(() => this.encounters.of(this.cover()?.id));
+  /** In a phone, the sheet needs the room more than this. */
+  protected readonly folded = signal(
+    typeof matchMedia === 'function' && matchMedia('(max-width: 47.5rem)').matches,
+  );
+  protected readonly brief = computed(() => {
+    const { characters = 1, level = 1, enemies = [] } = this.encounter() ?? {};
+    const many = enemies.reduce((all, { count }) => all + count, 0);
+    const { name } = difficultyOf(characters, level, enemies);
+    return many ? `${many === 1 ? '1 enemigo' : `${many} enemigos`} · ${name}` : name;
+  });
   /** Something is over it, about to fall. */
   protected readonly near = computed(() => this.carrying.isOver(this.host));
   /** What was brought and has no encounter to be in yet. */

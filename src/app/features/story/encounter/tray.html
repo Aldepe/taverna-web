@@ -2,56 +2,72 @@
   @if (cover(); as cover) {
     <div class="about">
       <p>
-        Encuentro
+        <span>Encuentro</span>
         <button type="button" class="quiet" (click)="choice.open()">Cambiar</button>
+        <button
+          type="button"
+          class="quiet fold"
+          aria-label="Quién hay en el encuentro"
+          [title]="folded() ? 'Ver quién hay' : 'Plegar'"
+          [attr.aria-expanded]="!folded()"
+          (click)="folded.set(!folded())"
+        >
+          <app-icon name="caret" />
+        </button>
       </p>
       <h2>
         <a [routerLink]="story.way(cover.id)">{{ cover.title }}</a>
       </h2>
     </div>
     @if (encounter(); as it) {
-      <ul>
-        @for (enemy of it.enemies; track enemy.id) {
-          <li class="foe">
-            <a [routerLink]="wayTo(enemy)" [title]="'Ver la ficha de ' + enemy.monsterName">
-              <app-portrait [of]="{ name: enemy.name, image: enemy.face, emblem: enemy.emblem }" />
-              <!-- Another one each time, so that it moves when it changes. -->
-              @for (now of [{ count: enemy.count }]; track now.count) {
-                <em aria-hidden="true">×{{ now.count }}</em>
-              }
-              <b>{{ enemy.name }}</b>
-            </a>
-            <app-steps
-              [of]="enemy.name"
-              [value]="enemy.count"
-              [least]="0"
-              [most]="most"
-              (changed)="count(enemy, $event)"
-            />
+      @if (folded()) {
+        <p class="brief">{{ brief() }}</p>
+      } @else {
+        <ul>
+          @for (enemy of it.enemies; track enemy.id) {
+            <li class="foe">
+              <a [routerLink]="wayTo(enemy)" [title]="'Ver la ficha de ' + enemy.monsterName">
+                <app-portrait
+                  [of]="{ name: enemy.name, image: enemy.face, emblem: enemy.emblem }"
+                />
+                <!-- Another one each time, so that it moves when it changes. -->
+                @for (now of [{ count: enemy.count }]; track now.count) {
+                  <em aria-hidden="true">×{{ now.count }}</em>
+                }
+                <b>{{ enemy.name }}</b>
+              </a>
+              <app-steps
+                [of]="enemy.name"
+                [value]="enemy.count"
+                [least]="0"
+                [most]="most"
+                (changed)="count(enemy, $event)"
+              />
+            </li>
+          }
+          <li class="hole" aria-hidden="true">
+            Arrastra aquí {{ it.enemies.length ? 'otro' : 'un monstruo' }}
           </li>
-        }
-        <li class="hole" aria-hidden="true">
-          Arrastra aquí {{ it.enemies.length ? 'otro' : 'un monstruo' }}
-        </li>
-      </ul>
-      <div class="weigh">
-        <p class="party">
-          <app-steps
-            of="personajes"
-            [value]="it.characters"
-            [most]="12"
-            (changed)="party($event, it.level)"
-          />
-          personajes de nivel
-          <app-steps
-            of="nivel"
-            [value]="it.level"
-            [most]="20"
-            (changed)="party(it.characters, $event)"
-          />
-        </p>
-        <app-weight [of]="it" />
-      </div>
+        </ul>
+        <div class="weigh">
+          <p class="party">
+            <app-steps
+              of="personajes"
+              [value]="it.characters"
+              [most]="12"
+              (changed)="party($event, it.level)"
+            />
+            personajes de nivel
+            <app-steps
+              of="nivel"
+              [value]="it.level"
+              [most]="20"
+              (changed)="party(it.characters, $event)"
+            />
+          </p>
+          <app-weight [of]="it" />
+        </div>
+      }
     }
   } @else {
     <p>
