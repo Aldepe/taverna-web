@@ -255,6 +255,10 @@ app-life {
   }
 }
 
+:host(.playing.long) .face {
+  width: 2.45rem;
+}
+
 :host(.fallen) {
   .cross {
     opacity: 0.92;

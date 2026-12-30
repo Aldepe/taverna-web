@@ -127,13 +127,10 @@ export class PlaceEnemies {
   protected put(enemy: EnemyView): void {
     const { width, height, grid } = this.opened.value()!;
     const middle = { x: width / 2, y: height / 2 };
-    const place = freePlace(
-      grid,
-      middle,
-      this.placed().map(({ spot }) => spot),
-    );
+    const taken = this.placed().map(({ spot, enemy: { size } }) => ({ ...spot, size }));
+    const place = freePlace(grid, middle, taken, enemy.size);
     this.held.set(this.keyOf({ enemy, index: enemy.spots.length, spot: place }));
-    this.save(enemy, [...enemy.spots, this.inside(snap(grid, place, enemy.size))]);
+    this.save(enemy, [...enemy.spots, this.inside(place)]);
   }
 
   protected press(event: KeyboardEvent, { enemy, index, spot }: Placed): void {

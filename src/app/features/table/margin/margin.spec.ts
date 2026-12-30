@@ -99,6 +99,11 @@ async function sit({
       } else if (command.type === 'REMOVE_TOKEN') {
         tokens.delete(command['token'] as string);
         says({ type: 'TOKEN_GONE', token: command['token'] });
+      } else if (command.type === 'HIDE_TOKEN') {
+        const { token: id, hidden } = command as unknown as { token: string; hidden: boolean };
+        const before = tokens.get(id)!;
+        tokens.set(id, { ...before, hidden, version: before.version + 1 });
+        says({ type: 'TOKEN', token: seen(tokens.get(id)!) });
       }
     });
     return undefined;
@@ -327,6 +332,12 @@ describe('an encounter at the table', () => {
       [1150, 650],
     ]);
     expect(web.find('app-frieze')).toBeNull();
+
+    // When they jump out, nobody has to go one by one.
+    await web.press('Combate');
+    await web.press('Que se vean las 3 ocultas');
+    expect([...web.tokens.values()].some(({ hidden }) => hidden)).toBe(false);
+    expect(web.has('Que se vean las 3 ocultas')).toBe(false);
   });
 
   it('can begin the combat with everybody who is there', async () => {

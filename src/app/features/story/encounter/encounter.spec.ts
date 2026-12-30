@@ -141,13 +141,13 @@ describe('where they wait', () => {
     web.all('app-place-enemies .waiting .choice')[1].click();
     await web.settle();
     // It takes up two squares on each side, so it is on a corner of them.
-    expect(spots()[1]).toEqual([{ x: 1300, y: 800 }]);
+    expect(spots()[1]).toEqual([{ x: 1200, y: 800 }]);
     const merrow = () => web.find('app-place-enemies .map button');
-    expect(merrow().getAttribute('aria-label')).toBe('Merrow, columna 14, fila 9');
+    expect(merrow().getAttribute('aria-label')).toBe('Merrow, columna 13, fila 9');
 
     await web.key(merrow(), 'ArrowLeft');
     await web.key(merrow(), 'ArrowUp');
-    expect(spots()[1]).toEqual([{ x: 1200, y: 700 }]);
+    expect(spots()[1]).toEqual([{ x: 1100, y: 700 }]);
 
     await web.key(merrow(), 'Delete');
     expect(spots()[1]).toEqual([]);

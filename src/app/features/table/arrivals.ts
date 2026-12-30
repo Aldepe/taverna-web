@@ -28,7 +28,9 @@ export class Arrivals {
     if (!map || !newcomers.length) {
       return [];
     }
-    const arrivals: ArrivalView[] = newcomers.map((each) => ({ token: newId(), ...each }));
+    const arrivals: ArrivalView[] = newcomers.map(({ who, x, y }) => ({
+      ...{ token: newId(), who, x, y },
+    }));
     const tokens = arrivals.map(({ token }) => token);
     let came = false;
     await this.table.deed(

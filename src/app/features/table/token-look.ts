@@ -2,6 +2,7 @@ import { CreatureView, TokenView } from '../../core/api/models';
 import { newId } from '../../core/new-id';
 import { armsOf } from '../../shared/codex/arms';
 import { familyOf } from '../../shared/codex/pick';
+import { Taken } from '../../shared/geometry/grid';
 
 /** The ones that only the DM moves. */
 const NOBODYS = '#a01f18';
@@ -38,6 +39,10 @@ export function nextName(name: string, others: Iterable<TokenView>): string {
   const number = ` ${Math.max(...numbers) + 1}`;
   return family.slice(0, LONGEST - number.length) + number;
 }
+
+/** The places where nobody else fits. */
+export const takenBy = (tokens: Iterable<TokenView>): Taken[] =>
+  [...tokens].map(({ x, y, creature: { size } }) => ({ x, y, size }));
 
 /** Somebody about whom nothing is known yet. */
 export const newCreature = (name: string, image?: string): CreatureView => ({

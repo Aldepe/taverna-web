@@ -14,7 +14,7 @@ import { Combat } from '../combat/combat';
 import { freePlace, snap } from '../../../shared/geometry/grid';
 import { Table } from '../table';
 import { TokenImages } from '../token-images';
-import { nextName, SIZES, twinOf } from '../token-look';
+import { nextName, SIZES, takenBy, twinOf } from '../token-look';
 import { Tools } from '../tools';
 import { ConditionPicker } from './condition-picker';
 import { CONDITIONS } from './conditions';
@@ -141,7 +141,7 @@ export class CreatureSheet {
     const all = [...this.table.tokens().values()];
     const { name, size } = token.creature;
     const beside = { x: token.x + size * grid.size, y: token.y };
-    const place = snap(grid, freePlace(grid, beside, all), size);
+    const place = freePlace(grid, beside, takenBy(all), size);
     const id = newId();
     const creature = twinOf(token.creature, nextName(name, all));
     this.table.put({ ...token, ...place, id, creature, version: 0 });

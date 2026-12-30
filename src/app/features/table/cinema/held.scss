@@ -55,6 +55,11 @@ app-wax {
   width: 5rem;
 }
 
+// It is said under the name, and not at one side.
+.creature + .aside {
+  text-align: center;
+}
+
 // Something that they have never seen before, as big as it fits.
 .creature {
   display: grid;

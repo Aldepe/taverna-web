@@ -19,14 +19,14 @@ import { Combat } from '../combat/combat';
 import { CONDITIONS } from '../creature/conditions';
 import { healthOf, partOf, toneOf } from '../creature/health';
 import { LETTERS } from '../geometry/drawing';
-import { freePlace, next, Place, snap, squareAt } from '../../../shared/geometry/grid';
+import { freePlace, next, Place, snap, squareAt, Taken } from '../../../shared/geometry/grid';
 import { INKS } from '../inks';
 import { Margins } from '../scene/eye';
 import { Dress, Stage } from '../scene/stage';
 import { Drawings } from '../../../shared/medal/drawings';
 import { Table } from '../table';
 import { OpenMap } from '../table-state';
-import { colourOf, newCreature, nextName, ringOf } from '../token-look';
+import { colourOf, newCreature, nextName, ringOf, takenBy } from '../token-look';
 import { Tools } from '../tools';
 import { type Pick } from '../panels/bag-panel';
 import { Actions, Measured, TAP } from './actions';
@@ -172,7 +172,7 @@ export class Board {
   }
 
   /** Where a new one of this size would be there, or somewhere free near the middle of what is on the screen. */
-  placeFor(size: number, at?: Place, alsoTaken: readonly Place[] = []): Place {
+  placeFor(size: number, at?: Place, alsoTaken: readonly Taken[] = []): Place {
     const { grid, width, height } = this.map()!;
     const eye = this.stage()?.eye;
     if (at && eye) {
@@ -180,8 +180,8 @@ export class Board {
     }
     // If this device cannot draw the map, nobody is looking at any part of it.
     const middle = eye?.placeAt(this.middle()) ?? { x: width / 2, y: height / 2 };
-    const taken = [...this.table.tokens().values(), ...alsoTaken];
-    return this.inside(snap(grid, freePlace(grid, this.inside(middle), taken), size));
+    const taken = [...takenBy(this.table.tokens().values()), ...alsoTaken];
+    return this.inside(freePlace(grid, this.inside(middle), taken, size));
   }
 
   /** Puts a new token there, or somewhere free near the middle. */

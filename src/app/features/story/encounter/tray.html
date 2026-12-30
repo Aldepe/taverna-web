@@ -16,8 +16,8 @@
             <a [routerLink]="wayTo(enemy)" [title]="'Ver la ficha de ' + enemy.monsterName">
               <app-portrait [of]="{ name: enemy.name, image: enemy.face, emblem: enemy.emblem }" />
               <!-- Another one each time, so that it moves when it changes. -->
-              @for (count of [enemy.count]; track count) {
-                <em aria-hidden="true">×{{ count }}</em>
+              @for (now of [{ count: enemy.count }]; track now.count) {
+                <em aria-hidden="true">×{{ now.count }}</em>
               }
               <b>{{ enemy.name }}</b>
             </a>

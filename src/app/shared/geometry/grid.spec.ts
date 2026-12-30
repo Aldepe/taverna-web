@@ -102,4 +102,14 @@ describe('a free place', () => {
     const far = freePlace(squares, middle, around(1));
     expect(Math.max(Math.abs(far.x - 550), Math.abs(far.y - 550))).toBe(200);
   });
+
+  it('has room for a big one, and nobody is under it', () => {
+    const dragon = { x: 600, y: 600, size: 2 };
+    const taken = [{ x: 550, y: 550 }];
+
+    const place = freePlace(squares, dragon, taken, 2);
+    expect(Math.max(Math.abs(place.x - 550), Math.abs(place.y - 550))).toBe(150);
+    const goblin = freePlace(squares, dragon, [dragon]);
+    expect(Math.max(Math.abs(goblin.x - 600), Math.abs(goblin.y - 600))).toBe(150);
+  });
 });
