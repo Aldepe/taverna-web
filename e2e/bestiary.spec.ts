@@ -103,6 +103,8 @@ test('the enemies are left where they are going to wait', async ({ page }) => {
 });
 
 test('a monster of the DM is written on its own sheet', async ({ page }) => {
+  // Two hundred and some drawings have to be looked at, by day and by night.
+  test.slow();
   const { story } = await openCampaign(page, at('bestiario', 'Merrow'));
   await page.getByRole('button', { name: 'Hacer una variante' }).click();
   const desk = page.locator('app-monster-desk');

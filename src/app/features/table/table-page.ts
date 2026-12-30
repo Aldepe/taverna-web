@@ -156,12 +156,15 @@ export class TablePage {
       this.table.say('Pon antes un mapa en la mesa.');
       return;
     }
-    const newcomers: (Newcomer & { size: number })[] = [];
-    // The big ones choose first, because the others fit anywhere.
-    const all = encounter.enemies.flatMap(eachOf).sort((one, other) => other.size - one.size);
-    for (const { who, size, spot } of all) {
-      const { x, y } = isItsMap && spot ? spot : board.placeFor(size, undefined, newcomers);
-      newcomers.push({ who, x, y, size });
+    const all = encounter.enemies.flatMap(eachOf);
+    const newcomers: (Newcomer & { size: number })[] = all.flatMap(({ who, size, spot }) =>
+      isItsMap && spot ? [{ who, size, ...spot }] : [],
+    );
+    // The ones without a place look for one among the others. The big ones first, because the rest fit anywhere.
+    for (const { who, size } of all
+      .filter(({ spot }) => !isItsMap || !spot)
+      .sort((one, other) => other.size - one.size)) {
+      newcomers.push({ who, size, ...board.placeFor(size, undefined, newcomers) });
     }
     this.tools.close();
     const options = { hidden, encounter: encounter.page };

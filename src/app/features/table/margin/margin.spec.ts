@@ -340,6 +340,32 @@ describe('an encounter at the table', () => {
     expect(web.has('Que se vean las 3 ocultas')).toBe(false);
   });
 
+  it('does not put anybody where another one is going to be', async () => {
+    const web = await sit({
+      tokens: [],
+      prepare: (story) => {
+        story.add('ENCOUNTER', 'fight', 'Lo que sube', { map: 'coast' });
+        // The merrow has no place, and the guards wait just in the middle.
+        story.encounters.with('fight', 'Merrow').with('fight', 'Guerrero sahuagin', 2, {
+          spots: [
+            { x: 1150, y: 750 },
+            { x: 1250, y: 750 },
+          ],
+        });
+      },
+    });
+    await web.press('Fichas');
+    await web.press('Sacar un encuentro');
+    await web.click('app-bring-encounter .choice');
+    await web.press('Sacarlos al mapa');
+
+    const all = [...web.tokens.values()];
+    const merrow = all.find(({ creature }) => creature.name === 'Merrow')!;
+    for (const { x, y } of all.filter((each) => each !== merrow)) {
+      expect(Math.max(Math.abs(x - merrow.x), Math.abs(y - merrow.y))).toBeGreaterThanOrEqual(150);
+    }
+  });
+
   it('can begin the combat with everybody who is there', async () => {
     const web = await sit({ prepare: ambush });
     await web.press('Fichas');
