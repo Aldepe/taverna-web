@@ -33,16 +33,20 @@ const COMMAS = /, (?![^(]*\))/;
     @if (it.monster; as monster) {
       <app-monster-sheet [name]="it.name" [monster]="monster" [face]="it.own?.face" />
     } @else {
-      <header>
-        <app-portrait [of]="{ name: it.name, emblem: emblem() }" />
-        <div>
-          <h2>{{ it.name }}</h2>
-          <p class="kind">{{ subtitle() }}</p>
-        </div>
-        @if (it.spell?.level; as level) {
-          <app-challenge label="Nivel" [of]="level" />
-        }
-      </header>
+      @if (titled()) {
+        <header>
+          <app-portrait [of]="{ name: it.name, emblem: emblem() }" />
+          <div>
+            <h2>{{ it.name }}</h2>
+            <p class="kind">{{ subtitle() }}</p>
+          </div>
+          @if (it.spell?.level; as level) {
+            <app-challenge label="Nivel" [of]="level" />
+          }
+        </header>
+      } @else {
+        <p class="kind">{{ subtitle() }}</p>
+      }
       @if (lines().length) {
         <dl>
           @for (line of lines(); track line.name) {
@@ -120,6 +124,8 @@ const COMMAS = /, (?![^(]*\))/;
 })
 export class EntrySheet {
   readonly entry = input.required<EntryView>();
+  /** Its name may already be somewhere else. */
+  readonly titled = input(true);
 
   private readonly catalogue = inject(Catalogue);
   protected readonly campaign = inject(Story).campaign;

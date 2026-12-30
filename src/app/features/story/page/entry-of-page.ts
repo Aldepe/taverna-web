@@ -18,7 +18,7 @@ import { EntrySheet } from '../../../shared/catalogue/entry-sheet';
           <small>Los jugadores solo tienen su nombre y su dibujo.</small>
         </p>
       } @else {
-        <app-entry-sheet [entry]="it" />
+        <app-entry-sheet [entry]="it" [titled]="false" />
       }
     }
   `,
