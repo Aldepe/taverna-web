@@ -28,6 +28,7 @@
     "@fontsource-variable/eb-garamond": "^6.0.1",
     "@fontsource-variable/texturina": "^6.0.1",
     "@stomp/stompjs": "^7.5.0",
+    "cannon-es": "^0.20.0",
     "prosemirror-commands": "^1.7.3",
     "prosemirror-history": "^1.5.3",
     "prosemirror-inputrules": "^1.7.0",
