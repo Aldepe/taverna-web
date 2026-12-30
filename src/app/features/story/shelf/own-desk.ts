@@ -48,7 +48,6 @@ import { EntrySheet } from '../../../shared/catalogue/entry-sheet';
 import { Icon } from '../../../shared/codex/icon';
 import { Portrait } from '../../../shared/codex/portrait';
 import { Dialog } from '../../../shared/dialog/dialog';
-import { Figure } from '../../../shared/forms/figure';
 import { Chip, Chips, toggled } from '../../../shared/hero/decision/chips';
 import { EmblemChooser } from '../../../shared/medal/emblem-chooser';
 import { Notice } from '../notice';
@@ -110,7 +109,7 @@ const pairs = <K extends string>(names: Record<K, string>) =>
  */
 @Component({
   selector: 'app-own-desk',
-  imports: [Chips, Dialog, EmblemChooser, EntrySheet, Figure, Icon, Portrait],
+  imports: [Chips, Dialog, EmblemChooser, EntrySheet, Icon, Portrait],
   templateUrl: './own-desk.html',
   styleUrl: './own-desk.scss',
 })

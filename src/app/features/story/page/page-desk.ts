@@ -23,6 +23,7 @@ import { KINDS, statusName, statusesOf, WEATHERS } from '../../../core/story/kin
 import { CoverChange, Story } from '../../../core/story/story';
 import { rowOf, titleForThePlayers } from '../../../core/story/story-state';
 import { Icon } from '../../../shared/codex/icon';
+import { Evening } from '../../../shared/dice/evening';
 import { Confirmation } from '../../../shared/dialog/confirmation';
 import { Dialog } from '../../../shared/dialog/dialog';
 import { Line } from '../../../shared/forms/line';
@@ -62,7 +63,7 @@ const ADDITIONS: readonly { kind: PieceKind; name: string }[] = [
   imports: [
     ...[NgTemplateOutlet, RouterLink, Confirmation, Dialog, Emblem, Icon, Line, Menu, ShowButton],
     ...[FaceChooser, LinkPicker, PageNotes, PictureBox, PieceDesk, SessionBar, Sort, Tags],
-    ...[EncounterDesk, EntryOfPage, FightingSheet],
+    ...[EncounterDesk, EntryOfPage, Evening, FightingSheet],
   ],
   templateUrl: './page-desk.html',
   styleUrl: './page-desk.scss',

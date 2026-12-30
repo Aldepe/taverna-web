@@ -4,6 +4,7 @@ import { CoverView, PageResponse, PieceView } from '../../../core/api/models';
 import { KINDS, statusName } from '../../../core/story/kinds';
 import { Story } from '../../../core/story/story';
 import { Icon } from '../../../shared/codex/icon';
+import { Evening } from '../../../shared/dice/evening';
 import { Shield } from '../../../shared/codex/shield';
 import { Wax } from '../../../shared/codex/wax';
 import { address } from '../../../shared/images/address';
@@ -16,7 +17,7 @@ import { EntryOfPage } from './entry-of-page';
 /** A page in the diary of a player: what they have been shown of it, and what they write about it. */
 @Component({
   selector: 'app-page-reader',
-  imports: [RouterLink, Emblem, EntryOfPage, Icon, Marked, PageNotes, Shield, Wax],
+  imports: [RouterLink, Emblem, EntryOfPage, Evening, Icon, Marked, PageNotes, Shield, Wax],
   templateUrl: './page-reader.html',
   styleUrl: './page-reader.scss',
 })
