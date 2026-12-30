@@ -11,6 +11,7 @@ import {
   OrthographicCamera,
   PlaneGeometry,
   PMREMGenerator,
+  RepeatWrapping,
   Scene,
   ShaderMaterial,
   SphereGeometry,
@@ -18,19 +19,26 @@ import {
   type Texture,
   type WebGLRenderer,
   WebGLRenderTarget,
+  type Wrapping,
 } from 'three';
 import { NOISE } from './mood';
 
 /** Paints a picture once with a shader, instead of downloading it. */
-function painted(renderer: WebGLRenderer, width: number, height: number, code: string): Texture {
+function painted(
+  renderer: WebGLRenderer,
+  width: number,
+  height: number,
+  code: string,
+  wrap: Wrapping = MirroredRepeatWrapping,
+): Texture {
   const target = new WebGLRenderTarget(width, height, {
     colorSpace: SRGBColorSpace,
     depthBuffer: false,
     generateMipmaps: true,
     magFilter: LinearFilter,
     minFilter: LinearMipmapLinearFilter,
-    wrapS: MirroredRepeatWrapping,
-    wrapT: MirroredRepeatWrapping,
+    wrapS: wrap,
+    wrapT: wrap,
     anisotropy: 8,
   });
   const brush = new Mesh(
@@ -100,6 +108,37 @@ void main() {
   color *= 0.94 + 0.1 * cloudsAt(p * 5.0) + 0.05 * noiseAt(p * vec2(50.0, 9.0));
   gl_FragColor = vec4(pow(color, vec3(2.2)), 1.0);
 }`,
+  );
+
+/** How many puffs there are from one side to the other. */
+export const MIST = 16;
+
+/** Three different clouds, one in each colour. They have no edges, so that they can go by for ever. */
+export const mist = (renderer: WebGLRenderer): Texture =>
+  painted(
+    renderer,
+    1024,
+    1024,
+    /* glsl */ `
+float endlessAt(vec2 p, float size) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  vec2 a = mod(i, size), b = mod(i + 1.0, size);
+  return mix(mix(randomAt(a), randomAt(vec2(b.x, a.y)), f.x), mix(randomAt(vec2(a.x, b.y)), randomAt(b), f.x), f.y);
+}
+float cloudAt(vec2 p, float seed) {
+  float sum = 0.0, part = 0.5, size = ${MIST}.0;
+  for (int i = 0; i < 6; i++) {
+    sum += part * endlessAt(p * size + seed * size, size);
+    size *= 2.0;
+    part *= 0.5;
+  }
+  return sum;
+}
+void main() {
+  gl_FragColor = vec4(cloudAt(at, 0.13), cloudAt(at, 0.41), cloudAt(at, 0.77), 1.0);
+}`,
+    RepeatWrapping,
   );
 
 /** What the gold reflects: a dim room with a window at one side and a warm glow at the other. */

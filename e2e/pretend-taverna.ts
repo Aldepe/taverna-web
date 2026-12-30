@@ -80,7 +80,7 @@ export async function pretend(page: Page, answers: Answers, story?: PretendStory
       ? told.refused
         ? new Refusal(told.refused.status, told.refused.reason)
         : (told.body ?? null)
-      : answers[what];
+      : given(answers[what]);
     if (answer instanceof Refusal) {
       const { status, reason } = answer;
       await route.fulfill({ status, json: { status, reason } });
@@ -89,6 +89,10 @@ export async function pretend(page: Page, answers: Answers, story?: PretendStory
     }
   });
 }
+
+/** An answer can also depend on what has happened before. */
+const given = (answer: unknown): unknown =>
+  typeof answer === 'function' ? (answer as () => unknown)() : answer;
 
 /** The images travel in another way, and nobody reads them here. */
 function jsonOf(request: Request): unknown {

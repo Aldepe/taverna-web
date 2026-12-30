@@ -148,6 +148,36 @@
           </label>
         </div>
       }
+      @if (creature.owner && table.fog()) {
+        <div class="eyes">
+          <label>
+            Lleva
+            <select #light (change)="carry(it, light)">
+              <option value="">Ninguna luz</option>
+              @for (each of lights; track each.light) {
+                <option [value]="each.light" [selected]="each.light === creature.light">
+                  {{ each.name }}
+                </option>
+              }
+            </select>
+          </label>
+          @if (!hero()) {
+            <label title="Cuántos metros ve sin ninguna luz">
+              Ve a oscuras
+              <input
+                #darkvision
+                class="line"
+                inputmode="numeric"
+                autocomplete="off"
+                maxlength="3"
+                [value]="inBox('darkvision', known)"
+                (change)="write(it, 'darkvision', darkvision)"
+              />
+              m
+            </label>
+          }
+        </div>
+      }
       <details name="more">
         <summary>Ponerle un estado</summary>
         <app-condition-picker [token]="it" />

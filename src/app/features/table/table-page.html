@@ -34,6 +34,9 @@
         @case ('eraser') {
           <app-eraser-panel />
         }
+        @case ('fog') {
+          <app-fog-panel />
+        }
         @case ('bag') {
           <app-bag-panel (picked)="put($event)" (ambushed)="ambushes.open()" />
         }

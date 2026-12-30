@@ -1,4 +1,12 @@
-import { CombatView, DrawingView, GridView, MapResponse, TokenView } from '../../core/api/models';
+import {
+  CombatView,
+  DrawingView,
+  FogView,
+  GridView,
+  MapResponse,
+  TokenView,
+  WallView,
+} from '../../core/api/models';
 import { MapMessage } from '../../core/live/live';
 
 export interface OpenMap {
@@ -9,6 +17,8 @@ export interface OpenMap {
   height: number;
   grid: GridView;
   version: number;
+  /** The image only comes with what this person has seen of it. */
+  inPieces: boolean;
 }
 
 /** Who has a token in the hand, and where it is by now. */
@@ -28,6 +38,9 @@ export interface TableState {
   readonly drawings: ReadonlyMap<string, DrawingView>;
   readonly hands: ReadonlyMap<string, Hand>;
   readonly combat?: CombatView;
+  readonly fog?: FogView;
+  /** Only the DM gets them. */
+  readonly walls: ReadonlyMap<string, WallView>;
 }
 
 export const NOTHING: TableState = {
@@ -35,18 +48,32 @@ export const NOTHING: TableState = {
   tokens: new Map(),
   drawings: new Map(),
   hands: new Map(),
+  walls: new Map(),
 };
 
-export function opened({ tokens, drawings, stamp, combat, ...map }: MapResponse): TableState {
+export function opened({
+  tokens,
+  drawings,
+  stamp,
+  combat,
+  fog,
+  walls,
+  ...map
+}: MapResponse): TableState {
   return {
-    map,
+    map: { ...map, inPieces: isInPieces(fog) },
     stamp,
     tokens: new Map(tokens.map((token) => [token.id, token])),
     drawings: new Map(drawings.map((drawing) => [drawing.id, drawing])),
     hands: new Map(),
     combat,
+    fog,
+    walls: new Map(walls?.map((wall) => [wall.id, wall])),
   };
 }
+
+/** The DM gets the whole image, because somebody has to know what there is under the fog. */
+const isInPieces = (fog?: FogView) => !!fog && !fog.backstage;
 
 /** The table after hearing something. What is about another map, or was already in here, changes nothing. */
 export function after(state: TableState, message: MapMessage): TableState {
@@ -82,6 +109,17 @@ export function after(state: TableState, message: MapMessage): TableState {
       return { ...state, drawings: withOne(state.drawings, message.drawing) };
     case 'DRAWINGS_GONE':
       return { ...state, drawings: without(state.drawings, message.drawings) };
+    case 'FOG': {
+      const { fog } = message;
+      return { ...state, fog, map: { ...state.map, inPieces: isInPieces(fog) } };
+    }
+    case 'WALLS':
+      return {
+        ...state,
+        walls: new Map([...state.walls, ...message.walls.map((wall) => [wall.id, wall] as const)]),
+      };
+    case 'WALLS_GONE':
+      return { ...state, walls: without(state.walls, message.walls) };
     case 'POINTED':
       return state;
   }

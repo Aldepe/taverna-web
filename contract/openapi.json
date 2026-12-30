@@ -361,6 +361,750 @@
         "tags" : [ "campaigns" ]
       }
     },
+    "/api/v1/campaigns/{campaign}/atlas" : {
+      "get" : {
+        "operationId" : "getAtlas",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OpenWorldMapResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AtlasProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "The maps of the world, with everything on them that whoever asks can see",
+        "tags" : [ "atlas" ]
+      },
+      "post" : {
+        "operationId" : "addWorldMap",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "image" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  },
+                  "map" : {
+                    "$ref" : "#/components/schemas/WorldMapRequest"
+                  },
+                  "small" : {
+                    "type" : "string",
+                    "format" : "binary",
+                    "description" : "The same image, small enough for a list"
+                  }
+                },
+                "required" : [ "image", "map", "small" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorldMapCreatedResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AtlasProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "Upload a map of the world. The players do not see it yet. Only the DM",
+        "tags" : [ "atlas" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/atlas/banner" : {
+      "delete" : {
+        "operationId" : "takeBannerAway",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AtlasProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "The group is not on any map. Only the DM",
+        "tags" : [ "atlas" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/atlas/{map}" : {
+      "delete" : {
+        "operationId" : "deleteWorldMap",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AtlasProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "Delete a map. The places that were on it are still in the story. Only the DM",
+        "tags" : [ "atlas" ]
+      },
+      "put" : {
+        "operationId" : "editWorldMap",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EditWorldMapRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AtlasProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "Change what is known about a map, and who sees it. Only the DM",
+        "tags" : [ "atlas" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/atlas/{map}/banner" : {
+      "put" : {
+        "description" : "With routes, it goes by them, and they have to follow each other from where it is",
+        "operationId" : "travel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TravelRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AtlasProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "The group goes to somewhere on this map, wherever it was. Only the DM",
+        "tags" : [ "atlas" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/atlas/{map}/lands" : {
+      "delete" : {
+        "operationId" : "uncoverLands",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AtlasProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "Whoever sees the map sees it whole. Only the DM",
+        "tags" : [ "lands" ]
+      },
+      "post" : {
+        "operationId" : "exploreLands",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExploreRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AtlasProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "Some lands are known from now on, or they are not. Only the DM",
+        "tags" : [ "lands" ]
+      },
+      "put" : {
+        "operationId" : "coverLands",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LandsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AtlasProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "Cover a map of the world, or change how far the group sees. At the beginning nothing is known. Only the DM",
+        "tags" : [ "lands" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/atlas/{map}/pieces" : {
+      "put" : {
+        "description" : "Each piece is a JPEG of 512 pixels on each side, or what is left at the end of a row and of a column. They go from left to right and from top to bottom",
+        "operationId" : "cutWorldMap",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "How many bytes each one has",
+          "in" : "query",
+          "name" : "sizes",
+          "required" : true,
+          "schema" : {
+            "type" : "array",
+            "description" : "How many bytes each one has",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32",
+              "description" : "How many bytes each one has"
+            }
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "pieces" : {
+                    "type" : "string",
+                    "format" : "binary",
+                    "description" : "All of them, one after the other"
+                  }
+                },
+                "required" : [ "pieces" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AtlasProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "The image of the map cut in pieces, to cover it. Once is enough. Only the DM",
+        "tags" : [ "lands" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/atlas/{map}/pieces/{column}/{row}" : {
+      "get" : {
+        "operationId" : "getLand",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "column",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "path",
+          "name" : "row",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "description" : "A sum of what is known of it, so that the browser can keep it while it is the same",
+          "in" : "query",
+          "name" : "seen",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "",
+            "description" : "A sum of what is known of it, so that the browser can keep it while it is the same"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/*" : { }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AtlasProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "A piece of the image of a map of the world with fog, with only what is known of it",
+        "tags" : [ "lands" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/atlas/{map}/pins/{place}" : {
+      "delete" : {
+        "operationId" : "takePinOut",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "place",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AtlasProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "Take a place out of a map, with the routes that go there. Only the DM",
+        "tags" : [ "atlas" ]
+      },
+      "put" : {
+        "operationId" : "putPin",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "place",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PinRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AtlasProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "Put a place on a map, or move it, or change how it looks. Each one is only once. Only the DM",
+        "tags" : [ "atlas" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/atlas/{map}/routes/{route}" : {
+      "delete" : {
+        "operationId" : "deleteRoute",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "route",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AtlasProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "Take a route out of a map. Only the DM",
+        "tags" : [ "atlas" ]
+      },
+      "put" : {
+        "operationId" : "putRoute",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "route",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RouteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AtlasProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "Draw a route between two places of a map, or change it. Only the DM",
+        "tags" : [ "atlas" ]
+      }
+    },
     "/api/v1/campaigns/{campaign}/catalogue" : {
       "get" : {
         "operationId" : "lookInCatalogue",
@@ -2674,6 +3418,231 @@
         "tags" : [ "encounters" ]
       }
     },
+    "/api/v1/campaigns/{campaign}/maps/{map}/fog" : {
+      "delete" : {
+        "operationId" : "takeFogAway",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "Everybody sees the whole map. Only the DM",
+        "tags" : [ "fog" ]
+      },
+      "put" : {
+        "operationId" : "coverMap",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FogRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "Put fog on a map, or change how it is opened. At the beginning it covers everything. Only the DM",
+        "tags" : [ "fog" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/maps/{map}/pieces" : {
+      "put" : {
+        "description" : "Each piece is a JPEG of 512 pixels on each side, or what is left at the end of a row and of a column. They go from left to right and from top to bottom",
+        "operationId" : "cutMap",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "How many bytes each one has",
+          "in" : "query",
+          "name" : "sizes",
+          "required" : true,
+          "schema" : {
+            "type" : "array",
+            "description" : "How many bytes each one has",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32",
+              "description" : "How many bytes each one has"
+            }
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "pieces" : {
+                    "type" : "string",
+                    "format" : "binary",
+                    "description" : "All of them, one after the other"
+                  }
+                },
+                "required" : [ "pieces" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "The image of the map cut in pieces, for the fog. Once is enough. Only the DM",
+        "tags" : [ "fog" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/maps/{map}/pieces/{column}/{row}" : {
+      "get" : {
+        "operationId" : "getPiece",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "column",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "path",
+          "name" : "row",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "description" : "A sum of what is seen of it, so that the browser can keep it while it is the same",
+          "in" : "query",
+          "name" : "seen",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "",
+            "description" : "A sum of what is seen of it, so that the browser can keep it while it is the same"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/*" : { }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such map for whoever is asking"
+          }
+        },
+        "summary" : "A piece of the image of a map with fog, with only what whoever asks has seen of it",
+        "tags" : [ "fog" ]
+      }
+    },
     "/api/v1/campaigns/{campaign}/maps/{map}/tokens/{token}/rolls" : {
       "post" : {
         "operationId" : "rollForToken",
@@ -4763,6 +5732,169 @@
         "tags" : [ "table" ]
       }
     },
+    "/api/v1/campaigns/{campaign}/ties" : {
+      "get" : {
+        "operationId" : "listTies",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TiesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such tie for whoever is asking"
+          }
+        },
+        "summary" : "What everything has to do with everything, as far as whoever asks knows",
+        "tags" : [ "ties" ]
+      },
+      "post" : {
+        "operationId" : "addTie",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddTieRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such tie for whoever is asking"
+          }
+        },
+        "summary" : "Write what two things have to do with each other. A player, only about their character",
+        "tags" : [ "ties" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/ties/{tie}" : {
+      "delete" : {
+        "operationId" : "deleteTie",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "tie",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such tie for whoever is asking"
+          }
+        },
+        "summary" : "Delete a tie. The DM, or its author",
+        "tags" : [ "ties" ]
+      },
+      "put" : {
+        "operationId" : "writeTie",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "tie",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WriteTieRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such tie for whoever is asking"
+          }
+        },
+        "summary" : "Change a tie. The DM, or its author",
+        "tags" : [ "ties" ]
+      }
+    },
     "/api/v1/campaigns/{campaign}/token-images" : {
       "get" : {
         "operationId" : "listTokenImages",
@@ -5778,6 +6910,41 @@
         },
         "required" : [ "cue", "id", "kind", "text", "title" ]
       },
+      "AddTieRequest" : {
+        "type" : "object",
+        "properties" : {
+          "back" : {
+            "type" : "string",
+            "description" : "Empty when it reads the same from both sides",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/TieEndView"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/TieKind"
+          },
+          "readers" : {
+            "$ref" : "#/components/schemas/ReadersView",
+            "description" : "A player can only choose between everybody and nobody but the DM"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/TieEndView"
+          },
+          "words" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "back", "from", "id", "kind", "readers", "to", "words" ]
+      },
       "AdjustmentView" : {
         "type" : "object",
         "properties" : {
@@ -6043,6 +7210,19 @@
         },
         "required" : [ "arrivals", "hidden", "kind" ]
       },
+      "AsideView" : {
+        "type" : "object",
+        "properties" : {
+          "area" : {
+            "type" : "string"
+          },
+          "player" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "area", "player" ]
+      },
       "AskForRollsRequest" : {
         "type" : "object",
         "properties" : {
@@ -6131,6 +7311,37 @@
           }
         },
         "required" : [ "creature", "name" ]
+      },
+      "AtlasMessage" : {
+        "discriminator" : {
+          "propertyName" : "type"
+        },
+        "oneOf" : [ {
+          "$ref" : "#/components/schemas/WorldMapMessage"
+        }, {
+          "$ref" : "#/components/schemas/WorldMapGoneMessage"
+        } ]
+      },
+      "AtlasProblem" : {
+        "type" : "string",
+        "enum" : [ "WORLD_MAP_NOT_FOUND", "WORLD_MAP_NAME_NOT_VALID", "WORLD_MAP_CHANGED", "TOO_MANY_WORLD_MAPS", "KILOMETRES_NOT_VALID", "SPOT_NOT_VALID", "PIN_NOT_VALID", "PIN_NOT_FOUND", "TOO_MANY_PINS", "ROUTE_NOT_VALID", "ROUTE_NOT_FOUND", "TOO_MANY_ROUTES", "WAY_NOT_VALID", "REACH_NOT_VALID", "LANDS_NOT_VALID", "NOTHING_COVERS_IT", "WORLD_MAP_NOT_IN_PIECES", "LAND_NOT_KNOWN" ]
+      },
+      "AtlasProblemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "$ref" : "#/components/schemas/AtlasProblem",
+            "description" : "Only when a rule refused it"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "status" ]
       },
       "Attack" : {
         "type" : "string",
@@ -6278,6 +7489,51 @@
           }
         },
         "required" : [ "abilities", "emblem", "equipment", "kits", "skills", "tools" ]
+      },
+      "BackstageView" : {
+        "type" : "object",
+        "properties" : {
+          "asides" : {
+            "type" : "array",
+            "description" : "What some of the players see besides that",
+            "items" : {
+              "$ref" : "#/components/schemas/AsideView"
+            }
+          },
+          "dark" : {
+            "type" : "boolean",
+            "description" : "Then, each one only sees as far as they can"
+          },
+          "eyes" : {
+            "type" : "boolean",
+            "description" : "The characters open it as they go"
+          },
+          "open" : {
+            "type" : "string",
+            "description" : "What has been opened by hand for everybody"
+          }
+        },
+        "required" : [ "asides", "dark", "eyes", "open" ]
+      },
+      "BannerView" : {
+        "type" : "object",
+        "description" : "Where the group is",
+        "properties" : {
+          "place" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Missing between two places, and when whoever asks does not know this one"
+          },
+          "x" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "x", "y" ]
       },
       "BarView" : {
         "type" : "object",
@@ -6475,6 +7731,25 @@
         },
         "required" : [ "eachLevel", "first" ]
       },
+      "BuildCommand" : {
+        "type" : "object",
+        "description" : "Only the DM",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "const" : "BUILD"
+          },
+          "walls" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WallView"
+            },
+            "maxItems" : 500,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "type", "walls" ]
+      },
       "BuildView" : {
         "type" : "object",
         "description" : "Everything that a player has decided about their character. All the numbers come out of it",
@@ -6647,6 +7922,24 @@
           }
         },
         "required" : [ "description", "dm", "id", "name", "players", "role" ]
+      },
+      "CarryLightCommand" : {
+        "type" : "object",
+        "description" : "The DM, and whoever plays with it. Without a light, it puts out the one that it had",
+        "properties" : {
+          "light" : {
+            "$ref" : "#/components/schemas/Light"
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "CARRY_LIGHT"
+          }
+        },
+        "required" : [ "token", "type" ]
       },
       "CarryTokenCommand" : {
         "type" : "object",
@@ -7380,6 +8673,28 @@
         },
         "required" : [ "playersTitle", "readers", "tags", "version" ]
       },
+      "CoverCommand" : {
+        "type" : "object",
+        "description" : "Cover it again. For everybody, it is also covered for each one. Only the DM",
+        "properties" : {
+          "area" : {
+            "type" : "string",
+            "description" : "Some of the cells of the mesh, row after row: how many are out, how many are in, how many are out again... Each number goes in groups of 7 bits, the lowest ones first, with the highest bit of the byte on while there are more, and all of it in base 64",
+            "maxLength" : 60000,
+            "minLength" : 0
+          },
+          "only" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Only what was open just for this player"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "COVER"
+          }
+        },
+        "required" : [ "area", "type" ]
+      },
       "CoverView" : {
         "type" : "object",
         "properties" : {
@@ -7548,6 +8863,10 @@
             "type" : "string",
             "format" : "uuid",
             "description" : "Missing when it has a drawing, or only its letter"
+          },
+          "light" : {
+            "$ref" : "#/components/schemas/Light",
+            "description" : "What it carries to see in the dark. Everybody can tell"
           },
           "name" : {
             "type" : "string",
@@ -7724,6 +9043,26 @@
           }
         },
         "required" : [ "password" ]
+      },
+      "DemolishCommand" : {
+        "type" : "object",
+        "description" : "Only the DM",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "const" : "DEMOLISH"
+          },
+          "walls" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 2000,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "type", "walls" ]
       },
       "DetailsView" : {
         "type" : "object",
@@ -8182,6 +9521,35 @@
         },
         "required" : [ "focus", "playersTitle", "tags", "title", "version" ]
       },
+      "EditWorldMapRequest" : {
+        "type" : "object",
+        "properties" : {
+          "kilometres" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "How many there are from its left side to its right side"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "place" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The page of the place that this map is of. Without one, it is a bigger map"
+          },
+          "shown" : {
+            "type" : "boolean",
+            "description" : "The players can see it"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "name", "shown", "version" ]
+      },
       "EmailLinkRequest" : {
         "type" : "object",
         "properties" : {
@@ -8593,6 +9961,21 @@
         },
         "required" : [ "type" ]
       },
+      "ExploreRequest" : {
+        "type" : "object",
+        "properties" : {
+          "area" : {
+            "type" : "string",
+            "description" : "Some of the cells of the mesh, row after row: how many are out, how many are in, how many are out again... Each number goes in groups of 7 bits, the lowest ones first, with the highest bit of the byte on while there are more, and all of it in base 64",
+            "maxLength" : 60000,
+            "minLength" : 0
+          },
+          "known" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "area", "known" ]
+      },
       "ExtraView" : {
         "type" : "object",
         "properties" : {
@@ -8833,6 +10216,67 @@
           }
         },
         "required" : [ "x", "y" ]
+      },
+      "FogMessage" : {
+        "type" : "object",
+        "description" : "The fog of the map is different for whoever receives this",
+        "properties" : {
+          "fog" : {
+            "$ref" : "#/components/schemas/FogView",
+            "description" : "All of it, as it is now. Missing when it has been taken away"
+          },
+          "map" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "stamp" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "FOG"
+          }
+        },
+        "required" : [ "map", "stamp", "type" ]
+      },
+      "FogRequest" : {
+        "type" : "object",
+        "properties" : {
+          "dark" : {
+            "type" : "boolean",
+            "description" : "Then, each one only sees as far as they can"
+          },
+          "eyes" : {
+            "type" : "boolean",
+            "description" : "The characters open it as they go"
+          }
+        },
+        "required" : [ "dark", "eyes" ]
+      },
+      "FogView" : {
+        "type" : "object",
+        "description" : "What covers a map. A player gets the image in pieces, only with what is clear or dim. The DM sees here what everybody does",
+        "properties" : {
+          "backstage" : {
+            "$ref" : "#/components/schemas/BackstageView",
+            "description" : "Only for the DM"
+          },
+          "cell" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many pixels of the image each cell has"
+          },
+          "clear" : {
+            "type" : "string",
+            "description" : "What they have in front of them"
+          },
+          "dim" : {
+            "type" : "string",
+            "description" : "What they know but do not see now. Missing when there is nothing like that"
+          }
+        },
+        "required" : [ "cell", "clear" ]
       },
       "FormRequest" : {
         "type" : "object",
@@ -9605,7 +11049,7 @@
       },
       "ImageProblem" : {
         "type" : "string",
-        "enum" : [ "IMAGE_NOT_FOUND", "NOT_AN_IMAGE", "IMAGE_TOO_BIG", "IMAGE_NAME_NOT_VALID", "TOO_MANY_IMAGES" ]
+        "enum" : [ "IMAGE_NOT_FOUND", "NOT_AN_IMAGE", "IMAGE_TOO_BIG", "IMAGE_NAME_NOT_VALID", "PIECES_NOT_VALID", "TOO_MANY_IMAGES" ]
       },
       "ImageProblemResponse" : {
         "type" : "object",
@@ -9808,6 +11252,38 @@
         },
         "required" : [ "inLair" ]
       },
+      "LandsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reach" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "How many pixels around them the group gets to know when it travels, or 0"
+          }
+        },
+        "required" : [ "reach" ]
+      },
+      "LandsView" : {
+        "type" : "object",
+        "description" : "Which part of a map is known. A player gets the image in pieces, with only that",
+        "properties" : {
+          "cell" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many pixels of the image each cell has"
+          },
+          "known" : {
+            "type" : "string",
+            "description" : "Some of the cells of the mesh, row after row: how many are out, how many are in, how many are out again... Each number goes in groups of 7 bits, the lowest ones first, with the highest bit of the byte on while there are more, and all of it in base 64"
+          },
+          "reach" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "How many pixels around them the group gets to know when it travels. Only for the DM, and missing when it is none"
+          }
+        },
+        "required" : [ "cell", "known" ]
+      },
       "LaterView" : {
         "type" : "object",
         "properties" : {
@@ -9889,6 +11365,10 @@
           }
         },
         "required" : [ "level" ]
+      },
+      "Light" : {
+        "type" : "string",
+        "enum" : [ "CANDLE", "TORCH", "LAMP", "LANTERN" ]
       },
       "LoadView" : {
         "type" : "object",
@@ -10032,6 +11512,10 @@
               "$ref" : "#/components/schemas/DrawingView"
             }
           },
+          "fog" : {
+            "$ref" : "#/components/schemas/FogView",
+            "description" : "Missing when nothing covers the map"
+          },
           "grid" : {
             "$ref" : "#/components/schemas/GridView"
           },
@@ -10066,6 +11550,13 @@
             "format" : "int32",
             "description" : "To send back when it is edited"
           },
+          "walls" : {
+            "type" : "array",
+            "description" : "Only for the DM",
+            "items" : {
+              "$ref" : "#/components/schemas/WallView"
+            }
+          },
           "width" : {
             "type" : "integer",
             "format" : "int32"
@@ -10090,6 +11581,10 @@
         },
         "required" : [ "id", "image", "name" ]
       },
+      "Mark" : {
+        "type" : "string",
+        "enum" : [ "REGION", "CITY", "PORT", "VILLAGE", "CASTLE", "TOWER", "TEMPLE", "LIGHTHOUSE", "INN", "CAMP", "BRIDGE", "MINE", "RUINS", "CAVE", "WRECK", "FLAG" ]
+      },
       "MemberResponse" : {
         "type" : "object",
         "properties" : {
@@ -10113,6 +11608,20 @@
           }
         },
         "required" : [ "account", "joinedAt", "me", "name", "role" ]
+      },
+      "MentionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "from", "to" ]
       },
       "MonsterRow" : {
         "type" : "object",
@@ -10560,6 +12069,24 @@
         "type" : "string",
         "enum" : [ "INITIATIVE", "SAVE", "SKILL", "ABILITY", "DEATH" ]
       },
+      "OpenDoorCommand" : {
+        "type" : "object",
+        "description" : "Open a door, or close it. Only the DM",
+        "properties" : {
+          "door" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "open" : {
+            "type" : "boolean"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "OPEN_DOOR"
+          }
+        },
+        "required" : [ "door", "open", "type" ]
+      },
       "OpenSessionResponse" : {
         "type" : "object",
         "properties" : {
@@ -10585,6 +12112,32 @@
           }
         },
         "required" : [ "current", "id", "lastUsedAt", "signedInAt" ]
+      },
+      "OpenWorldMapResponse" : {
+        "type" : "object",
+        "properties" : {
+          "banner" : {
+            "$ref" : "#/components/schemas/BannerView",
+            "description" : "Missing when the group is not on this map"
+          },
+          "map" : {
+            "$ref" : "#/components/schemas/WorldMapView"
+          },
+          "pins" : {
+            "type" : "array",
+            "description" : "For a player, only the places that they know and that are not under the fog",
+            "items" : {
+              "$ref" : "#/components/schemas/PinView"
+            }
+          },
+          "routes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RouteView"
+            }
+          }
+        },
+        "required" : [ "map", "pins", "routes" ]
       },
       "OptionNameView" : {
         "type" : "object",
@@ -11022,6 +12575,71 @@
           }
         },
         "required" : [ "aside", "done", "id", "kind", "text", "title" ]
+      },
+      "PinRequest" : {
+        "type" : "object",
+        "properties" : {
+          "mark" : {
+            "$ref" : "#/components/schemas/Mark"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 3,
+            "minimum" : 1
+          },
+          "turn" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "In degrees. Only the names of the regions need it",
+            "maximum" : 90,
+            "minimum" : -90
+          },
+          "x" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "mark", "size", "turn", "x", "y" ]
+      },
+      "PinView" : {
+        "type" : "object",
+        "description" : "A place of the story on a map. What it is called is in its page",
+        "properties" : {
+          "mark" : {
+            "$ref" : "#/components/schemas/Mark"
+          },
+          "place" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 3,
+            "minimum" : 1
+          },
+          "turn" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "In degrees",
+            "maximum" : 90,
+            "minimum" : -90
+          },
+          "x" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "mark", "place", "size", "turn", "x", "y" ]
       },
       "PlayBeforeCommand" : {
         "type" : "object",
@@ -11810,6 +13428,62 @@
         },
         "required" : [ "bonus", "dice", "total" ]
       },
+      "RouteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "bends" : {
+            "type" : "array",
+            "description" : "An x, its y, the next x...",
+            "items" : {
+              "type" : "number",
+              "format" : "double"
+            },
+            "maxItems" : 400,
+            "minItems" : 0
+          },
+          "from" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "way" : {
+            "$ref" : "#/components/schemas/Way"
+          }
+        },
+        "required" : [ "bends", "from", "to", "way" ]
+      },
+      "RouteView" : {
+        "type" : "object",
+        "properties" : {
+          "bends" : {
+            "type" : "array",
+            "description" : "An x, its y, the next x...",
+            "items" : {
+              "type" : "number",
+              "format" : "double"
+            }
+          },
+          "from" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "to" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "way" : {
+            "$ref" : "#/components/schemas/Way"
+          }
+        },
+        "required" : [ "bends", "from", "id", "to", "way" ]
+      },
       "RuleFamily" : {
         "type" : "string",
         "enum" : [ "CONDITION", "ACTION", "GLOSSARY", "PLAY", "WEAPON", "DANGER", "MAGIC", "PRICE" ]
@@ -12001,6 +13675,11 @@
           "armorClass" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "darkvision" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "How many metres it sees without any light. Missing when it sees nothing"
           },
           "initiativeBonus" : {
             "type" : "integer",
@@ -12590,11 +14269,15 @@
           "$ref" : "#/components/schemas/NoteMessage"
         }, {
           "$ref" : "#/components/schemas/NoteGoneMessage"
+        }, {
+          "$ref" : "#/components/schemas/TieMessage"
+        }, {
+          "$ref" : "#/components/schemas/TieGoneMessage"
         } ]
       },
       "StoryProblem" : {
         "type" : "string",
-        "enum" : [ "PAGE_NOT_FOUND", "PAGE_NOT_VALID", "PAGE_TITLE_NOT_VALID", "PAGE_CHANGED", "TAGS_NOT_VALID", "TOO_MANY_PAGES", "PIECE_NOT_FOUND", "PIECE_NOT_VALID", "PIECE_CHANGED", "TEXT_TOO_LONG", "TOO_MANY_PIECES", "NEVER_SHOWN", "READER_NOT_FOUND", "NOT_A_SCENE", "NOT_A_SESSION", "NOTE_NOT_FOUND", "NOTE_TITLE_NOT_VALID", "NOTE_CHANGED", "NOT_YOUR_NOTE", "TOO_MANY_NOTES" ]
+        "enum" : [ "PAGE_NOT_FOUND", "PAGE_NOT_VALID", "PAGE_TITLE_NOT_VALID", "PAGE_CHANGED", "TAGS_NOT_VALID", "TOO_MANY_PAGES", "PIECE_NOT_FOUND", "PIECE_NOT_VALID", "PIECE_CHANGED", "TEXT_TOO_LONG", "TOO_MANY_PIECES", "NEVER_SHOWN", "READER_NOT_FOUND", "NOT_A_SCENE", "NOT_A_SESSION", "NOTE_NOT_FOUND", "NOTE_TITLE_NOT_VALID", "NOTE_CHANGED", "NOT_YOUR_NOTE", "TOO_MANY_NOTES", "TIE_NOT_FOUND", "TIE_NOT_VALID", "TIE_END_NOT_FOUND", "TIE_CHANGED", "NOT_YOUR_TIE", "TOO_MANY_TIES" ]
       },
       "StoryProblemResponse" : {
         "type" : "object",
@@ -12778,6 +14461,18 @@
           "$ref" : "#/components/schemas/EraseEverythingCommand"
         }, {
           "$ref" : "#/components/schemas/PointCommand"
+        }, {
+          "$ref" : "#/components/schemas/CarryLightCommand"
+        }, {
+          "$ref" : "#/components/schemas/UncoverCommand"
+        }, {
+          "$ref" : "#/components/schemas/CoverCommand"
+        }, {
+          "$ref" : "#/components/schemas/BuildCommand"
+        }, {
+          "$ref" : "#/components/schemas/DemolishCommand"
+        }, {
+          "$ref" : "#/components/schemas/OpenDoorCommand"
         } ]
       },
       "TableMessage" : {
@@ -12806,6 +14501,12 @@
           "$ref" : "#/components/schemas/DrawingMessage"
         }, {
           "$ref" : "#/components/schemas/DrawingsGoneMessage"
+        }, {
+          "$ref" : "#/components/schemas/FogMessage"
+        }, {
+          "$ref" : "#/components/schemas/WallsMessage"
+        }, {
+          "$ref" : "#/components/schemas/WallsGoneMessage"
         }, {
           "$ref" : "#/components/schemas/PointedMessage"
         } ]
@@ -12838,7 +14539,7 @@
       },
       "TabletopProblem" : {
         "type" : "string",
-        "enum" : [ "MAP_NOT_FOUND", "MAP_NAME_NOT_VALID", "MAP_CHANGED", "GRID_NOT_VALID", "PLACE_NOT_VALID", "TOKEN_NOT_FOUND", "TOKEN_NOT_VALID", "CREATURE_ALREADY_HERE", "TOKEN_OWNER_NOT_FOUND", "NOT_YOUR_TOKEN", "TOKEN_IN_ANOTHER_HAND", "TOKEN_CHANGED", "NUMBERS_NOT_VALID", "HEALTH_NOT_VALID", "WITHOUT_HEALTH", "STATE_NOT_VALID", "NOTES_TOO_LONG", "CHARACTER_NOT_FOUND", "ROLL_NOT_VALID", "HAS_A_SHEET", "POWER_NOT_VALID", "NO_COMBAT", "NOT_FIGHTING", "NOT_YOUR_TURN", "INITIATIVE_NOT_VALID", "INITIATIVE_WRITTEN", "NOT_A_TIE", "PLAYERS_CANNOT_DRAW", "DRAWING_NOT_VALID", "NOT_YOUR_DRAWING", "TOO_MANY_THINGS" ]
+        "enum" : [ "MAP_NOT_FOUND", "MAP_NAME_NOT_VALID", "MAP_CHANGED", "GRID_NOT_VALID", "PLACE_NOT_VALID", "TOKEN_NOT_FOUND", "TOKEN_NOT_VALID", "CREATURE_ALREADY_HERE", "TOKEN_OWNER_NOT_FOUND", "NOT_YOUR_TOKEN", "TOKEN_IN_ANOTHER_HAND", "TOKEN_CHANGED", "NO_WAY_THERE", "NUMBERS_NOT_VALID", "HEALTH_NOT_VALID", "WITHOUT_HEALTH", "STATE_NOT_VALID", "NOTES_TOO_LONG", "CHARACTER_NOT_FOUND", "ROLL_NOT_VALID", "HAS_A_SHEET", "POWER_NOT_VALID", "NO_COMBAT", "NOT_FIGHTING", "NOT_YOUR_TURN", "INITIATIVE_NOT_VALID", "INITIATIVE_WRITTEN", "NOT_A_TIE", "PLAYERS_CANNOT_DRAW", "DRAWING_NOT_VALID", "NOT_YOUR_DRAWING", "NO_FOG", "NOT_IN_PIECES", "AREA_NOT_VALID", "NOTHING_TO_SEE", "READER_NOT_FOUND", "WALL_NOT_VALID", "WALL_NOT_FOUND", "TOO_MANY_THINGS" ]
       },
       "TabletopProblemResponse" : {
         "type" : "object",
@@ -12970,6 +14671,121 @@
           }
         },
         "required" : [ "done" ]
+      },
+      "TieBackstageView" : {
+        "type" : "object",
+        "properties" : {
+          "readers" : {
+            "$ref" : "#/components/schemas/ReadersView"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "To send back when it is edited"
+          }
+        },
+        "required" : [ "readers", "version" ]
+      },
+      "TieEndView" : {
+        "type" : "object",
+        "description" : "Either a page or the character of somebody",
+        "properties" : {
+          "character" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "page" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "TieGoneMessage" : {
+        "type" : "object",
+        "description" : "It has been deleted, or it is not for whoever receives this any more",
+        "properties" : {
+          "tie" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "TIE_GONE"
+          }
+        },
+        "required" : [ "tie", "type" ]
+      },
+      "TieKind" : {
+        "type" : "string",
+        "enum" : [ "FAMILY", "COMMAND", "DEBT", "FRIENDSHIP", "ENMITY", "WHERE", "STORY" ]
+      },
+      "TieMessage" : {
+        "type" : "object",
+        "properties" : {
+          "tie" : {
+            "$ref" : "#/components/schemas/TieView"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "TIE"
+          }
+        },
+        "required" : [ "tie", "type" ]
+      },
+      "TieView" : {
+        "type" : "object",
+        "description" : "What something has to do with something else",
+        "properties" : {
+          "aside" : {
+            "type" : "boolean",
+            "description" : "Not everybody at the table knows about it"
+          },
+          "back" : {
+            "type" : "string",
+            "description" : "How it reads the other way round. Missing when it reads the same"
+          },
+          "backstage" : {
+            "$ref" : "#/components/schemas/TieBackstageView",
+            "description" : "Only for who can change it"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/TieEndView"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/TieKind"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/TieEndView"
+          },
+          "words" : {
+            "type" : "string",
+            "description" : "How it reads from the first one to the second one"
+          }
+        },
+        "required" : [ "aside", "from", "id", "kind", "to", "words" ]
+      },
+      "TiesResponse" : {
+        "type" : "object",
+        "properties" : {
+          "mentions" : {
+            "type" : "array",
+            "description" : "Where a page comes out in another one",
+            "items" : {
+              "$ref" : "#/components/schemas/MentionResponse"
+            }
+          },
+          "ties" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TieView"
+            }
+          }
+        },
+        "required" : [ "mentions", "ties" ]
       },
       "TokenGoneMessage" : {
         "type" : "object",
@@ -13274,6 +15090,36 @@
         },
         "required" : [ "key", "level", "name", "text" ]
       },
+      "TravelRequest" : {
+        "type" : "object",
+        "properties" : {
+          "by" : {
+            "type" : "array",
+            "description" : "The routes to take, in order. Without any, it goes straight there",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          },
+          "place" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "One of the places of this map. Without it, somewhere without a name"
+          },
+          "x" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Only when it is not a place"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Only when it is not a place"
+          }
+        }
+      },
       "TurnTokenCommand" : {
         "type" : "object",
         "properties" : {
@@ -13295,6 +15141,28 @@
           }
         },
         "required" : [ "rotation", "token", "type", "version" ]
+      },
+      "UncoverCommand" : {
+        "type" : "object",
+        "description" : "Open a part of the fog by hand. Only the DM",
+        "properties" : {
+          "area" : {
+            "type" : "string",
+            "description" : "Some of the cells of the mesh, row after row: how many are out, how many are in, how many are out again... Each number goes in groups of 7 bits, the lowest ones first, with the highest bit of the byte on while there are more, and all of it in base 64",
+            "maxLength" : 60000,
+            "minLength" : 0
+          },
+          "only" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Only for this player. Without it, for everybody"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "UNCOVER"
+          }
+        },
+        "required" : [ "area", "type" ]
       },
       "UndoBlowsCommand" : {
         "type" : "object",
@@ -13368,6 +15236,91 @@
           }
         },
         "required" : [ "per", "times" ]
+      },
+      "WallView" : {
+        "type" : "object",
+        "description" : "Nobody sees through it. Its two ends are in pixels of the image",
+        "properties" : {
+          "door" : {
+            "type" : "boolean",
+            "description" : "It can be open"
+          },
+          "fromX" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "fromY" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it, so repeating it is safe"
+          },
+          "open" : {
+            "type" : "boolean"
+          },
+          "toX" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "toY" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "door", "fromX", "fromY", "id", "open", "toX", "toY" ]
+      },
+      "WallsGoneMessage" : {
+        "type" : "object",
+        "properties" : {
+          "map" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "stamp" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "WALLS_GONE"
+          },
+          "walls" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        },
+        "required" : [ "map", "stamp", "type", "walls" ]
+      },
+      "WallsMessage" : {
+        "type" : "object",
+        "description" : "There are new walls, or a door has been opened or closed. Only the DM gets it",
+        "properties" : {
+          "map" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "stamp" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "WALLS"
+          },
+          "walls" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WallView"
+            }
+          }
+        },
+        "required" : [ "map", "stamp", "type", "walls" ]
       },
       "Way" : {
         "type" : "string",
@@ -13493,6 +15446,158 @@
         },
         "required" : [ "type", "wounds" ]
       },
+      "WorldMapCreatedResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "id" ]
+      },
+      "WorldMapGoneMessage" : {
+        "type" : "object",
+        "description" : "It has been deleted, or whoever receives this cannot see it any more",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "WORLD_MAP_GONE"
+          }
+        },
+        "required" : [ "id", "type" ]
+      },
+      "WorldMapMessage" : {
+        "type" : "object",
+        "description" : "Something is different in a map of the world. Only what is new or different comes, as it is now for whoever receives it",
+        "properties" : {
+          "banner" : {
+            "$ref" : "#/components/schemas/BannerView",
+            "description" : "Missing when the group is where it was"
+          },
+          "bannerGone" : {
+            "type" : "boolean",
+            "description" : "The group is not on this map any more"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "map" : {
+            "$ref" : "#/components/schemas/WorldMapView",
+            "description" : "Missing when the map itself is the same. When it is new, it always comes"
+          },
+          "pins" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PinView"
+            }
+          },
+          "pinsGone" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "routes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RouteView"
+            }
+          },
+          "routesGone" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "WORLD_MAP"
+          },
+          "way" : {
+            "type" : "array",
+            "description" : "By where the group has come. An x, its y, the next x...",
+            "items" : {
+              "type" : "number",
+              "format" : "double"
+            }
+          }
+        },
+        "required" : [ "bannerGone", "id", "pins", "pinsGone", "routes", "routesGone", "type", "way" ]
+      },
+      "WorldMapRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "place" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The page of the place that this map is of. Without one, it is a bigger map"
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "WorldMapView" : {
+        "type" : "object",
+        "description" : "A map to know where things are. What is on it comes next to it",
+        "properties" : {
+          "height" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "image" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "A player only gets it whole when there is no fog"
+          },
+          "kilometres" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "How many there are from its left side to its right side. Missing when nobody has said it"
+          },
+          "lands" : {
+            "$ref" : "#/components/schemas/LandsView",
+            "description" : "Missing when nothing covers it"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "place" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The page of the place that this map is of. Missing when it is not one that they know"
+          },
+          "shown" : {
+            "type" : "boolean",
+            "description" : "The players can see it"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "To send back when it is edited"
+          },
+          "width" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "height", "id", "image", "name", "shown", "version", "width" ]
+      },
       "Wounds" : {
         "type" : "string",
         "enum" : [ "UNHURT", "HURT", "BLOODIED", "ALMOST_DOWN", "DOWN" ]
@@ -13595,6 +15700,11 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "darkvision" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "How many metres it sees without any light. Without it, none"
+          },
           "initiativeBonus" : {
             "type" : "integer",
             "format" : "int32"
@@ -13649,6 +15759,34 @@
           }
         },
         "required" : [ "cue", "text", "title", "version" ]
+      },
+      "WriteTieRequest" : {
+        "type" : "object",
+        "properties" : {
+          "back" : {
+            "type" : "string",
+            "description" : "Empty when it reads the same from both sides",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/TieKind"
+          },
+          "readers" : {
+            "$ref" : "#/components/schemas/ReadersView",
+            "description" : "A player can only choose between everybody and nobody but the DM"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "words" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "back", "kind", "readers", "version", "words" ]
       },
       "WrittenSheetView" : {
         "type" : "object",

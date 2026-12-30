@@ -21,9 +21,11 @@ import { CONDITIONS } from '../../../shared/health/conditions';
 import { healthOf, partOf, toneOf } from '../../../shared/health/health';
 import { LETTERS } from '../geometry/drawing';
 import { freePlace, next, Place, snap, squareAt, Taken } from '../../../shared/geometry/grid';
+import { seenBy } from '../fog';
 import { INKS } from '../inks';
 import { Margins } from '../scene/eye';
 import { Dress, Stage } from '../scene/stage';
+import { Cover } from '../scene/veil';
 import { Drawings } from '../../../shared/medal/drawings';
 import { Table } from '../table';
 import { OpenMap } from '../table-state';
@@ -32,6 +34,8 @@ import { Tools } from '../tools';
 import { type Pick } from '../panels/bag-panel';
 import { Actions, Measured, TAP } from './actions';
 import { Captions, Room } from './captions';
+import { Doors } from './doors';
+import { FogActions } from './fog-actions';
 import { Action, Gestures } from './gestures';
 import { tableImages } from './table-images';
 
@@ -62,7 +66,7 @@ const DRESS: Dress = {
 /** The map, with everything that can be done on it. */
 @Component({
   selector: 'app-board',
-  imports: [Captions],
+  imports: [Captions, Doors],
   templateUrl: './board.html',
   styleUrl: './board.scss',
   host: { '[class.tilted]': 'tools.tilted()' },
@@ -78,16 +82,33 @@ export class Board {
   private readonly aroundPage = viewChild.required<ElementRef<HTMLElement>>('aroundPage');
   private readonly aroundTable = viewChild.required<ElementRef<HTMLElement>>('aroundTable');
   private readonly captions = viewChild.required(Captions);
+  private readonly doors = viewChild(Doors);
   private readonly words = viewChild<ElementRef<HTMLInputElement>>('words');
 
   protected readonly stage = signal<Stage | undefined>(undefined);
   private actions?: Actions;
+  private fog?: FogActions;
   private gestures?: Gestures;
   private closed = false;
 
   /** Without a graphics card that can draw it, or if the browser does not let use it. */
   protected readonly cannotDraw = signal(false);
   protected readonly picture = signal<'coming' | 'here' | 'lost'>('coming');
+  /** What covers the map. The DM can look at it as one of the players does. */
+  private readonly cover = computed<Cover | undefined>(() => {
+    const [fog, through] = [this.table.fog(), this.table.dm()];
+    if (!fog) {
+      return undefined;
+    }
+    const { clear, dim } = through ? seenBy(fog, this.tools.fogFor()) : fog;
+    const stroke = this.tools.fogStroke();
+    if (!stroke) {
+      return { clear, dim, through };
+    }
+    return this.tools.fogOpens()
+      ? { clear: clear.with(stroke), dim: dim.without(stroke), through }
+      : { clear: clear.without(stroke), dim: dim.without(stroke), through };
+  });
   protected readonly measured = signal<Measured | undefined>(undefined);
   /** Where a text is being written. */
   protected readonly writing = signal<Place | undefined>(undefined);
@@ -98,6 +119,10 @@ export class Board {
   private shows = 0;
 
   protected readonly tokens = computed(() => [...this.table.tokens().values()]);
+  /** The doors are only in the way while they matter. */
+  protected readonly withDoors = computed(
+    () => this.table.dm() && (!!this.table.fog()?.backstage?.eyes || this.tools.tool() === 'wall'),
+  );
   protected readonly map = computed<OpenMap | undefined>(() => {
     const [map, trial] = [this.table.map(), this.tools.trial()];
     return map && trial ? { ...map, grid: trial } : map;
@@ -105,7 +130,10 @@ export class Board {
 
   /** With what, and where. What is half done with one tool or on one map does not go on with another. */
   private readonly doing = computed(() =>
-    [this.tools.tool(), this.tools.kind(), this.tools.marking(), this.table.map()?.id].join(' '),
+    [
+      ...[this.tools.tool(), this.tools.kind(), this.tools.marking(), this.table.map()?.id],
+      ...[this.tools.fogShape(), this.tools.fogOpens(), this.tools.fogFor(), this.tools.wallWork()],
+    ].join(' '),
   );
   private begun = '';
 
@@ -128,9 +156,14 @@ export class Board {
       this.tries();
       const [stage, map] = [this.stage(), this.map()];
       if (stage) {
-        void this.show(stage, map);
+        void untracked(() => this.show(stage, map));
       }
     });
+    effect(() => {
+      const [stage, cover] = [this.stage(), this.cover()];
+      stage?.cover(cover).catch(() => this.picture.set('lost'));
+    });
+    effect(() => this.stage()?.setWalls(this.table.walls()));
     effect(() => {
       const [drawings, me] = [this.table.drawings(), this.table.me()];
       this.stage()?.setDrawings(drawings, (id) => drawings.get(id)?.author === me);
@@ -221,7 +254,9 @@ export class Board {
       this.showAll();
     } else if (key === 'Enter' && this.actions?.unfinished) {
       this.actions.finish();
-    } else if (key === 'Escape' && (this.actions?.unfinished || this.table.mine())) {
+    } else if (key === 'Enter' && this.fog?.unfinished) {
+      this.fog.finish();
+    } else if (key === 'Escape' && (this.isHalfDone() || this.table.mine())) {
       this.forget();
     } else if (key === 'Escape' && chosen) {
       this.tools.choose();
@@ -234,6 +269,10 @@ export class Board {
       return false;
     }
     return true;
+  }
+
+  private isHalfDone(): boolean {
+    return !!this.actions?.unfinished || !!this.fog?.unfinished;
   }
 
   focus(): void {
@@ -262,11 +301,18 @@ export class Board {
       this.square(token),
       owner && `de ${this.table.nameOf(owner)}`,
       token.hidden && 'oculta',
+      this.isCovered(token) && 'bajo la niebla',
       token.id === this.combat.playing()?.id && 'le toca',
       by && `en la mano de ${this.table.nameOf(by)}`,
     ]
       .filter(Boolean)
       .join(', ');
+  }
+
+  /** Only the DM has something to say about what the others do not see. */
+  private isCovered({ x, y, creature: { owner } }: TokenView): boolean {
+    const cover = this.cover();
+    return !!cover?.through && !owner && !cover.clear.has(x, y);
   }
 
   protected write(words: string): void {
@@ -299,7 +345,7 @@ export class Board {
     try {
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const outline = (name: string) => this.drawings.load().then((all) => all[name]);
-      stage = new Stage(canvas, { ...tableImages, outline }, still);
+      stage = new Stage(canvas, { ...tableImages(this.table.campaign), outline }, still);
     } catch {
       this.cannotDraw.set(true);
       return;
@@ -315,6 +361,7 @@ export class Board {
     });
     stage.drawn = () => {
       this.captions().follow();
+      this.doors()?.follow();
       this.placeWords();
     };
     this.actions = new Actions({
@@ -323,6 +370,10 @@ export class Board {
       measured: (what) => this.measured.set(what),
       push: (at) => this.push(at),
       write: (at) => this.writing.set(at),
+    });
+    this.fog = new FogActions({
+      ...{ stage, table: this.table, tools: this.tools },
+      grid: () => this.map()!.grid,
     });
     this.gestures = new Gestures(surface, {
       begin: (at, event) => this.begin(at, event),
@@ -345,7 +396,7 @@ export class Board {
       watcher.disconnect();
       this.gestures?.close();
       this.stage.set(undefined);
-      this.actions = this.gestures = undefined;
+      this.actions = this.fog = this.gestures = undefined;
       stage.dispose();
       canvas.remove();
       this.stop = () => undefined;
@@ -359,7 +410,7 @@ export class Board {
     const show = ++this.shows;
     this.picture.set('coming');
     try {
-      await stage.open(map);
+      await stage.open(map, this.cover());
       if (show === this.shows) {
         this.picture.set('here');
       }
@@ -450,6 +501,10 @@ export class Board {
         return actions.rule(at);
       case 'point':
         return actions.point(at);
+      case 'fog':
+        return this.table.fog() ? this.fog!.paint(at, event) : this.gestures!.panning(at);
+      case 'wall':
+        return this.fog!.build(at, event);
       default:
         return this.moving(at, this.stage()!.tokenAt(at));
     }
@@ -523,12 +578,15 @@ export class Board {
       stage.mark(this.actions.drawingAt(at));
     } else if (tool === 'draw') {
       this.actions.aim(at);
+    } else if (tool === 'fog' || tool === 'wall') {
+      this.fog?.aim(at);
     }
   }
 
   private forget(): void {
     this.gestures?.cancel();
     this.actions?.forget();
+    this.fog?.forget();
     this.writing.set(undefined);
     this.leave();
   }
@@ -539,7 +597,7 @@ export class Board {
     const map = this.map();
     if (chosen && map && this.table.obeys(chosen)) {
       const place = this.inside(next(map.grid, chosen, chosen.creature.size, x, y));
-      this.table.move(chosen.id, place);
+      void this.table.move(chosen.id, place);
       this.look(({ eye }) => eye.show(place));
     } else {
       const { x: mx, y: my } = this.middle();
