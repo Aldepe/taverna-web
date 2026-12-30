@@ -10,9 +10,10 @@ const TILTED = 'table-tilted';
 const QUIET = 'table-quiet';
 const MARGIN = 'table-margin';
 
-/** What there can be next to the map. The players only have the rules. */
-export type MarginPart = 'script' | 'sheet' | 'rules';
-const PARTS: readonly MarginPart[] = ['script', 'sheet', 'rules'];
+/** What there can be next to the map. Only the DM has a script. */
+export type MarginPart = 'script' | 'sheet' | 'rolls' | 'rules';
+const PARTS: readonly MarginPart[] = ['script', 'sheet', 'rolls', 'rules'];
+const CLOSED = 'closed';
 
 /** What this person is using. The server does not need to know any of it. */
 @Injectable()
@@ -58,7 +59,7 @@ export class Tools {
   /** What is open in the margin, next to the map. */
   readonly margin = signal(rememberedPart());
   /** What was open in it the last time, to go back to it. */
-  private lastPart: MarginPart = this.margin() ?? 'script';
+  private lastPart?: MarginPart = this.margin();
 
   use(tool: Tool): void {
     if (tool === 'draw' && !this.table.canDraw()) {
@@ -107,7 +108,15 @@ export class Tools {
     if (this.margin()) {
       this.closeMargin();
     } else {
-      this.openMargin(this.lastPart);
+      this.openMargin(this.lastPart ?? (this.table.dm() ? 'script' : 'sheet'));
+    }
+  }
+
+  /** Until somebody closes it for the first time, whoever has a sheet has it at hand. */
+  offerMargin(part: MarginPart): void {
+    if (!this.margin() && !hasChosenPart()) {
+      this.lastPart = part;
+      this.margin.set(part);
     }
   }
 
@@ -133,13 +142,13 @@ function rememberedPart(): MarginPart | undefined {
   }
 }
 
+function hasChosenPart(): boolean {
+  return isRemembered(MARGIN);
+}
+
 function rememberPart(part?: MarginPart): void {
   try {
-    if (part) {
-      localStorage.setItem(MARGIN, part);
-    } else {
-      localStorage.removeItem(MARGIN);
-    }
+    localStorage.setItem(MARGIN, part ?? CLOSED);
   } catch {
     // It lasts until the page is closed.
   }

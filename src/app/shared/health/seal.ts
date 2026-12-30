@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { Condition } from '../../../core/api/models';
+import { Condition } from '../../core/api/models';
 import { CONDITIONS } from './conditions';
 
 /** The wax seal of a state. The exhaustion says its level. */

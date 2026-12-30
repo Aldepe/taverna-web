@@ -1,11 +1,5 @@
-import {
-  CombatView,
-  DrawingView,
-  GridView,
-  MapResponse,
-  TableMessage,
-  TokenView,
-} from '../../core/api/models';
+import { CombatView, DrawingView, GridView, MapResponse, TokenView } from '../../core/api/models';
+import { MapMessage } from '../../core/live/live';
 
 export interface OpenMap {
   id: string;
@@ -55,7 +49,7 @@ export function opened({ tokens, drawings, stamp, combat, ...map }: MapResponse)
 }
 
 /** The table after hearing something. What is about another map, or was already in here, changes nothing. */
-export function after(state: TableState, message: TableMessage): TableState {
+export function after(state: TableState, message: MapMessage): TableState {
   if (message.type === 'TABLE' || message.map !== state.map?.id) {
     return state;
   }

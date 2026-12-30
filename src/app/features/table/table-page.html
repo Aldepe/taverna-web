@@ -84,8 +84,12 @@
     (wanted)="bring($event)"
     (summoned)="summon($event)"
     (ambushed)="ambushes.open($event)"
+    (saves)="strikeSeveral($event)"
+    (applied)="apply($event)"
   />
 }
+<app-dice-overlay (followed)="follow($event)" (asked)="resist($event)" />
+<app-by-hand />
 <app-bring-encounter #ambushes (brought)="ambush($event)" />
 @if (showing.held(); as held) {
   <app-held [it]="held" (put)="showing.put()" />
@@ -111,6 +115,10 @@
       <button type="button" class="quiet" (click)="showOnTheTable()">Ponerlo en la mesa</button>
       <button type="button" class="quiet" (click)="table.open()">Volver a la mesa</button>
     </div>
+  }
+  <!-- The initiative asks in the same place, and it goes first. -->
+  @if (!combat.waiting().length) {
+    <app-asked />
   }
   <p class="notice" role="status" [class.gone]="!notice()">{{ notice() }}</p>
 </div>

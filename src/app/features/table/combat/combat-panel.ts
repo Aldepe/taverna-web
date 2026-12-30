@@ -1,7 +1,7 @@
 import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { HealthShown, TokenView } from '../../../core/api/models';
 import { Creatures } from '../creature/creatures';
-import { SHOWN } from '../creature/health';
+import { SHOWN } from '../../../shared/health/health';
 import { Portrait } from '../../../shared/codex/portrait';
 import { Panel } from '../panels/panel';
 import { Table } from '../table';

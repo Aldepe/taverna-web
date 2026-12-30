@@ -1,4 +1,4 @@
-import { Condition } from '../../../core/api/models';
+import { Condition } from '../../core/api/models';
 
 /** What is known of a state: its name, what it does, and the seal that it leaves on whoever suffers it. */
 export interface About {

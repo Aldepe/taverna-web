@@ -12,12 +12,13 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TableMessage, TokenView } from '../../../core/api/models';
+import { TokenView } from '../../../core/api/models';
+import { MapMessage } from '../../../core/live/live';
 import { newId } from '../../../core/new-id';
 import { Theme } from '../../../core/theme/theme';
 import { Combat } from '../combat/combat';
-import { CONDITIONS } from '../creature/conditions';
-import { healthOf, partOf, toneOf } from '../creature/health';
+import { CONDITIONS } from '../../../shared/health/conditions';
+import { healthOf, partOf, toneOf } from '../../../shared/health/health';
 import { LETTERS } from '../geometry/drawing';
 import { freePlace, next, Place, snap, squareAt, Taken } from '../../../shared/geometry/grid';
 import { INKS } from '../inks';
@@ -561,7 +562,7 @@ export class Board {
   }
 
   /** For whoever listens to the table instead of looking at it. */
-  private tell(news: TableMessage): void {
+  private tell(news: MapMessage): void {
     switch (news.type) {
       case 'POINTED':
         this.stage()?.point(news, colourOf(news.by));

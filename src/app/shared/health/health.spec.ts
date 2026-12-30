@@ -1,5 +1,5 @@
-import { CreatureView } from '../../../core/api/models';
-import { pretendToken } from '../../../../testing/pretend-token';
+import { CreatureView } from '../../core/api/models';
+import { pretendToken } from '../../../testing/pretend-token';
 import { healthOf, partOf } from './health';
 
 const { creature } = pretendToken('goblin', 'Trasgo', { points: 5, most: 20 });

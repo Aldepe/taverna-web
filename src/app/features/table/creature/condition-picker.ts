@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Condition, TokenView } from '../../../core/api/models';
 import { Combat } from '../combat/combat';
-import { ALL_CONDITIONS, CONDITIONS, MOST_TIRED } from './conditions';
+import { ALL_CONDITIONS, CONDITIONS, MOST_TIRED } from '../../../shared/health/conditions';
 import { Creatures } from './creatures';
 
 /** How long a state can last, in turns of whoever suffers it. */

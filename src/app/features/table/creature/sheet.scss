@@ -61,6 +61,11 @@ input {
 .name,
 .line {
   border-bottom: 2px dashed var(--gold);
+
+  // It comes from a sheet, and it is changed there.
+  &:read-only {
+    border-bottom-color: transparent;
+  }
 }
 
 .name {

@@ -124,14 +124,12 @@ async function sit({
     },
     async margin(part: string) {
       if (!find('app-margin')) {
-        await web.press(dm ? 'Margen' : 'Consultar las reglas');
+        await web.press('Margen');
       }
-      if (dm) {
-        all('app-margin .parts button')
-          .find((each) => each.textContent.trim() === part)!
-          .click();
-        await web.settle();
-      }
+      all('app-margin .parts button')
+        .find((each) => each.textContent.trim() === part)!
+        .click();
+      await web.settle();
     },
     async look(words: string) {
       const box = find<HTMLInputElement>('app-look-up input[type=search]');
@@ -255,12 +253,12 @@ describe('the sheet in the margin', () => {
 });
 
 describe('looking something up at the table', () => {
-  it('is all that the players have, and they do not find the monsters', async () => {
+  it('is also for the players, but they do not find the monsters', async () => {
     const web = await sit({ me: 'jon' });
-    await web.margin('');
+    await web.margin('Consultar');
 
     expect(web.all('app-look-up .shelves button').map((it) => it.title)).toEqual([
-      ...['Conjuros', 'Equipo y objetos', 'Reglas'],
+      ...['Clases y especies', 'Conjuros', 'Equipo y objetos', 'Reglas'],
     ]);
     await web.look('volar');
     await web.click('app-look-up .rows button');

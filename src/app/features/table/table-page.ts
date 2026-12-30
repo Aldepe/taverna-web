@@ -1,9 +1,14 @@
 import { Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
+import { HeroRequestView, RollView } from '../../core/api/models';
 import { Live } from '../../core/live/live';
 import { explain } from '../../core/problems/problems';
 import { GUIDE } from '../../shared/catalogue/guide';
+import { Asked } from '../../shared/dice/asked';
+import { ByHand } from '../../shared/dice/by-hand';
+import { DiceOverlay } from '../../shared/dice/dice-overlay';
+import { SAY, Trying } from '../../shared/hero/trying';
 import { Heading } from './around/heading';
 import { People } from './around/people';
 import { Toolbar, TOOLS } from './around/toolbar';
@@ -22,13 +27,19 @@ import { Ambush, BringEncounter, eachOf } from './encounter/bring-encounter';
 import { Wanted } from './margin/look-up';
 import { LookingUp } from './margin/looking-up';
 import { Margin } from './margin/margin';
-import { Combat } from './combat/combat';
+import { Blow, Combat } from './combat/combat';
 import { CombatPanel } from './combat/combat-panel';
 import { Frieze } from './combat/frieze';
 import { SeveralPanel } from './combat/several-panel';
 import { YourTurn } from './combat/your-turn';
-import { Characters } from './creature/characters';
+import { Characters } from '../../core/heroes/characters';
+import { Heroes } from '../../core/heroes/heroes';
+import { Following } from '../../core/dice/following';
+import { Rolling } from '../../core/dice/rolling';
+import { Rolls } from '../../core/dice/rolls';
+import { Waiting } from './creature/waiting';
 import { Creatures } from './creature/creatures';
+import { MonsterDice } from './creature/monster-dice';
 import { CreatureSheet } from './creature/sheet';
 import { Maps } from './maps';
 import { BagPanel, Pick } from './panels/bag-panel';
@@ -42,6 +53,8 @@ import { Tools } from './tools';
 
 /** How long the short notices are on the screen. */
 const NOTICE = 5_000;
+/** Where the map does not get too small with the margin at its side. */
+const ROOMY = '(min-width: 64rem) and (min-height: 36rem)';
 
 /** Where a campaign is played. */
 @Component({
@@ -51,13 +64,22 @@ const NOTICE = 5_000;
     ...[InkPanel, EraserPanel, BagPanel, MapsPanel, GridPanel, CreatureSheet],
     ...[Frieze, YourTurn, CombatPanel, SeveralPanel],
     ...[Cinema, HeldUp, Margin, BringEncounter],
+    ...[Asked, ByHand, DiceOverlay],
   ],
   templateUrl: './table-page.html',
   styleUrl: './table-page.scss',
   providers: [
-    ...[Live, Table, Tools, Creatures, Characters, Combat, Story, Showing],
+    ...[Live, Table, Tools, Creatures, Waiting, Combat, Story, Showing],
+    ...[Characters, Heroes, Rolls, Rolling, Following, MonsterDice],
     ...[Maps, TokenImages, CampaignInfo],
-    ...[Catalogue, Encounters, Arrivals, LookingUp],
+    ...[Catalogue, Encounters, Arrivals, LookingUp, Trying],
+    {
+      provide: SAY,
+      useFactory:
+        (table = inject(Table)) =>
+        (text: string) =>
+          table.say(text),
+    },
     // The name of a spell is not a way out of the table.
     { provide: GUIDE, useExisting: LookingUp },
   ],
@@ -79,6 +101,11 @@ export class TablePage {
   protected readonly campaign = inject(CampaignInfo);
   protected readonly showing = inject(Showing);
   private readonly arrivals = inject(Arrivals);
+  private readonly creatures = inject(Creatures);
+  private readonly dice = inject(MonsterDice);
+  private readonly trying = inject(Trying);
+  /** All of them listen from the beginning, because nobody says twice that the table is open. */
+  private readonly heroes = inject(Heroes);
   private readonly board = viewChild(Board);
   /** While there is a scene, the script is the only way that the DM has to go on. */
   protected readonly hasMargin = computed(
@@ -100,6 +127,13 @@ export class TablePage {
   );
 
   constructor() {
+    inject(Rolls);
+    effect(() => {
+      const hasTheirs = this.table.ready() && !this.table.dm() && this.heroes.mine().length;
+      if (hasTheirs && matchMedia(ROOMY).matches) {
+        untracked(() => this.tools.offerMargin('sheet'));
+      }
+    });
     const title = inject(Title);
     effect(() => {
       const turn = this.combat.isMyTurn() ? '● Te toca · ' : '';
@@ -113,6 +147,41 @@ export class TablePage {
         onCleanup(() => clearTimeout(gone));
       }
     });
+  }
+
+  // The dice
+
+  protected follow(roll: RollView): void {
+    void this.trying.to(this.dice.follow(roll));
+  }
+
+  /** What has been rolled can be resisted, and the DM says by whom. */
+  protected resist({ id, against, total = 0, label = '', pieces }: RollView): void {
+    this.strikeSeveral({
+      label,
+      save: against && { key: against.save, difficulty: against.difficulty },
+      damage: { amount: total, type: pieces?.[0]?.type, half: !!against?.half, roll: id },
+    });
+  }
+
+  protected strikeSeveral(blow: Blow): void {
+    if (this.tools.panel() !== 'several') {
+      this.tools.toggle('several');
+    }
+    this.combat.blow.set(blow);
+  }
+
+  /** Whoever has not resisted it gets all of it. The others, half of it or nothing. */
+  protected async apply({ id, whole }: HeroRequestView): Promise<void> {
+    const { damage, asked = [] } = whole ?? {};
+    const there = this.table.tokens();
+    const targets = asked.flatMap(({ token, passed }) =>
+      token && there.has(token) && (!passed || damage?.half) ? [{ token, half: !!passed }] : [],
+    );
+    if (damage && targets.length) {
+      await this.creatures.strike('HURT', damage.amount, targets);
+    }
+    await this.trying.to(this.heroes.close(id));
   }
 
   protected put(what: Pick): void {

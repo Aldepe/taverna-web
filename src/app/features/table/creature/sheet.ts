@@ -8,6 +8,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { HealthShown, TokenView } from '../../../core/api/models';
+import { Heroes } from '../../../core/heroes/heroes';
+import { classesOf } from '../../../core/heroes/words';
 import { newId } from '../../../core/new-id';
 import { Icon } from '../../../shared/codex/icon';
 import { Combat } from '../combat/combat';
@@ -17,13 +19,13 @@ import { TokenImages } from '../token-images';
 import { nextName, SIZES, takenBy, twinOf } from '../token-look';
 import { Tools } from '../tools';
 import { ConditionPicker } from './condition-picker';
-import { CONDITIONS } from './conditions';
+import { CONDITIONS } from '../../../shared/health/conditions';
 import { Creatures, Look, Numbers, numbersOf } from './creatures';
-import { healthOf, partOf, SHOWN } from './health';
-import { Life } from './life';
+import { healthOf, partOf, SHOWN } from '../../../shared/health/health';
+import { Life } from '../../../shared/health/life';
 import { Portrait } from '../../../shared/codex/portrait';
-import { Seal } from './seal';
-import { Strike } from './strike';
+import { Seal } from '../../../shared/health/seal';
+import { Strike } from '../../../shared/health/strike';
 
 const EIGHTH = 45;
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
@@ -43,6 +45,9 @@ export class CreatureSheet {
   protected readonly creatures = inject(Creatures);
   protected readonly images = inject(TokenImages);
 
+  private readonly heroes = inject(Heroes);
+
+  protected readonly classesOf = classesOf;
   protected readonly sizes = SIZES;
   protected readonly shown = SHOWN;
   protected readonly conditions = CONDITIONS;
@@ -61,6 +66,8 @@ export class CreatureSheet {
     return creature && partOf(creature);
   });
   protected readonly numbers = computed(() => numbersOf(this.token()?.creature));
+  /** The numbers of a character come from their sheet, so here they can only be read. */
+  protected readonly hero = computed(() => this.heroes.of(this.token()?.creature.id ?? ''));
   private readonly name = viewChild<ElementRef<HTMLInputElement>>('name');
 
   constructor() {

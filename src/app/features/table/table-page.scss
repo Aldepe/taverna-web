@@ -43,8 +43,8 @@
   }
 }
 
-// The DM has more tools, and in a phone they need two rows.
-:host(.dm) {
+// In a phone, the tools need two rows.
+:host {
   @media (max-width: 33rem) {
     --bottom: 7.5rem;
   }
@@ -128,6 +128,12 @@ app-toolbar,
 app-people,
 app-view-rail {
   animation: arrive 0.5s 0.15s backwards;
+}
+
+// Over the map, and also over a scene, but not over what somebody is reading.
+app-dice-overlay {
+  z-index: 10;
+  inset: var(--over) 0 var(--sheet) var(--margin);
 }
 
 .empty {
