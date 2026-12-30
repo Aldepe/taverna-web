@@ -31,7 +31,10 @@ export type Question = Omit<LookInCatalogue$Params, 'campaign'>;
 export type Named = Pick<EntryRowView, 'id' | 'kind' | 'name'>;
 
 /** When two of them have the same name, a text usually means the first one. */
-const FOUND_BY_NAME: readonly EntryKind[] = ['SPELL', 'MAGIC_ITEM', 'EQUIPMENT', 'RULE'];
+const FOUND_BY_NAME: readonly EntryKind[] = [
+  ...(['SPELL', 'MAGIC_ITEM', 'EQUIPMENT', 'RULE'] as const),
+  ...(['FEAT', 'SUBCLASS', 'CLASS', 'SPECIES', 'BACKGROUND'] as const),
+];
 
 const lower = (name: string) => name.toLocaleLowerCase('es');
 
@@ -72,6 +75,14 @@ export class Catalogue {
   /** Whether it was asked for and there is no such thing for this person. */
   isLost(id: string): boolean {
     return this.lost().has(id);
+  }
+
+  /** The same, for whoever cannot go on without it. */
+  async read(id: string | undefined): Promise<EntryView | undefined> {
+    if (id && !this.entry(id)) {
+      await this.ask(id);
+    }
+    return id ? this.entry(id) : undefined;
   }
 
   /** Asks for it if it is not here. */

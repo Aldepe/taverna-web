@@ -1,6 +1,14 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { AbilitiesView } from '../../core/api/models';
 import { ABILITIES, modifier, signed } from '../../core/catalogue/words';
+import { AbilityKey } from '../../core/heroes/words';
+
+/** What somebody has touched to roll it. */
+export interface Rolled {
+  kind: 'ABILITY' | 'SAVE';
+  key: AbilityKey;
+  bonus: number;
+}
 
 /** The six abilities of somebody, with what is added to a die for each one and to save themselves. */
 @Component({
@@ -14,17 +22,37 @@ import { ABILITIES, modifier, signed } from '../../core/catalogue/words';
             ><span class="spoken">{{ it.name }}</span></span
           >
           <b>{{ it.score }}</b>
-          <span class="modifier">{{ signed(it.modifier) }}</span>
-          <span class="save"
-            ><span aria-hidden="true">salv. </span><span class="spoken">salvación </span
-            >{{ signed(it.save) }}</span
-          >
+          @if (rolls()) {
+            <button
+              type="button"
+              class="modifier"
+              [attr.aria-label]="'Tirar ' + it.name + ', ' + signed(it.modifier)"
+              (click)="rolled.emit({ kind: 'ABILITY', key: it.key, bonus: it.modifier })"
+            >
+              {{ signed(it.modifier) }}
+            </button>
+            <button
+              type="button"
+              class="save"
+              [attr.aria-label]="'Tirar salvación de ' + it.name + ', ' + signed(it.save)"
+              (click)="rolled.emit({ kind: 'SAVE', key: it.key, bonus: it.save })"
+            >
+              salv. {{ signed(it.save) }}
+            </button>
+          } @else {
+            <span class="modifier">{{ signed(it.modifier) }}</span>
+            <span class="save"
+              ><span aria-hidden="true">salv. </span><span class="spoken">salvación </span
+              >{{ signed(it.save) }}</span
+            >
+          }
         </li>
       }
     </ul>
   `,
   styles: `
     @use './sheet' as *;
+    @use '../hero/hero' as hero;
 
     :host {
       display: block;
@@ -38,16 +66,26 @@ import { ABILITIES, modifier, signed } from '../../core/catalogue/words';
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
+
+    button {
+      @include hero.bare;
+
+      justify-content: center;
+    }
   `,
 })
 export class Scores {
   readonly of = input.required<AbilitiesView>();
+  /** At the table, touching one of them rolls it. */
+  readonly rolls = input(false);
+  readonly rolled = output<Rolled>();
 
   protected readonly signed = signed;
   protected readonly all = computed(() =>
     ABILITIES.map(([ability, short, name]) => {
       const { score, save } = this.of()[ability];
-      return { short, name, score, save, modifier: modifier(score) };
+      const key = ability.toUpperCase() as AbilityKey;
+      return { key, short, name, score, save, modifier: modifier(score) };
     }),
   );
 }

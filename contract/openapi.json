@@ -40,6 +40,65 @@
         "tags" : [ "account" ]
       }
     },
+    "/api/v1/account/dice" : {
+      "get" : {
+        "operationId" : "getDice",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiceResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiceProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "The colour of the dice of whoever asks",
+        "tags" : [ "dice" ]
+      },
+      "put" : {
+        "operationId" : "chooseDice",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DiceResponse"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiceProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "Change it. The others see it from the next roll",
+        "tags" : [ "dice" ]
+      }
+    },
     "/api/v1/account/name" : {
       "put" : {
         "operationId" : "changeName",
@@ -321,9 +380,9 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "MONSTER", "SPELL", "EQUIPMENT", "MAGIC_ITEM", "RULE" ]
+              "enum" : [ "MONSTER", "SPELL", "EQUIPMENT", "MAGIC_ITEM", "RULE", "CLASS", "SUBCLASS", "SPECIES", "BACKGROUND", "FEAT" ]
             },
-            "maxItems" : 5,
+            "maxItems" : 10,
             "minItems" : 1,
             "uniqueItems" : true
           }
@@ -390,7 +449,26 @@
             "enum" : [ "BARD", "CLERIC", "DRUID", "PALADIN", "RANGER", "SORCERER", "WARLOCK", "WIZARD" ]
           }
         }, {
-          "description" : "Only the ones that whoever asks has written",
+          "description" : "Only the published ones in this language, and what the DM has written",
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "SPANISH", "ENGLISH" ]
+          }
+        }, {
+          "description" : "Only the published ones of the rules of this year, and what the DM has written",
+          "in" : "query",
+          "name" : "ruleset",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 10,
+            "minLength" : 0
+          }
+        }, {
+          "description" : "Only the ones that the DM has written",
           "in" : "query",
           "name" : "own",
           "required" : false,
@@ -435,6 +513,121 @@
         },
         "summary" : "What there is in the catalogue. The monsters are only for the DM: the players do not find them",
         "tags" : [ "catalogue" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/catalogue/books" : {
+      "get" : {
+        "operationId" : "listBooks",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/BookResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is nothing like that for whoever is asking"
+          }
+        },
+        "summary" : "The books with an open licence. A player only sees the ones that their DM has chosen",
+        "tags" : [ "books" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/catalogue/books/{book}" : {
+      "delete" : {
+        "operationId" : "leaveBook",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "book",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is nothing like that for whoever is asking"
+          }
+        },
+        "summary" : "The DM does not want it any more. What a character already has from it stays",
+        "tags" : [ "books" ]
+      },
+      "put" : {
+        "operationId" : "chooseBook",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "book",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is nothing like that for whoever is asking"
+          }
+        },
+        "summary" : "The DM wants it in all of their campaigns. If it is not here yet, it arrives after the answer",
+        "tags" : [ "books" ]
       }
     },
     "/api/v1/campaigns/{campaign}/catalogue/sources" : {
@@ -572,10 +765,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "type" : "array",
-                  "items" : {
-                    "$ref" : "#/components/schemas/CreatureView"
-                  }
+                  "$ref" : "#/components/schemas/CharactersResponse"
                 }
               }
             },
@@ -592,7 +782,7 @@
             "description" : "A rule does not allow it"
           }
         },
-        "summary" : "The creatures that somebody plays with, also the ones that are not on any map. Only the DM",
+        "summary" : "The creatures that somebody plays with, also the ones that are on no map. Each one gets what they can see",
         "tags" : [ "characters" ]
       }
     },
@@ -632,6 +822,204 @@
           }
         },
         "summary" : "Take it out of the campaign for good, with its tokens on every map. Only the DM",
+        "tags" : [ "characters" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/characters/{character}/blows" : {
+      "post" : {
+        "operationId" : "strikeCharacter",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "character",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StrikeCharacterRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "Take points away from it, or give them back, without a map. The DM, and whoever plays with it",
+        "tags" : [ "characters" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/characters/{character}/blows/{blow}" : {
+      "delete" : {
+        "operationId" : "undoCharacterBlow",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "character",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "blow",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "As if it had not happened",
+        "tags" : [ "characters" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/characters/{character}/states/{condition}" : {
+      "delete" : {
+        "operationId" : "takeCharacterStateAway",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "character",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "condition",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "BLINDED", "CHARMED", "DEAFENED", "EXHAUSTION", "FRIGHTENED", "GRAPPLED", "INCAPACITATED", "INVISIBLE", "PARALYZED", "PETRIFIED", "POISONED", "PRONE", "RESTRAINED", "STUNNED", "UNCONSCIOUS" ]
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "It is not like that any more",
+        "tags" : [ "characters" ]
+      },
+      "put" : {
+        "operationId" : "putCharacterState",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "character",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "condition",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "BLINDED", "CHARMED", "DEAFENED", "EXHAUSTION", "FRIGHTENED", "GRAPPLED", "INCAPACITATED", "INVISIBLE", "PARALYZED", "PETRIFIED", "POISONED", "PRONE", "RESTRAINED", "STUNNED", "UNCONSCIOUS" ]
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CharacterStateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "In place of the one that there was, if it was already so",
         "tags" : [ "characters" ]
       }
     },
@@ -987,6 +1375,1025 @@
         "tags" : [ "encounters" ]
       }
     },
+    "/api/v1/campaigns/{campaign}/entries" : {
+      "post" : {
+        "operationId" : "addEntry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddEntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is nothing like that for whoever is asking"
+          }
+        },
+        "summary" : "Write something for the characters. It is in all the campaigns that this person directs. Only the DM",
+        "tags" : [ "own-entries" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/entries/{entry}" : {
+      "delete" : {
+        "operationId" : "deleteEntry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "entry",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is nothing like that for whoever is asking"
+          }
+        },
+        "summary" : "Delete it, if no character is using it",
+        "tags" : [ "own-entries" ]
+      },
+      "put" : {
+        "operationId" : "editEntry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "entry",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EditEntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is nothing like that for whoever is asking"
+          }
+        },
+        "summary" : "Write it again. The sheets that have it change with it",
+        "tags" : [ "own-entries" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/heroes" : {
+      "get" : {
+        "operationId" : "listHeroes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PartyResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such character for whoever is asking"
+          }
+        },
+        "summary" : "All the characters with a sheet. Of the ones of other players, only their class and their level",
+        "tags" : [ "heroes" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/heroes/beasts" : {
+      "get" : {
+        "operationId" : "listBeasts",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "text",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        }, {
+          "description" : "The most challenging that it can be",
+          "in" : "query",
+          "name" : "upTo",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/BeastView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such character for whoever is asking"
+          }
+        },
+        "summary" : "The animals of the books, to turn into one or to go with one",
+        "tags" : [ "hero-play" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/heroes/level" : {
+      "put" : {
+        "operationId" : "grantPartyLevel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LevelRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such character for whoever is asking"
+          }
+        },
+        "summary" : "Let the whole group go up to a level. Each player chooses what it brings. Only the DM",
+        "tags" : [ "heroes" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/heroes/reckonings" : {
+      "post" : {
+        "operationId" : "reckonHero",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BuildView"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroNumbersView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such character for whoever is asking"
+          }
+        },
+        "summary" : "What a sheet would be like with these choices. Nothing is saved: it is for whoever is making one",
+        "tags" : [ "heroes" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/heroes/{hero}" : {
+      "delete" : {
+        "operationId" : "deleteHero",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "hero",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such character for whoever is asking"
+          }
+        },
+        "summary" : "Delete a character for good, with its tokens on every map",
+        "tags" : [ "heroes" ]
+      },
+      "get" : {
+        "operationId" : "getHero",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "hero",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such character for whoever is asking"
+          }
+        },
+        "summary" : "A character, as whoever asks can see it",
+        "tags" : [ "heroes" ]
+      },
+      "put" : {
+        "operationId" : "writeHero",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "hero",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WriteHeroRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such character for whoever is asking"
+          }
+        },
+        "summary" : "Write the sheet of a character, new or not. Each player theirs, and the DM anybody's",
+        "tags" : [ "heroes" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/heroes/{hero}/casts" : {
+      "post" : {
+        "operationId" : "castSpell",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "hero",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CastSpellRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such character for whoever is asking"
+          }
+        },
+        "summary" : "Pay for a spell and roll what it says. If it needs an attack, the damage is another roll",
+        "tags" : [ "hero-play" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/heroes/{hero}/companions" : {
+      "post" : {
+        "operationId" : "bringCompanion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "hero",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CompanionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such character for whoever is asking"
+          }
+        },
+        "summary" : "Somebody goes with them. If they are on the table, it appears at their side. The players only bring animals of the books",
+        "tags" : [ "hero-play" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/heroes/{hero}/companions/{companion}" : {
+      "delete" : {
+        "operationId" : "sendCompanionAway",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "hero",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "companion",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such character for whoever is asking"
+          }
+        },
+        "summary" : "It does not go with them any more, and leaves the maps",
+        "tags" : [ "hero-play" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/heroes/{hero}/form" : {
+      "delete" : {
+        "operationId" : "comeBack",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "hero",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such character for whoever is asking"
+          }
+        },
+        "summary" : "Be themself again",
+        "tags" : [ "hero-play" ]
+      },
+      "put" : {
+        "operationId" : "turnInto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "hero",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FormRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such character for whoever is asking"
+          }
+        },
+        "summary" : "Turn into an animal. It costs one of the times that they can do it",
+        "tags" : [ "hero-play" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/heroes/{hero}/gifts" : {
+      "post" : {
+        "operationId" : "giveToHero",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "hero",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GiftRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such character for whoever is asking"
+          }
+        },
+        "summary" : "Give them some things or some coins. Whoever plays with them is told. Only the DM",
+        "tags" : [ "heroes" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/heroes/{hero}/level" : {
+      "put" : {
+        "operationId" : "grantLevel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "hero",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LevelRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such character for whoever is asking"
+          }
+        },
+        "summary" : "Let only one of them go up to a level. Only the DM",
+        "tags" : [ "heroes" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/heroes/{hero}/play" : {
+      "patch" : {
+        "operationId" : "playHero",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "hero",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlayHeroRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such character for whoever is asking"
+          }
+        },
+        "summary" : "Write down what they have spent, or give it back. What is missing stays as it was",
+        "tags" : [ "hero-play" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/heroes/{hero}/portrait" : {
+      "delete" : {
+        "operationId" : "takePortraitAway",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "hero",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such character for whoever is asking"
+          }
+        },
+        "summary" : "Go back to its drawing",
+        "tags" : [ "heroes" ]
+      },
+      "post" : {
+        "operationId" : "putPortrait",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "hero",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "image" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "image" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PortraitResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such character for whoever is asking"
+          }
+        },
+        "summary" : "Give it an image of its own, instead of a drawing",
+        "tags" : [ "heroes" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/heroes/{hero}/rests" : {
+      "post" : {
+        "operationId" : "restHero",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "hero",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RestRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such character for whoever is asking"
+          }
+        },
+        "summary" : "A short rest or a long one, with whatever comes back with it",
+        "tags" : [ "hero-play" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/heroes/{hero}/rolls" : {
+      "post" : {
+        "operationId" : "rollForHero",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "hero",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HeroRollRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such character for whoever is asking"
+          }
+        },
+        "summary" : "Roll with the numbers of their sheet",
+        "tags" : [ "hero-play" ]
+      }
+    },
     "/api/v1/campaigns/{campaign}/maps" : {
       "get" : {
         "operationId" : "listMaps",
@@ -1265,6 +2672,63 @@
         },
         "summary" : "Put them on a map, each one with their numbers: the enemies of an encounter, monsters straight from the bestiary, or somebody of the story",
         "tags" : [ "encounters" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/maps/{map}/tokens/{token}/rolls" : {
+      "post" : {
+        "operationId" : "rollForToken",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TokenRollRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "Roll for a creature without a sheet, with the numbers of whoever asks. The DM, and whoever plays with it",
+        "tags" : [ "table" ]
       }
     },
     "/api/v1/campaigns/{campaign}/monsters" : {
@@ -2508,6 +3972,377 @@
         "tags" : [ "pages" ]
       }
     },
+    "/api/v1/campaigns/{campaign}/roll-requests" : {
+      "get" : {
+        "operationId" : "listRollRequests",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/HeroRequestView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "What the DM is waiting for. A player only gets what is for their characters",
+        "tags" : [ "roll-requests" ]
+      },
+      "post" : {
+        "operationId" : "askForRolls",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AskForRollsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "Ask several to roll. The ones that nobody plays with roll at once. Only the DM",
+        "tags" : [ "roll-requests" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/roll-requests/{request}" : {
+      "delete" : {
+        "operationId" : "closeRollRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "request",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "Whoever has not rolled does not have to. Only the DM",
+        "tags" : [ "roll-requests" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/roll-requests/{request}/answers" : {
+      "post" : {
+        "operationId" : "answerRollRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "request",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnswerRollRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HeroProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "Roll what the DM has asked one of their characters for",
+        "tags" : [ "roll-requests" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/rolls" : {
+      "get" : {
+        "operationId" : "listRolls",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Only the ones that are older than this",
+          "in" : "query",
+          "name" : "before",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 50
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RollView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiceProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "What has been rolled, the newest first. Each one gets what they saw",
+        "tags" : [ "dice" ]
+      },
+      "post" : {
+        "operationId" : "rollDice",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RollDiceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RollView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiceProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "Roll some loose dice. Only the DM can do it in secret",
+        "tags" : [ "dice" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/rolls/evenings/{session}" : {
+      "get" : {
+        "operationId" : "countEvening",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "session",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TallyResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DiceProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "How each person has done with the dice of twenty in a session. Only with what everybody has seen",
+        "tags" : [ "dice" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/rolls/{roll}/portion" : {
+      "put" : {
+        "operationId" : "settleRoll",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "roll",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SettleRollRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TabletopProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "How much of what somebody has rolled gets to whoever it was against. The DM, and whoever plays with them",
+        "tags" : [ "table" ]
+      }
+    },
     "/api/v1/campaigns/{campaign}/search" : {
       "get" : {
         "operationId" : "searchStory",
@@ -3723,6 +5558,33 @@
         },
         "required" : [ "charisma", "constitution", "dexterity", "intelligence", "strength", "wisdom" ]
       },
+      "Ability" : {
+        "type" : "string",
+        "enum" : [ "STRENGTH", "DEXTERITY", "CONSTITUTION", "INTELLIGENCE", "WISDOM", "CHARISMA" ]
+      },
+      "AbilityView" : {
+        "type" : "object",
+        "properties" : {
+          "ability" : {
+            "type" : "string",
+            "enum" : [ "STRENGTH", "DEXTERITY", "CONSTITUTION", "INTELLIGENCE", "WISDOM", "CHARISMA" ]
+          },
+          "check" : {
+            "$ref" : "#/components/schemas/CheckView"
+          },
+          "modifier" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "save" : {
+            "$ref" : "#/components/schemas/CheckView"
+          },
+          "score" : {
+            "$ref" : "#/components/schemas/NumberView"
+          }
+        },
+        "required" : [ "ability", "check", "modifier", "save", "score" ]
+      },
       "AccountProblem" : {
         "type" : "string",
         "enum" : [ "WRONG_CREDENTIALS", "WRONG_PASSWORD", "INVITATION_NEEDED", "LINK_NOT_VALID", "EMAIL_TAKEN", "EMAIL_NOT_VALID", "NAME_NOT_VALID", "PASSWORD_TOO_SHORT", "PASSWORD_TOO_LONG", "PASSWORD_TOO_EASY", "MAIL_NOT_SENT" ]
@@ -3778,6 +5640,25 @@
           }
         },
         "required" : [ "id", "kind", "who" ]
+      },
+      "AddEntryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "sheet" : {
+            "$ref" : "#/components/schemas/WrittenSheetView"
+          }
+        },
+        "required" : [ "id", "name", "sheet" ]
       },
       "AddMonsterRequest" : {
         "type" : "object",
@@ -3890,6 +5771,136 @@
         },
         "required" : [ "cue", "id", "kind", "text", "title" ]
       },
+      "AdjustmentView" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "exact" : {
+            "type" : "boolean",
+            "description" : "It is exactly this, and it is not added"
+          },
+          "figure" : {
+            "$ref" : "#/components/schemas/Figure"
+          },
+          "of" : {
+            "type" : "string",
+            "description" : "Which score, which saving throw or which skill. Missing for all of them",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "why" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "amount", "exact", "figure" ]
+      },
+      "AgainstRequest" : {
+        "type" : "object",
+        "properties" : {
+          "difficulty" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "half" : {
+            "type" : "boolean"
+          },
+          "save" : {
+            "type" : "string",
+            "enum" : [ "STRENGTH", "DEXTERITY", "CONSTITUTION", "INTELLIGENCE", "WISDOM", "CHARISMA" ]
+          }
+        },
+        "required" : [ "difficulty", "half", "save" ]
+      },
+      "AgainstView" : {
+        "type" : "object",
+        "properties" : {
+          "difficulty" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "half" : {
+            "type" : "boolean",
+            "description" : "Whoever resists gets half of the damage"
+          },
+          "save" : {
+            "type" : "string",
+            "enum" : [ "STRENGTH", "DEXTERITY", "CONSTITUTION", "INTELLIGENCE", "WISDOM", "CHARISMA" ]
+          }
+        },
+        "required" : [ "difficulty", "half", "save" ]
+      },
+      "AimView" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "outcome" : {
+            "$ref" : "#/components/schemas/Outcome",
+            "description" : "Only for an attack"
+          },
+          "portion" : {
+            "$ref" : "#/components/schemas/Portion",
+            "description" : "How much of it. Only for the DM and for whoever has rolled"
+          },
+          "settled" : {
+            "type" : "boolean",
+            "description" : "Somebody has decided about the damage"
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "name", "settled", "token" ]
+      },
+      "AmountView" : {
+        "type" : "object",
+        "description" : "How much of something, said in only one of these ways",
+        "properties" : {
+          "ability" : {
+            "$ref" : "#/components/schemas/Ability",
+            "description" : "What this ability adds"
+          },
+          "column" : {
+            "type" : "string",
+            "description" : "The one that the table of the class has for each level",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "fixed" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "least" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "With an ability, never less than this"
+          },
+          "perLevel" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "This many times the level"
+          },
+          "proficiency" : {
+            "type" : "boolean",
+            "description" : "The proficiency bonus"
+          },
+          "steps" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StepView"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          }
+        }
+      },
       "AnswerMessage" : {
         "type" : "object",
         "description" : "What happened with a command. It only goes to the device that sent it",
@@ -3907,6 +5918,69 @@
           }
         },
         "required" : [ "command", "done" ]
+      },
+      "AnswerRollRequest" : {
+        "type" : "object",
+        "properties" : {
+          "bonus" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "byHand" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "What the real die says"
+          },
+          "edge" : {
+            "type" : "string",
+            "enum" : [ "NONE", "ADVANTAGE", "DISADVANTAGE" ]
+          },
+          "hero" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Of the roll. The web chooses it"
+          }
+        },
+        "required" : [ "edge", "hero", "id" ]
+      },
+      "ArmorView" : {
+        "type" : "object",
+        "description" : "Something to wear, or a shield",
+        "properties" : {
+          "base" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Of a shield, what it adds",
+            "maximum" : 40,
+            "minimum" : 0
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "LIGHT", "MEDIUM", "HEAVY", "SHIELD" ]
+          },
+          "mostDexterity" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How much of the dexterity counts, when it is not all of it",
+            "maximum" : 10,
+            "minimum" : 0
+          },
+          "noisy" : {
+            "type" : "boolean"
+          },
+          "strength" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The one that it needs, or 0",
+            "maximum" : 30,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "base", "kind", "noisy", "strength" ]
       },
       "ArrivalKind" : {
         "type" : "string",
@@ -3962,6 +6036,242 @@
         },
         "required" : [ "arrivals", "hidden", "kind" ]
       },
+      "AskForRollsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "blind" : {
+            "type" : "boolean",
+            "description" : "Only the DM sees what comes out"
+          },
+          "characters" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          },
+          "damage" : {
+            "$ref" : "#/components/schemas/DamageView",
+            "description" : "What is going to happen to the ones who do not pass"
+          },
+          "difficulty" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it, so repeating it is safe"
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "Which one",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "kind" : {
+            "type" : "string",
+            "description" : "ABILITY, SKILL or SAVE",
+            "enum" : [ "FREE", "ABILITY", "SKILL", "SAVE", "INITIATIVE", "DEATH", "ATTACK", "DAMAGE", "HEALING", "TEMPORARY", "HIT_DIE", "EFFECT" ]
+          },
+          "label" : {
+            "type" : "string",
+            "description" : "What for",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "tokens" : {
+            "type" : "array",
+            "description" : "Of the map that the DM has open",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "blind", "characters", "id", "key", "kind", "tokens" ]
+      },
+      "AskedView" : {
+        "type" : "object",
+        "properties" : {
+          "creature" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "natural" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "passed" : {
+            "type" : "boolean",
+            "description" : "Missing until they roll, or when there is no difficulty"
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Missing until they roll"
+          }
+        },
+        "required" : [ "creature", "name" ]
+      },
+      "Attack" : {
+        "type" : "string",
+        "enum" : [ "MELEE", "RANGED" ]
+      },
+      "AttackView" : {
+        "type" : "object",
+        "properties" : {
+          "damage" : {
+            "$ref" : "#/components/schemas/NumberView"
+          },
+          "dice" : {
+            "type" : "string"
+          },
+          "hit" : {
+            "$ref" : "#/components/schemas/NumberView"
+          },
+          "inUse" : {
+            "type" : "boolean"
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "To roll it. The one of the hands is hands"
+          },
+          "mastery" : {
+            "type" : "string",
+            "description" : "Only when they know how to use it"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Missing for the hands"
+          },
+          "properties" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "AMMUNITION", "FINESSE", "HEAVY", "LIGHT", "LOADING", "REACH", "THROWN", "TWO_HANDED", "VERSATILE" ]
+            }
+          },
+          "range" : {
+            "type" : "string"
+          },
+          "ranged" : {
+            "type" : "boolean"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "withTwoHands" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "damage", "dice", "hit", "inUse", "key", "properties", "ranged", "type" ]
+      },
+      "BackgroundRow" : {
+        "type" : "object",
+        "properties" : {
+          "abilities" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "STRENGTH", "DEXTERITY", "CONSTITUTION", "INTELLIGENCE", "WISDOM", "CHARISMA" ]
+            }
+          },
+          "emblem" : {
+            "$ref" : "#/components/schemas/EmblemView"
+          },
+          "feat" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "skills" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "ACROBATICS", "ANIMAL_HANDLING", "ARCANA", "ATHLETICS", "DECEPTION", "HISTORY", "INSIGHT", "INTIMIDATION", "INVESTIGATION", "MEDICINE", "NATURE", "PERCEPTION", "PERFORMANCE", "PERSUASION", "RELIGION", "SLEIGHT_OF_HAND", "STEALTH", "SURVIVAL" ]
+            }
+          }
+        },
+        "required" : [ "abilities", "emblem", "skills" ]
+      },
+      "BackgroundView" : {
+        "type" : "object",
+        "description" : "What a character was before",
+        "properties" : {
+          "abilities" : {
+            "type" : "array",
+            "description" : "The ones that it can raise. Empty for any of them",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "STRENGTH", "DEXTERITY", "CONSTITUTION", "INTELLIGENCE", "WISDOM", "CHARISMA" ]
+            },
+            "maxItems" : 6,
+            "minItems" : 0
+          },
+          "emblem" : {
+            "$ref" : "#/components/schemas/EmblemView"
+          },
+          "equipment" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "feat" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Missing for any of the first ones"
+          },
+          "featOption" : {
+            "type" : "string",
+            "description" : "The option that is already decided in the feat, such as the list of a class",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "features" : {
+            "type" : "array",
+            "description" : "What else it gives, in the ones of the old rules",
+            "items" : {
+              "$ref" : "#/components/schemas/TraitView"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "kits" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/KitView"
+            },
+            "maxItems" : 5,
+            "minItems" : 0
+          },
+          "skills" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "ACROBATICS", "ANIMAL_HANDLING", "ARCANA", "ATHLETICS", "DECEPTION", "HISTORY", "INSIGHT", "INTIMIDATION", "INVESTIGATION", "MEDICINE", "NATURE", "PERCEPTION", "PERFORMANCE", "PERSUASION", "RELIGION", "SLEIGHT_OF_HAND", "STEALTH", "SURVIVAL" ]
+            },
+            "maxItems" : 18,
+            "minItems" : 0
+          },
+          "tools" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "abilities", "emblem", "equipment", "kits", "skills", "tools" ]
+      },
       "BarView" : {
         "type" : "object",
         "properties" : {
@@ -3976,6 +6286,102 @@
           }
         },
         "required" : [ "part", "type" ]
+      },
+      "BeastView" : {
+        "type" : "object",
+        "properties" : {
+          "armorClass" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "challenge" : {
+            "type" : "string"
+          },
+          "emblem" : {
+            "$ref" : "#/components/schemas/EmblemView"
+          },
+          "hitPoints" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "speed" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "armorClass", "challenge", "emblem", "hitPoints", "id", "name", "speed" ]
+      },
+      "BelongingView" : {
+        "type" : "object",
+        "description" : "Something that a character has",
+        "properties" : {
+          "ability" : {
+            "type" : "string",
+            "description" : "With which ability they attack, when it is not the usual one",
+            "enum" : [ "STRENGTH", "DEXTERITY", "CONSTITUTION", "INTELLIGENCE", "WISDOM", "CHARISMA" ]
+          },
+          "armor" : {
+            "$ref" : "#/components/schemas/ArmorView",
+            "description" : "Only for one that somebody has made up"
+          },
+          "attuned" : {
+            "type" : "boolean"
+          },
+          "base" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Which weapon or which armour it is, when the entry is only its magic"
+          },
+          "bonus" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "To the attack and to the damage, or to the armour"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "entry" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "What it is in the catalogue. Missing when somebody has made it up"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it"
+          },
+          "inUse" : {
+            "type" : "boolean",
+            "description" : "They have it on, or in their hands"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "notes" : {
+            "type" : "string",
+            "maxLength" : 4000,
+            "minLength" : 0
+          },
+          "weapon" : {
+            "$ref" : "#/components/schemas/WeaponView",
+            "description" : "Only for one that somebody has made up"
+          },
+          "weight" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "In kilos, when it is not the one of the catalogue"
+          }
+        },
+        "required" : [ "attuned", "bonus", "count", "id", "inUse", "name" ]
       },
       "BlowKind" : {
         "type" : "string",
@@ -3994,6 +6400,151 @@
           }
         },
         "required" : [ "kind" ]
+      },
+      "BookResponse" : {
+        "type" : "object",
+        "properties" : {
+          "address" : {
+            "type" : "string",
+            "format" : "uri",
+            "description" : "Where whoever publishes it talks about it"
+          },
+          "authors" : {
+            "type" : "string",
+            "description" : "Empty when it does not say it"
+          },
+          "chosen" : {
+            "type" : "boolean"
+          },
+          "contents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InsideResponse"
+            }
+          },
+          "here" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many of its entries have already arrived"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "licences" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "publisher" : {
+            "type" : "string"
+          },
+          "state" : {
+            "$ref" : "#/components/schemas/SourceStatus",
+            "description" : "Only when somebody has wanted it"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "trouble" : {
+            "$ref" : "#/components/schemas/SourceTrouble",
+            "description" : "Why it did not work the last time"
+          }
+        },
+        "required" : [ "address", "authors", "chosen", "contents", "here", "id", "licences", "publisher", "title" ]
+      },
+      "BookView" : {
+        "type" : "object",
+        "description" : "How many spells it has at the beginning, and how many more in each level",
+        "properties" : {
+          "eachLevel" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "first" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "eachLevel", "first" ]
+      },
+      "BuildView" : {
+        "type" : "object",
+        "description" : "Everything that a player has decided about their character. All the numbers come out of it",
+        "properties" : {
+          "adjustments" : {
+            "type" : "array",
+            "description" : "The numbers that somebody has corrected by hand",
+            "items" : {
+              "$ref" : "#/components/schemas/AdjustmentView"
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          },
+          "background" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "biography" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "Who they are. The empty lines are missing"
+          },
+          "levels" : {
+            "type" : "array",
+            "description" : "One by one, in their order",
+            "items" : {
+              "$ref" : "#/components/schemas/ClassLevelView"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
+          "picks" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            },
+            "description" : "By the path of each decision, as the sheet gives it. Something from the catalogue goes with its id"
+          },
+          "purse" : {
+            "$ref" : "#/components/schemas/PurseView"
+          },
+          "scores" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "description" : "Before what the background and the feats add. The ones that are missing are 10"
+          },
+          "species" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "things" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BelongingView"
+            },
+            "maxItems" : 400,
+            "minItems" : 0
+          },
+          "traits" : {
+            "type" : "array",
+            "description" : "What the player has written by themself",
+            "items" : {
+              "$ref" : "#/components/schemas/OwnTraitView"
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "adjustments", "biography", "levels", "picks", "purse", "scores", "things", "traits" ]
       },
       "CampaignCreatedResponse" : {
         "type" : "object",
@@ -4113,9 +6664,149 @@
         },
         "required" : [ "token", "type", "x", "y" ]
       },
+      "CastSpellRequest" : {
+        "type" : "object",
+        "properties" : {
+          "bonus" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "byHand" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "maxItems" : 12,
+            "minItems" : 0
+          },
+          "edge" : {
+            "type" : "string",
+            "enum" : [ "NONE", "ADVANTAGE", "DISADVANTAGE" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Of the roll. The web chooses it"
+          },
+          "payment" : {
+            "$ref" : "#/components/schemas/Payment"
+          },
+          "secret" : {
+            "type" : "boolean",
+            "description" : "Only the DM can do it"
+          },
+          "slot" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The level of the slot"
+          },
+          "spell" : {
+            "type" : "string",
+            "description" : "The key that it has in the sheet",
+            "maxLength" : 700,
+            "minLength" : 0
+          },
+          "target" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "edge", "id", "payment", "spell" ]
+      },
+      "CasterView" : {
+        "type" : "object",
+        "properties" : {
+          "ability" : {
+            "type" : "string",
+            "enum" : [ "STRENGTH", "DEXTERITY", "CONSTITUTION", "INTELLIGENCE", "WISDOM", "CHARISMA" ]
+          },
+          "attack" : {
+            "$ref" : "#/components/schemas/NumberView"
+          },
+          "difficulty" : {
+            "$ref" : "#/components/schemas/NumberView"
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "The class or the subclass"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "ability", "attack", "difficulty", "key", "name" ]
+      },
+      "CastingView" : {
+        "type" : "object",
+        "description" : "How somebody casts spells. In each list there is a number for each level",
+        "properties" : {
+          "ability" : {
+            "type" : "string",
+            "enum" : [ "STRENGTH", "DEXTERITY", "CONSTITUTION", "INTELLIGENCE", "WISDOM", "CHARISMA" ]
+          },
+          "book" : {
+            "$ref" : "#/components/schemas/BookView",
+            "description" : "Only for the ones who write their spells in a book"
+          },
+          "cantrips" : {
+            "type" : "array",
+            "description" : "Missing when it does not have any",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/Kind"
+          },
+          "list" : {
+            "type" : "string",
+            "description" : "The class that has these spells in its list",
+            "enum" : [ "BARD", "CLERIC", "DRUID", "PALADIN", "RANGER", "SORCERER", "WARLOCK", "WIZARD" ]
+          },
+          "prepared" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
+          "slots" : {
+            "type" : "array",
+            "description" : "In each level, how many slots there are of each level of spell",
+            "items" : {
+              "type" : "array",
+              "items" : {
+                "type" : "integer",
+                "format" : "int32"
+              },
+              "maxItems" : 9,
+              "minItems" : 0
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
+          "suggested" : {
+            "type" : "array",
+            "description" : "The spells that the document recommends to begin",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "ability", "kind", "list" ]
+      },
       "CatalogueProblem" : {
         "type" : "string",
-        "enum" : [ "ENTRY_NOT_FOUND", "NOT_YOUR_MONSTER", "ENTRY_CHANGED", "MONSTER_NOT_VALID", "TEXT_TOO_LONG", "TOO_MANY_MONSTERS", "ALREADY_UPDATING", "NOBODY_TO_ASK" ]
+        "enum" : [ "ENTRY_NOT_FOUND", "ENTRY_NOT_YOURS", "ENTRY_CHANGED", "ENTRY_NOT_VALID", "TEXT_TOO_LONG", "TOO_MANY_ENTRIES", "ENTRY_IN_USE", "BOOK_NOT_FOUND", "ALREADY_UPDATING", "NOBODY_TO_ASK" ]
       },
       "CatalogueProblemResponse" : {
         "type" : "object",
@@ -4159,6 +6850,294 @@
         },
         "required" : [ "count", "name" ]
       },
+      "ChangeKind" : {
+        "type" : "string",
+        "enum" : [ "PROFICIENCY", "BONUS", "UNARMORED", "RAISE", "AT_LEAST", "DEFENCE", "SENSE", "MOVE", "USES", "SPELL", "ATTACKS", "CRITICAL", "EXTRA", "EDGE", "UNARMED", "CARRY", "INSPIRATION" ]
+      },
+      "ChangeView" : {
+        "type" : "object",
+        "description" : "What a feature does to the numbers of a character. Each kind only uses some of these",
+        "properties" : {
+          "abilities" : {
+            "type" : "array",
+            "description" : "UNARMORED: what is added to 10 and the dexterity",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "STRENGTH", "DEXTERITY", "CONSTITUTION", "INTELLIGENCE", "WISDOM", "CHARISMA" ]
+            },
+            "maxItems" : 6,
+            "minItems" : 0
+          },
+          "ability" : {
+            "type" : "string",
+            "description" : "RAISE and AT_LEAST: which score",
+            "enum" : [ "STRENGTH", "DEXTERITY", "CONSTITUTION", "INTELLIGENCE", "WISDOM", "CHARISMA" ]
+          },
+          "amount" : {
+            "$ref" : "#/components/schemas/AmountView"
+          },
+          "atWill" : {
+            "type" : "boolean"
+          },
+          "comeback" : {
+            "$ref" : "#/components/schemas/Rest"
+          },
+          "degree" : {
+            "$ref" : "#/components/schemas/Degree"
+          },
+          "dice" : {
+            "$ref" : "#/components/schemas/DiceRuleView",
+            "description" : "UNARMED: the damage of the hands"
+          },
+          "field" : {
+            "$ref" : "#/components/schemas/Field",
+            "description" : "PROFICIENCY: in what"
+          },
+          "grade" : {
+            "$ref" : "#/components/schemas/Grade"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/ChangeKind"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "From this level. Missing when it is from the beginning"
+          },
+          "metres" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "most" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "move" : {
+            "$ref" : "#/components/schemas/Way"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "USES and EXTRA: how it is called",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "on" : {
+            "$ref" : "#/components/schemas/On",
+            "description" : "EDGE: when it has advantage"
+          },
+          "pool" : {
+            "type" : "boolean",
+            "description" : "It is spent by points"
+          },
+          "roll" : {
+            "$ref" : "#/components/schemas/RollRuleView"
+          },
+          "sense" : {
+            "$ref" : "#/components/schemas/Sense"
+          },
+          "shield" : {
+            "type" : "boolean"
+          },
+          "shortly" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many come back with a short rest, when not all of them do"
+          },
+          "spell" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "SPELL: always prepared"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/Target",
+            "description" : "BONUS: to what"
+          },
+          "when" : {
+            "$ref" : "#/components/schemas/When"
+          },
+          "which" : {
+            "type" : "array",
+            "description" : "In particular, which ones. When it is missing, all of them",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 80,
+              "minLength" : 0
+            },
+            "maxItems" : 40,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "kind" ]
+      },
+      "CharacterGoneMessage" : {
+        "type" : "object",
+        "description" : "It has been deleted, or it is not a character any more",
+        "properties" : {
+          "character" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "stamp" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "CHARACTER_GONE"
+          }
+        },
+        "required" : [ "character", "stamp", "type" ]
+      },
+      "CharacterMessage" : {
+        "type" : "object",
+        "description" : "One of the characters of the campaign, as whoever receives it can see it. If it was not there, it is new. It comes also when it is on no map",
+        "properties" : {
+          "character" : {
+            "$ref" : "#/components/schemas/CreatureView"
+          },
+          "stamp" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "CHARACTER"
+          }
+        },
+        "required" : [ "character", "stamp", "type" ]
+      },
+      "CharacterStateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "level" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Always 1, except in the exhaustion"
+          }
+        },
+        "required" : [ "level" ]
+      },
+      "CharactersResponse" : {
+        "type" : "object",
+        "properties" : {
+          "characters" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CreatureView"
+            }
+          },
+          "stamp" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The one of the last change. What arrives later has a bigger one"
+          }
+        },
+        "required" : [ "characters", "stamp" ]
+      },
+      "CheckView" : {
+        "type" : "object",
+        "properties" : {
+          "bonus" : {
+            "$ref" : "#/components/schemas/NumberView"
+          },
+          "edge" : {
+            "type" : "string",
+            "enum" : [ "NONE", "ADVANTAGE", "DISADVANTAGE" ]
+          },
+          "grade" : {
+            "type" : "string",
+            "description" : "Missing when they are not good at it",
+            "enum" : [ "HALF", "PROFICIENT", "EXPERT" ]
+          }
+        },
+        "required" : [ "bonus", "edge" ]
+      },
+      "ChoiceView" : {
+        "type" : "object",
+        "description" : "Something to decide about a feature. What there is to choose from is only a suggestion",
+        "properties" : {
+          "amount" : {
+            "$ref" : "#/components/schemas/AmountView",
+            "description" : "How many of them"
+          },
+          "category" : {
+            "$ref" : "#/components/schemas/FeatCategory",
+            "description" : "FEAT: of which kind"
+          },
+          "free" : {
+            "$ref" : "#/components/schemas/FreeView",
+            "description" : "SPELL: what can be done with them without a slot"
+          },
+          "from" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "SPELL: the lowest level, where 0 is a cantrip"
+          },
+          "fromTheClass" : {
+            "type" : "boolean",
+            "description" : "The skills are the ones of the class"
+          },
+          "key" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "From this level. Missing when it is from the beginning"
+          },
+          "lists" : {
+            "type" : "array",
+            "description" : "SPELL: of which classes. When it is empty, of any",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "BARD", "CLERIC", "DRUID", "PALADIN", "RANGER", "SORCERER", "WARLOCK", "WIZARD" ]
+            },
+            "maxItems" : 8,
+            "minItems" : 0
+          },
+          "most" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "INCREASE: the highest that a score can get to"
+          },
+          "of" : {
+            "$ref" : "#/components/schemas/Of"
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionView"
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          },
+          "ritual" : {
+            "type" : "boolean"
+          },
+          "to" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "upTo" : {
+            "$ref" : "#/components/schemas/AmountView",
+            "description" : "BEAST: the most challenging that it can be"
+          },
+          "which" : {
+            "type" : "array",
+            "description" : "The ones to choose from. When it is missing, any of them",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 80,
+              "minLength" : 0
+            },
+            "maxItems" : 40,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "amount", "key", "of" ]
+      },
       "ChooseSheetRequest" : {
         "type" : "object",
         "properties" : {
@@ -4168,6 +7147,41 @@
             "description" : "Missing when this person does not fight"
           }
         }
+      },
+      "ClassLevelView" : {
+        "type" : "object",
+        "properties" : {
+          "class" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "die" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "What was rolled for its hit points. Missing for the usual ones"
+          }
+        },
+        "required" : [ "class" ]
+      },
+      "ClassLevelsView" : {
+        "type" : "object",
+        "properties" : {
+          "class" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "subclass" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "class", "level", "name" ]
       },
       "Colour" : {
         "type" : "string",
@@ -4254,6 +7268,77 @@
       "Comeback" : {
         "type" : "string",
         "enum" : [ "TURN", "RECHARGE", "REST", "DAY" ]
+      },
+      "CompanionGoneMessage" : {
+        "type" : "object",
+        "properties" : {
+          "companion" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "hero" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "COMPANION_GONE"
+          }
+        },
+        "required" : [ "companion", "hero", "type" ]
+      },
+      "CompanionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "entry" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Which monster it is"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Of the new character. The web chooses it"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "When it is not only what it is",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "entry", "id" ]
+      },
+      "CompanionView" : {
+        "type" : "object",
+        "description" : "Somebody who goes with them. It is another of the characters",
+        "properties" : {
+          "entry" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Which monster it is"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "entry", "id" ]
+      },
+      "ConcentrationView" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "spell" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "name" ]
       },
       "Condition" : {
         "type" : "string",
@@ -4433,6 +7518,10 @@
             "type" : "boolean",
             "description" : "Without any points left. Everybody can tell"
           },
+          "hasSheet" : {
+            "type" : "boolean",
+            "description" : "It is a character with a whole sheet, and its numbers come from there"
+          },
           "health" : {
             "description" : "Missing when nobody counts it, or when whoever asks cannot know anything about it",
             "oneOf" : [ {
@@ -4481,6 +7570,142 @@
           }
         },
         "required" : [ "fallen", "id", "name", "size", "states" ]
+      },
+      "DamageView" : {
+        "type" : "object",
+        "description" : "What happens to the ones who do not pass",
+        "properties" : {
+          "amount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 9999,
+            "minimum" : 0
+          },
+          "half" : {
+            "type" : "boolean",
+            "description" : "The others get half of it"
+          },
+          "roll" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The roll that it comes from"
+          },
+          "type" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "amount", "half" ]
+      },
+      "DeathSavesView" : {
+        "type" : "object",
+        "properties" : {
+          "failures" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 3,
+            "minimum" : 0
+          },
+          "successes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 3,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "failures", "successes" ]
+      },
+      "DecisionView" : {
+        "type" : "object",
+        "description" : "Something to choose. What there is to choose from is only a suggestion",
+        "properties" : {
+          "amount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "category" : {
+            "type" : "string",
+            "enum" : [ "ORIGIN", "GENERAL", "FIGHTING_STYLE", "EPIC_BOON" ]
+          },
+          "entry" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "CLASS", "SUBCLASS", "SPECIES", "BACKGROUND", "FEAT", "OWN" ]
+          },
+          "most" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The highest that a score can get to"
+          },
+          "of" : {
+            "type" : "string",
+            "enum" : [ "OPTION", "SKILL", "EXPERTISE", "TOOL", "SKILL_OR_TOOL", "LANGUAGE", "MASTERY", "FEAT", "SPELL", "ABILITY", "INCREASE", "SUBCLASS", "SIZE", "BEAST" ]
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OptionNameView"
+            }
+          },
+          "path" : {
+            "type" : "string",
+            "description" : "Where what is picked is saved"
+          },
+          "picked" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "spells" : {
+            "$ref" : "#/components/schemas/SpellChoiceView"
+          },
+          "trait" : {
+            "type" : "string",
+            "description" : "The feature that asks for it. Missing when it is the class or the species itself"
+          },
+          "upTo" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "The challenge of the animals"
+          },
+          "which" : {
+            "type" : "array",
+            "description" : "Empty for any of them",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "amount", "kind", "of", "options", "path", "picked", "source", "which" ]
+      },
+      "DefenceView" : {
+        "type" : "object",
+        "properties" : {
+          "against" : {
+            "type" : "array",
+            "description" : "In words",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "degree" : {
+            "type" : "string",
+            "enum" : [ "VULNERABILITY", "RESISTANCE", "IMMUNITY" ]
+          }
+        },
+        "required" : [ "against", "degree" ]
+      },
+      "Degree" : {
+        "type" : "string",
+        "enum" : [ "VULNERABILITY", "RESISTANCE", "IMMUNITY" ]
       },
       "DeletionRequest" : {
         "type" : "object",
@@ -4533,6 +7758,108 @@
             "minLength" : 0
           }
         }
+      },
+      "DiceProblem" : {
+        "type" : "string",
+        "enum" : [ "FORMULA_NOT_VALID", "ROLL_NOT_VALID", "BY_HAND_NOT_VALID", "ONLY_THE_DM_HIDES" ]
+      },
+      "DiceProblemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "$ref" : "#/components/schemas/DiceProblem",
+            "description" : "Only when a rule refused it"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "status" ]
+      },
+      "DiceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "enamel" : {
+            "type" : "string",
+            "enum" : [ "BLACK", "BLUE", "BRASS", "BROWN", "COPPER", "GOLD", "GREEN", "IRON", "MOSS", "OLIVE", "ORANGE", "PURPLE", "RED", "SILVER", "SKY", "TEAL", "WHITE", "WINE" ]
+          }
+        },
+        "required" : [ "enamel" ]
+      },
+      "DiceRuleView" : {
+        "type" : "object",
+        "description" : "Which dice, said in only one of these ways",
+        "properties" : {
+          "column" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "count" : {
+            "$ref" : "#/components/schemas/AmountView",
+            "description" : "How many, when it depends on something. With this, also the sides"
+          },
+          "sides" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "steps" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DiceStepView"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "Such as 2d8",
+            "maxLength" : 20,
+            "minLength" : 0
+          }
+        }
+      },
+      "DiceStepView" : {
+        "type" : "object",
+        "description" : "From this level, these ones",
+        "properties" : {
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "level", "text" ]
+      },
+      "DieView" : {
+        "type" : "object",
+        "properties" : {
+          "dropped" : {
+            "type" : "boolean",
+            "description" : "It does not count, because there was a better one or a worse one"
+          },
+          "minus" : {
+            "type" : "boolean",
+            "description" : "It is taken away"
+          },
+          "sides" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "value" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "sides", "value" ]
       },
       "DrawCommand" : {
         "type" : "object",
@@ -4675,6 +8002,10 @@
         },
         "required" : [ "drawings", "map", "stamp", "type" ]
       },
+      "Edge" : {
+        "type" : "string",
+        "enum" : [ "NONE", "ADVANTAGE", "DISADVANTAGE" ]
+      },
       "EditCampaignRequest" : {
         "type" : "object",
         "properties" : {
@@ -4735,6 +8066,25 @@
           }
         },
         "required" : [ "name", "size", "token", "type", "version" ]
+      },
+      "EditEntryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "sheet" : {
+            "$ref" : "#/components/schemas/WrittenSheetView"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The one that was on the screen"
+          }
+        },
+        "required" : [ "name", "sheet", "version" ]
       },
       "EditMapRequest" : {
         "type" : "object",
@@ -5034,7 +8384,7 @@
       },
       "EntryKind" : {
         "type" : "string",
-        "enum" : [ "MONSTER", "SPELL", "EQUIPMENT", "MAGIC_ITEM", "RULE" ]
+        "enum" : [ "MONSTER", "SPELL", "EQUIPMENT", "MAGIC_ITEM", "RULE", "CLASS", "SUBCLASS", "SPECIES", "BACKGROUND", "FEAT" ]
       },
       "EntryLanguage" : {
         "type" : "string",
@@ -5044,11 +8394,20 @@
         "type" : "object",
         "description" : "Something of the catalogue in a list, with only what is needed to choose it",
         "properties" : {
+          "background" : {
+            "$ref" : "#/components/schemas/BackgroundRow"
+          },
           "english" : {
             "type" : "string"
           },
           "equipment" : {
             "$ref" : "#/components/schemas/EquipmentRow"
+          },
+          "feat" : {
+            "$ref" : "#/components/schemas/FeatRow"
+          },
+          "heroClass" : {
+            "$ref" : "#/components/schemas/HeroClassRow"
           },
           "id" : {
             "type" : "string",
@@ -5077,26 +8436,45 @@
           "rule" : {
             "$ref" : "#/components/schemas/RuleRow"
           },
+          "ruleset" : {
+            "type" : "string",
+            "description" : "The year of its rules, when it has been published"
+          },
+          "species" : {
+            "$ref" : "#/components/schemas/SpeciesRow"
+          },
           "spell" : {
             "$ref" : "#/components/schemas/SpellRow"
+          },
+          "subclass" : {
+            "$ref" : "#/components/schemas/SubclassRow"
           }
         },
         "required" : [ "english", "id", "inEnglish", "kind", "name", "own" ]
       },
       "EntrySource" : {
         "type" : "string",
-        "enum" : [ "SRD", "PUBLIC_API" ]
+        "enum" : [ "SRD", "SRD_2014", "PUBLIC_API", "OPEN5E" ]
       },
       "EntryView" : {
         "type" : "object",
         "description" : "Something of the catalogue with all of its sheet, which is the one of its kind",
         "properties" : {
+          "background" : {
+            "$ref" : "#/components/schemas/BackgroundView"
+          },
           "english" : {
             "type" : "string",
             "description" : "Empty when nobody has written it"
           },
           "equipment" : {
             "$ref" : "#/components/schemas/EquipmentView"
+          },
+          "feat" : {
+            "$ref" : "#/components/schemas/FeatView"
+          },
+          "heroClass" : {
+            "$ref" : "#/components/schemas/HeroClassView"
           },
           "id" : {
             "type" : "string",
@@ -5125,8 +8503,14 @@
           "rule" : {
             "$ref" : "#/components/schemas/RuleView"
           },
+          "species" : {
+            "$ref" : "#/components/schemas/SpeciesView"
+          },
           "spell" : {
             "$ref" : "#/components/schemas/SpellView"
+          },
+          "subclass" : {
+            "$ref" : "#/components/schemas/SubclassView"
           }
         },
         "required" : [ "english", "id", "kind", "name" ]
@@ -5155,18 +8539,24 @@
             "$ref" : "#/components/schemas/EquipmentCategory"
           },
           "cost" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
           },
           "facts" : {
             "$ref" : "#/components/schemas/FactsView"
           },
           "text" : {
             "type" : "string",
-            "description" : "Empty for a weapon, an armour and a tool"
+            "description" : "Empty for a weapon, an armour and a tool",
+            "maxLength" : 20000,
+            "minLength" : 0
           },
           "weight" : {
             "type" : "string",
-            "description" : "Missing when it weighs nothing"
+            "description" : "Missing when it weighs nothing",
+            "maxLength" : 40,
+            "minLength" : 0
           }
         },
         "required" : [ "category", "cost", "facts", "text" ]
@@ -5196,6 +8586,18 @@
         },
         "required" : [ "type" ]
       },
+      "ExtraView" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "roll" : {
+            "$ref" : "#/components/schemas/FeatureRollView"
+          }
+        },
+        "required" : [ "name", "roll" ]
+      },
       "FaceRequest" : {
         "type" : "object",
         "properties" : {
@@ -5221,40 +8623,145 @@
         "description" : "The ones that it does not have are missing",
         "properties" : {
           "ability" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 600,
+            "minLength" : 0
           },
           "armorClass" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 600,
+            "minLength" : 0
           },
           "craft" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 600,
+            "minLength" : 0
           },
           "damage" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 600,
+            "minLength" : 0
           },
           "donning" : {
             "type" : "string",
-            "description" : "How long it takes to put it on"
+            "description" : "How long it takes to put it on",
+            "maxLength" : 600,
+            "minLength" : 0
           },
           "mastery" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 600,
+            "minLength" : 0
           },
           "properties" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 600,
+            "minLength" : 0
           },
           "stealth" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 600,
+            "minLength" : 0
           },
           "strength" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 600,
+            "minLength" : 0
           },
           "use" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 600,
+            "minLength" : 0
           },
           "variants" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 600,
+            "minLength" : 0
           }
         }
+      },
+      "FeatCategory" : {
+        "type" : "string",
+        "enum" : [ "ORIGIN", "GENERAL", "FIGHTING_STYLE", "EPIC_BOON" ]
+      },
+      "FeatRow" : {
+        "type" : "object",
+        "properties" : {
+          "category" : {
+            "$ref" : "#/components/schemas/FeatCategory"
+          },
+          "emblem" : {
+            "$ref" : "#/components/schemas/EmblemView"
+          },
+          "repeatable" : {
+            "type" : "boolean"
+          },
+          "requirements" : {
+            "type" : "string",
+            "description" : "In words, or empty"
+          }
+        },
+        "required" : [ "category", "emblem", "repeatable", "requirements" ]
+      },
+      "FeatView" : {
+        "type" : "object",
+        "properties" : {
+          "category" : {
+            "$ref" : "#/components/schemas/FeatCategory"
+          },
+          "changes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChangeView"
+            },
+            "maxItems" : 40,
+            "minItems" : 0
+          },
+          "choices" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChoiceView"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "emblem" : {
+            "$ref" : "#/components/schemas/EmblemView"
+          },
+          "repeatable" : {
+            "type" : "boolean"
+          },
+          "requirements" : {
+            "type" : "string",
+            "description" : "In words, or empty",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 8000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "category", "emblem", "repeatable", "requirements", "text" ]
+      },
+      "FeatureRollView" : {
+        "type" : "object",
+        "properties" : {
+          "as" : {
+            "type" : "string",
+            "enum" : [ "DAMAGE", "HEAL", "TEMPORARY", "CHECK" ]
+          },
+          "bonus" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "dice" : {
+            "type" : "string",
+            "description" : "Missing when it is only a number"
+          }
+        },
+        "required" : [ "as", "bonus" ]
       },
       "FeatureView" : {
         "type" : "object",
@@ -5278,6 +8785,10 @@
         },
         "required" : [ "name", "text" ]
       },
+      "Field" : {
+        "type" : "string",
+        "enum" : [ "SAVE", "SKILL", "TOOL", "WEAPON", "ARMOR", "LANGUAGE" ]
+      },
       "FighterKind" : {
         "type" : "string",
         "enum" : [ "MONSTER", "PERSON" ]
@@ -5297,6 +8808,10 @@
         },
         "required" : [ "token" ]
       },
+      "Figure" : {
+        "type" : "string",
+        "enum" : [ "SCORE", "SAVE", "SKILL", "ARMOR_CLASS", "HIT_POINTS", "INITIATIVE", "SPEED", "PROFICIENCY", "PASSIVE_PERCEPTION", "SPELL_ATTACK", "SPELL_DIFFICULTY" ]
+      },
       "FocusView" : {
         "type" : "object",
         "description" : "In hundredths, from the top left corner",
@@ -5311,6 +8826,38 @@
           }
         },
         "required" : [ "x", "y" ]
+      },
+      "FormRequest" : {
+        "type" : "object",
+        "properties" : {
+          "beast" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "beast" ]
+      },
+      "FormView" : {
+        "type" : "object",
+        "description" : "The rest is how they looked before",
+        "properties" : {
+          "beast" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "emblem" : {
+            "$ref" : "#/components/schemas/EmblemView"
+          },
+          "image" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "size" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "beast", "size" ]
       },
       "FoundResponse" : {
         "type" : "object",
@@ -5346,6 +8893,66 @@
           }
         },
         "required" : [ "text", "wanted" ]
+      },
+      "FreeView" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "$ref" : "#/components/schemas/AmountView"
+          },
+          "atWill" : {
+            "type" : "boolean"
+          },
+          "comeback" : {
+            "type" : "string",
+            "enum" : [ "SHORT", "LONG" ]
+          }
+        }
+      },
+      "GiftMessage" : {
+        "type" : "object",
+        "description" : "The DM has given them something. It is already in their sheet",
+        "properties" : {
+          "hero" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "purse" : {
+            "$ref" : "#/components/schemas/PurseView"
+          },
+          "things" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BelongingView"
+            }
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "GIFT"
+          }
+        },
+        "required" : [ "hero", "purse", "things", "type" ]
+      },
+      "GiftRequest" : {
+        "type" : "object",
+        "properties" : {
+          "purse" : {
+            "$ref" : "#/components/schemas/PurseView"
+          },
+          "things" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BelongingView"
+            },
+            "maxItems" : 40,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "purse", "things" ]
+      },
+      "Grade" : {
+        "type" : "string",
+        "enum" : [ "HALF", "PROFICIENT", "EXPERT" ]
       },
       "GridKind" : {
         "type" : "string",
@@ -5412,6 +9019,543 @@
           "$ref" : "#/components/schemas/WordView"
         } ]
       },
+      "HeroChangedMessage" : {
+        "type" : "object",
+        "description" : "Something is different in a sheet. It comes whole, and the last one is always the good one",
+        "properties" : {
+          "hero" : {
+            "$ref" : "#/components/schemas/HeroView"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "HERO"
+          }
+        },
+        "required" : [ "hero", "type" ]
+      },
+      "HeroClassRow" : {
+        "type" : "object",
+        "properties" : {
+          "caster" : {
+            "type" : "boolean"
+          },
+          "complexity" : {
+            "type" : "string"
+          },
+          "die" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "emblem" : {
+            "$ref" : "#/components/schemas/EmblemView"
+          },
+          "likes" : {
+            "type" : "string"
+          },
+          "primary" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "STRENGTH", "DEXTERITY", "CONSTITUTION", "INTELLIGENCE", "WISDOM", "CHARISMA" ]
+            }
+          }
+        },
+        "required" : [ "caster", "complexity", "die", "emblem", "likes", "primary" ]
+      },
+      "HeroClassView" : {
+        "type" : "object",
+        "description" : "A class, with everything that it gives in its twenty levels",
+        "properties" : {
+          "armor" : {
+            "type" : "array",
+            "description" : "LIGHT, MEDIUM, HEAVY and SHIELD",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "casting" : {
+            "$ref" : "#/components/schemas/CastingView",
+            "description" : "Missing when it does not cast spells"
+          },
+          "columns" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            },
+            "description" : "What its table says for each of the twenty levels"
+          },
+          "complexity" : {
+            "type" : "string"
+          },
+          "die" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The sides of the die of its hit points"
+          },
+          "emblem" : {
+            "$ref" : "#/components/schemas/EmblemView"
+          },
+          "equipment" : {
+            "type" : "string",
+            "description" : "What the document says about how it begins"
+          },
+          "features" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TraitView"
+            }
+          },
+          "kits" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/KitView"
+            }
+          },
+          "likes" : {
+            "type" : "string",
+            "description" : "What whoever chooses it usually likes"
+          },
+          "multiclass" : {
+            "$ref" : "#/components/schemas/LaterView",
+            "description" : "What it gives when it is not the first class"
+          },
+          "primary" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "STRENGTH", "DEXTERITY", "CONSTITUTION", "INTELLIGENCE", "WISDOM", "CHARISMA" ]
+            }
+          },
+          "saves" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "STRENGTH", "DEXTERITY", "CONSTITUTION", "INTELLIGENCE", "WISDOM", "CHARISMA" ]
+            }
+          },
+          "scores" : {
+            "type" : "array",
+            "description" : "The six scores that suit it",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "skills" : {
+            "$ref" : "#/components/schemas/SkillChoiceView"
+          },
+          "subclassLevel" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "tools" : {
+            "type" : "string",
+            "description" : "In words, or empty"
+          },
+          "weapons" : {
+            "type" : "array",
+            "description" : "Kinds of weapons, such as SIMPLE and MARTIAL",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "armor", "columns", "complexity", "die", "emblem", "equipment", "features", "kits", "likes", "multiclass", "primary", "saves", "scores", "skills", "subclassLevel", "tools", "weapons" ]
+      },
+      "HeroFeatureView" : {
+        "type" : "object",
+        "properties" : {
+          "entry" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Where its text is. Missing for what the player has written"
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "Which of the features of that entry. Missing for a feat, which is only one"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/SourceKind"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "kind", "level", "name", "source" ]
+      },
+      "HeroGoneMessage" : {
+        "type" : "object",
+        "description" : "It has been deleted, and its character too",
+        "properties" : {
+          "hero" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "HERO_GONE"
+          }
+        },
+        "required" : [ "hero", "type" ]
+      },
+      "HeroMessage" : {
+        "discriminator" : {
+          "propertyName" : "type"
+        },
+        "oneOf" : [ {
+          "$ref" : "#/components/schemas/HeroChangedMessage"
+        }, {
+          "$ref" : "#/components/schemas/HeroGoneMessage"
+        }, {
+          "$ref" : "#/components/schemas/CompanionGoneMessage"
+        }, {
+          "$ref" : "#/components/schemas/PartyLevelMessage"
+        }, {
+          "$ref" : "#/components/schemas/GiftMessage"
+        }, {
+          "$ref" : "#/components/schemas/RequestMessage"
+        }, {
+          "$ref" : "#/components/schemas/RequestGoneMessage"
+        } ]
+      },
+      "HeroNumbersView" : {
+        "type" : "object",
+        "description" : "All the numbers of a character, worked out by the server, and what is left to choose",
+        "properties" : {
+          "abilities" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AbilityView"
+            }
+          },
+          "againstDeath" : {
+            "type" : "string",
+            "description" : "In the rolls against death",
+            "enum" : [ "NONE", "ADVANTAGE", "DISADVANTAGE" ]
+          },
+          "armorClass" : {
+            "$ref" : "#/components/schemas/NumberView"
+          },
+          "attacks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttackView"
+            }
+          },
+          "background" : {
+            "type" : "string"
+          },
+          "casters" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CasterView"
+            }
+          },
+          "classes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ClassLevelsView"
+            }
+          },
+          "criticalFrom" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "From this number of the die, a critical hit"
+          },
+          "decisions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DecisionView"
+            }
+          },
+          "defences" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DefenceView"
+            }
+          },
+          "extras" : {
+            "type" : "array",
+            "description" : "What can be added to the damage, or rolled apart",
+            "items" : {
+              "$ref" : "#/components/schemas/ExtraView"
+            }
+          },
+          "features" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HeroFeatureView"
+            }
+          },
+          "hitDice" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HitDiceView"
+            }
+          },
+          "hitPoints" : {
+            "$ref" : "#/components/schemas/NumberView"
+          },
+          "initiative" : {
+            "$ref" : "#/components/schemas/CheckView"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "load" : {
+            "$ref" : "#/components/schemas/LoadView"
+          },
+          "moves" : {
+            "type" : "array",
+            "description" : "Besides walking",
+            "items" : {
+              "$ref" : "#/components/schemas/MoveView"
+            }
+          },
+          "pact" : {
+            "$ref" : "#/components/schemas/PactView",
+            "description" : "The slots that come back with a short rest"
+          },
+          "passivePerception" : {
+            "$ref" : "#/components/schemas/NumberView"
+          },
+          "proficiency" : {
+            "$ref" : "#/components/schemas/NumberView"
+          },
+          "resources" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ResourceView"
+            }
+          },
+          "senses" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SenseView"
+            }
+          },
+          "shapeshifting" : {
+            "$ref" : "#/components/schemas/ShapeshiftingView",
+            "description" : "Missing when they cannot turn into anything"
+          },
+          "size" : {
+            "type" : "string",
+            "enum" : [ "SMALL", "MEDIUM" ]
+          },
+          "skills" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SkillView"
+            }
+          },
+          "slots" : {
+            "type" : "array",
+            "description" : "The first one is for the spells of level 1",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "species" : {
+            "type" : "string",
+            "description" : "Its name. Missing until somebody chooses it"
+          },
+          "speed" : {
+            "$ref" : "#/components/schemas/NumberView",
+            "description" : "In metres"
+          },
+          "spells" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/KnownSpellView"
+            }
+          },
+          "times" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "With each action to attack"
+          },
+          "training" : {
+            "$ref" : "#/components/schemas/TrainingView"
+          }
+        },
+        "required" : [ "abilities", "againstDeath", "armorClass", "attacks", "casters", "classes", "criticalFrom", "decisions", "defences", "extras", "features", "hitDice", "hitPoints", "initiative", "level", "load", "moves", "passivePerception", "proficiency", "resources", "senses", "size", "skills", "slots", "speed", "spells", "times", "training" ]
+      },
+      "HeroProblem" : {
+        "type" : "string",
+        "enum" : [ "HERO_NOT_FOUND", "HERO_NOT_VALID", "HERO_CHANGED", "TEXT_TOO_LONG", "TOO_MANY_HEROES", "LEVEL_NOT_GRANTED", "NOTHING_LEFT", "CANNOT_ROLL_THAT", "ALREADY_IN_USE", "BEAST_NOT_FOUND", "REQUEST_NOT_FOUND" ]
+      },
+      "HeroProblemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "$ref" : "#/components/schemas/HeroProblem",
+            "description" : "Only when a rule refused it"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "status" ]
+      },
+      "HeroRequestView" : {
+        "type" : "object",
+        "description" : "Something that the DM has asked for, as whoever receives it can see it",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "blind" : {
+            "type" : "boolean",
+            "description" : "Only the DM is going to see what comes out"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "Which one"
+          },
+          "kind" : {
+            "type" : "string",
+            "description" : "ABILITY, SKILL or SAVE",
+            "enum" : [ "FREE", "ABILITY", "SKILL", "SAVE", "INITIATIVE", "DEATH", "ATTACK", "DAMAGE", "HEALING", "TEMPORARY", "HIT_DIE", "EFFECT" ]
+          },
+          "label" : {
+            "type" : "string",
+            "description" : "What for"
+          },
+          "waiting" : {
+            "type" : "array",
+            "description" : "The characters who have not rolled yet",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "whole" : {
+            "$ref" : "#/components/schemas/WholeRequestView",
+            "description" : "Only for the DM"
+          }
+        },
+        "required" : [ "at", "blind", "id", "key", "kind", "waiting" ]
+      },
+      "HeroRollRequest" : {
+        "type" : "object",
+        "properties" : {
+          "bonus" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Something else to add this time"
+          },
+          "byHand" : {
+            "type" : "array",
+            "description" : "What the real dice add up to in each piece, without its number",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "maxItems" : 12,
+            "minItems" : 0
+          },
+          "critical" : {
+            "type" : "boolean",
+            "description" : "Twice the dice"
+          },
+          "edge" : {
+            "type" : "string",
+            "description" : "Besides the ones that the sheet already has",
+            "enum" : [ "NONE", "ADVANTAGE", "DISADVANTAGE" ]
+          },
+          "extras" : {
+            "type" : "array",
+            "description" : "The features that are added to the damage, by their names",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 120,
+              "minLength" : 0
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it, so repeating it is safe"
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "Which ability, which skill, the key of the attack, of the spell or of the resource, or the sides of a hit die. Empty when there is only one",
+            "maxLength" : 700,
+            "minLength" : 0
+          },
+          "kind" : {
+            "type" : "string",
+            "description" : "With DAMAGE, it is the one of an attack or of a spell, also when it heals. With EFFECT, a resource or an extra",
+            "enum" : [ "FREE", "ABILITY", "SKILL", "SAVE", "INITIATIVE", "DEATH", "ATTACK", "DAMAGE", "HEALING", "TEMPORARY", "HIT_DIE", "EFFECT" ]
+          },
+          "secret" : {
+            "type" : "boolean",
+            "description" : "Only the DM can do it"
+          },
+          "slot" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The level of the slot that has paid for the spell"
+          },
+          "target" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "twoHands" : {
+            "type" : "boolean",
+            "description" : "With the weapon in both"
+          }
+        },
+        "required" : [ "edge", "id", "key", "kind" ]
+      },
+      "HeroView" : {
+        "type" : "object",
+        "description" : "A character with a sheet. Its name, its medal, its points and its states are in the character with the same id",
+        "properties" : {
+          "classes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ClassLevelsView"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "whole" : {
+            "$ref" : "#/components/schemas/WholeHeroView",
+            "description" : "Only for whoever plays with it and for the DM"
+          }
+        },
+        "required" : [ "classes", "id", "level" ]
+      },
       "HideTokenCommand" : {
         "type" : "object",
         "description" : "Hide it from the players, or show it again. Only the DM",
@@ -5434,6 +9578,20 @@
         },
         "required" : [ "hidden", "token", "type", "version" ]
       },
+      "HitDiceView" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sides" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "count", "sides" ]
+      },
       "ImageProblem" : {
         "type" : "string",
         "enum" : [ "IMAGE_NOT_FOUND", "NOT_AN_IMAGE", "IMAGE_TOO_BIG", "IMAGE_NAME_NOT_VALID", "TOO_MANY_IMAGES" ]
@@ -5454,6 +9612,20 @@
           }
         },
         "required" : [ "status" ]
+      },
+      "InsideResponse" : {
+        "type" : "object",
+        "description" : "How many entries of a kind it has",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/EntryKind"
+          }
+        },
+        "required" : [ "count", "kind" ]
       },
       "InvitationRequest" : {
         "type" : "object",
@@ -5521,6 +9693,101 @@
         },
         "required" : [ "campaign" ]
       },
+      "Kind" : {
+        "type" : "string",
+        "enum" : [ "FULL", "HALF", "THIRD", "PACT" ]
+      },
+      "KitView" : {
+        "type" : "object",
+        "description" : "What somebody can begin with: some things and some gold",
+        "properties" : {
+          "gold" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "things" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ThingView"
+            },
+            "maxItems" : 40,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "gold", "things" ]
+      },
+      "KnownSpellView" : {
+        "type" : "object",
+        "properties" : {
+          "ability" : {
+            "type" : "string",
+            "enum" : [ "STRENGTH", "DEXTERITY", "CONSTITUTION", "INTELLIGENCE", "WISDOM", "CHARISMA" ]
+          },
+          "atWill" : {
+            "type" : "boolean",
+            "description" : "It does not cost anything"
+          },
+          "attack" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Missing when it does not need one"
+          },
+          "castingTime" : {
+            "type" : "string"
+          },
+          "concentration" : {
+            "type" : "boolean"
+          },
+          "dice" : {
+            "type" : "array",
+            "description" : "What is rolled for it as it is, or empty",
+            "items" : {
+              "$ref" : "#/components/schemas/SpellDiceView"
+            }
+          },
+          "difficulty" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "entry" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "free" : {
+            "type" : "string",
+            "description" : "The resource that pays for it instead of a slot"
+          },
+          "from" : {
+            "type" : "string",
+            "description" : "The class, the feat or the species"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "range" : {
+            "type" : "string"
+          },
+          "readiness" : {
+            "$ref" : "#/components/schemas/Readiness"
+          },
+          "ritual" : {
+            "type" : "boolean"
+          },
+          "save" : {
+            "type" : "string",
+            "description" : "The saving throw against it",
+            "enum" : [ "STRENGTH", "DEXTERITY", "CONSTITUTION", "INTELLIGENCE", "WISDOM", "CHARISMA" ]
+          }
+        },
+        "required" : [ "ability", "atWill", "castingTime", "concentration", "dice", "entry", "from", "key", "level", "name", "range", "readiness", "ritual" ]
+      },
       "LairRequest" : {
         "type" : "object",
         "properties" : {
@@ -5529,6 +9796,34 @@
           }
         },
         "required" : [ "inLair" ]
+      },
+      "LaterView" : {
+        "type" : "object",
+        "properties" : {
+          "armor" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "skills" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "tools" : {
+            "type" : "string"
+          },
+          "weapons" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "armor", "skills", "text", "tools", "weapons" ]
       },
       "LeaveCombatCommand" : {
         "type" : "object",
@@ -5574,6 +9869,36 @@
         },
         "required" : [ "token", "type" ]
       },
+      "LevelRequest" : {
+        "type" : "object",
+        "properties" : {
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "level" ]
+      },
+      "LoadView" : {
+        "type" : "object",
+        "description" : "In kilos",
+        "properties" : {
+          "attuned" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many things they are attuned to"
+          },
+          "carried" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "most" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "attuned", "carried", "most" ]
+      },
       "MagicItemCategory" : {
         "type" : "string",
         "enum" : [ "ARMOR", "POTION", "RING", "ROD", "SCROLL", "STAFF", "WAND", "WEAPON", "WONDROUS" ]
@@ -5598,25 +9923,33 @@
         "properties" : {
           "attunement" : {
             "type" : "string",
-            "description" : "Missing when it does not need it. It can say who is able to"
+            "description" : "Missing when it does not need it. It can say who is able to",
+            "maxLength" : 300,
+            "minLength" : 0
           },
           "category" : {
             "$ref" : "#/components/schemas/MagicItemCategory"
           },
           "only" : {
             "type" : "string",
-            "description" : "Which weapons or which armours it can be"
+            "description" : "Which weapons or which armours it can be",
+            "maxLength" : 300,
+            "minLength" : 0
           },
           "rarities" : {
             "type" : "string",
-            "description" : "When there are several, the one that each of them has"
+            "description" : "When there are several, the one that each of them has",
+            "maxLength" : 300,
+            "minLength" : 0
           },
           "rarity" : {
             "$ref" : "#/components/schemas/Rarity"
           },
           "text" : {
             "type" : "string",
-            "description" : "With a few marks of Markdown, and tables"
+            "description" : "With a few marks of Markdown, and tables",
+            "maxLength" : 20000,
+            "minLength" : 0
           }
         },
         "required" : [ "category", "rarity", "text" ]
@@ -5996,6 +10329,20 @@
         },
         "required" : [ "token", "type", "version", "x", "y" ]
       },
+      "MoveView" : {
+        "type" : "object",
+        "properties" : {
+          "metres" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "way" : {
+            "type" : "string",
+            "enum" : [ "CLIMB", "SWIM", "FLY", "BURROW" ]
+          }
+        },
+        "required" : [ "metres", "way" ]
+      },
       "NameRequest" : {
         "type" : "object",
         "properties" : {
@@ -6136,6 +10483,23 @@
         },
         "required" : [ "author", "changedAt", "id", "shared", "text", "title", "version" ]
       },
+      "NumberView" : {
+        "type" : "object",
+        "description" : "A number and everything that it comes from",
+        "properties" : {
+          "shares" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ShareView"
+            }
+          },
+          "total" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "shares", "total" ]
+      },
       "NumbersView" : {
         "type" : "object",
         "properties" : {
@@ -6158,6 +10522,10 @@
         },
         "required" : [ "current", "max", "temporary", "type" ]
       },
+      "Of" : {
+        "type" : "string",
+        "enum" : [ "OPTION", "SKILL", "EXPERTISE", "TOOL", "SKILL_OR_TOOL", "LANGUAGE", "MASTERY", "FEAT", "SPELL", "ABILITY", "INCREASE", "SUBCLASS", "SIZE", "BEAST" ]
+      },
       "OfferResponse" : {
         "type" : "object",
         "properties" : {
@@ -6176,6 +10544,10 @@
           }
         },
         "required" : [ "campaign", "dm" ]
+      },
+      "On" : {
+        "type" : "string",
+        "enum" : [ "INITIATIVE", "SAVE", "SKILL", "ABILITY", "DEATH" ]
       },
       "OpenSessionResponse" : {
         "type" : "object",
@@ -6203,6 +10575,55 @@
         },
         "required" : [ "current", "id", "lastUsedAt", "signedInAt" ]
       },
+      "OptionNameView" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "key", "name" ]
+      },
+      "OptionView" : {
+        "type" : "object",
+        "properties" : {
+          "changes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChangeView"
+            },
+            "maxItems" : 40,
+            "minItems" : 0
+          },
+          "choices" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChoiceView"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "key" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 8000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "key", "name", "text" ]
+      },
       "OutMessage" : {
         "description" : "There is nothing else to hear: they are not in the campaign any more, or it has been deleted",
         "properties" : {
@@ -6212,6 +10633,38 @@
           }
         },
         "required" : [ "type" ]
+      },
+      "Outcome" : {
+        "type" : "string",
+        "enum" : [ "CRITICAL", "HIT", "MISS", "FUMBLE" ]
+      },
+      "OwnTraitView" : {
+        "type" : "object",
+        "properties" : {
+          "changes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChangeView"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 10000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "id", "name", "text" ]
       },
       "OwnView" : {
         "type" : "object",
@@ -6233,6 +10686,20 @@
           }
         },
         "required" : [ "version" ]
+      },
+      "PactView" : {
+        "type" : "object",
+        "properties" : {
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "slots" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "level", "slots" ]
       },
       "PageGoneMessage" : {
         "type" : "object",
@@ -6329,6 +10796,21 @@
         },
         "required" : [ "cover", "guests", "pieces" ]
       },
+      "PartyLevelMessage" : {
+        "type" : "object",
+        "description" : "The DM has said which level the group goes up to",
+        "properties" : {
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "PARTY_LEVEL"
+          }
+        },
+        "required" : [ "level", "type" ]
+      },
       "PartyRequest" : {
         "type" : "object",
         "properties" : {
@@ -6342,6 +10824,23 @@
           }
         },
         "required" : [ "characters", "level" ]
+      },
+      "PartyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "heroes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HeroView"
+            }
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The one that the DM has granted to the group"
+          }
+        },
+        "required" : [ "heroes", "level" ]
       },
       "PasswordRequest" : {
         "type" : "object",
@@ -6369,6 +10868,10 @@
           }
         },
         "required" : [ "email" ]
+      },
+      "Payment" : {
+        "type" : "string",
+        "enum" : [ "SLOT", "PACT_SLOT", "FREE", "NOTHING" ]
       },
       "PeopleMessage" : {
         "type" : "object",
@@ -6445,6 +10948,23 @@
         "type" : "string",
         "enum" : [ "TEXT", "NOTE", "SECRET", "PICTURE", "LINK", "GOAL", "TASK" ]
       },
+      "PieceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "formula" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "type" : {
+            "type" : "string",
+            "description" : "Of damage, in words",
+            "maxLength" : 40,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "formula" ]
+      },
       "PieceView" : {
         "type" : "object",
         "properties" : {
@@ -6511,6 +11031,49 @@
         },
         "required" : [ "other", "token", "type" ]
       },
+      "PlayHeroRequest" : {
+        "type" : "object",
+        "properties" : {
+          "concentration" : {
+            "$ref" : "#/components/schemas/ConcentrationView",
+            "description" : "With an empty name, they are not thinking about any spell"
+          },
+          "deathSaves" : {
+            "$ref" : "#/components/schemas/DeathSavesView"
+          },
+          "hitDice" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "description" : "By their sides"
+          },
+          "inspired" : {
+            "type" : "boolean"
+          },
+          "pactSlots" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "slots" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "description" : "By the level of the spells"
+          },
+          "used" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "description" : "By the key of each resource, all that has been used"
+          }
+        }
+      },
       "PlaySessionRequest" : {
         "type" : "object",
         "properties" : {
@@ -6520,6 +11083,54 @@
             "description" : "Without one, the session is over"
           }
         }
+      },
+      "PlayView" : {
+        "type" : "object",
+        "description" : "What a character has spent since the last rest. What is not here is whole",
+        "properties" : {
+          "concentration" : {
+            "$ref" : "#/components/schemas/ConcentrationView"
+          },
+          "deathSaves" : {
+            "$ref" : "#/components/schemas/DeathSavesView"
+          },
+          "form" : {
+            "$ref" : "#/components/schemas/FormView",
+            "description" : "The animal that they have turned into"
+          },
+          "hitDice" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "description" : "By their sides"
+          },
+          "inspired" : {
+            "type" : "boolean"
+          },
+          "pactSlots" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "slots" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "description" : "By the level of the spells"
+          },
+          "used" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "description" : "By the key of each resource"
+          }
+        },
+        "required" : [ "deathSaves", "hitDice", "inspired", "pactSlots", "slots", "used" ]
       },
       "PlayersDrawRequest" : {
         "type" : "object",
@@ -6575,6 +11186,20 @@
           }
         },
         "required" : [ "by", "map", "type", "x", "y" ]
+      },
+      "Portion" : {
+        "type" : "string",
+        "enum" : [ "ALL", "HALF", "NOTHING" ]
+      },
+      "PortraitResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "id" ]
       },
       "PowerKind" : {
         "type" : "string",
@@ -6687,6 +11312,10 @@
         "type" : "object",
         "description" : "Where it comes from",
         "properties" : {
+          "book" : {
+            "type" : "string",
+            "description" : "Which of its books, when it has several"
+          },
           "language" : {
             "$ref" : "#/components/schemas/EntryLanguage"
           },
@@ -6717,6 +11346,37 @@
           }
         },
         "required" : [ "language", "licence", "originalId", "ruleset", "source", "syncedAt", "version" ]
+      },
+      "Purpose" : {
+        "type" : "string",
+        "enum" : [ "DAMAGE", "HEAL", "TEMPORARY", "CHECK" ]
+      },
+      "PurseView" : {
+        "type" : "object",
+        "description" : "In coins",
+        "properties" : {
+          "copper" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "electrum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "gold" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "platinum" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "silver" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "copper", "electrum", "gold", "platinum", "silver" ]
       },
       "PutStateCommand" : {
         "type" : "object",
@@ -6806,6 +11466,10 @@
         },
         "required" : [ "everybody", "players" ]
       },
+      "Readiness" : {
+        "type" : "string",
+        "enum" : [ "CANTRIP", "ALWAYS", "PREPARED", "BOOK" ]
+      },
       "RemoveTokenCommand" : {
         "type" : "object",
         "description" : "Only the DM",
@@ -6821,9 +11485,119 @@
         },
         "required" : [ "token", "type" ]
       },
+      "RequestGoneMessage" : {
+        "type" : "object",
+        "properties" : {
+          "request" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "REQUEST_GONE"
+          }
+        },
+        "required" : [ "request", "type" ]
+      },
+      "RequestMessage" : {
+        "type" : "object",
+        "description" : "The DM asks for a roll, or somebody has already done it",
+        "properties" : {
+          "request" : {
+            "$ref" : "#/components/schemas/HeroRequestView"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "REQUEST"
+          }
+        },
+        "required" : [ "request", "type" ]
+      },
+      "ResourceView" : {
+        "type" : "object",
+        "properties" : {
+          "comeback" : {
+            "type" : "string",
+            "enum" : [ "SHORT", "LONG" ]
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "most" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "pool" : {
+            "type" : "boolean",
+            "description" : "It is spent by points"
+          },
+          "roll" : {
+            "$ref" : "#/components/schemas/FeatureRollView"
+          },
+          "shortly" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many come back with a short rest, when not all of them do"
+          },
+          "spell" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "When it is a spell that they can cast without a slot"
+          }
+        },
+        "required" : [ "comeback", "key", "most", "name", "pool" ]
+      },
+      "Rest" : {
+        "type" : "string",
+        "enum" : [ "SHORT", "LONG" ]
+      },
+      "RestRequest" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "SHORT", "LONG" ]
+          }
+        },
+        "required" : [ "kind" ]
+      },
       "Role" : {
         "type" : "string",
         "enum" : [ "DM", "PLAYER" ]
+      },
+      "RollDiceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "byHand" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "What the real dice add up to, without the number of the formula"
+          },
+          "formula" : {
+            "type" : "string",
+            "description" : "Such as 2d6+3 or 2d20kh1",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it, so repeating it is safe"
+          },
+          "label" : {
+            "type" : "string",
+            "description" : "What it is for",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "secret" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "formula", "id", "secret" ]
       },
       "RollInitiativeCommand" : {
         "type" : "object",
@@ -6839,6 +11613,191 @@
           }
         },
         "required" : [ "token", "type" ]
+      },
+      "RollKind" : {
+        "type" : "string",
+        "enum" : [ "FREE", "ABILITY", "SKILL", "SAVE", "INITIATIVE", "DEATH", "ATTACK", "DAMAGE", "HEALING", "TEMPORARY", "HIT_DIE", "EFFECT" ]
+      },
+      "RollMessage" : {
+        "discriminator" : {
+          "propertyName" : "type"
+        },
+        "oneOf" : [ {
+          "$ref" : "#/components/schemas/RolledMessage"
+        }, {
+          "$ref" : "#/components/schemas/RollSettledMessage"
+        } ]
+      },
+      "RollRuleView" : {
+        "type" : "object",
+        "description" : "Something to roll",
+        "properties" : {
+          "ability" : {
+            "type" : "string",
+            "description" : "And this ability too",
+            "enum" : [ "STRENGTH", "DEXTERITY", "CONSTITUTION", "INTELLIGENCE", "WISDOM", "CHARISMA" ]
+          },
+          "as" : {
+            "$ref" : "#/components/schemas/Purpose"
+          },
+          "dice" : {
+            "$ref" : "#/components/schemas/DiceRuleView"
+          },
+          "plus" : {
+            "$ref" : "#/components/schemas/AmountView",
+            "description" : "What is added to the dice"
+          }
+        },
+        "required" : [ "as" ]
+      },
+      "RollSettledMessage" : {
+        "type" : "object",
+        "description" : "Somebody has decided how much of the damage gets there",
+        "properties" : {
+          "roll" : {
+            "$ref" : "#/components/schemas/RollView"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "ROLL_SETTLED"
+          }
+        },
+        "required" : [ "roll", "type" ]
+      },
+      "RollView" : {
+        "type" : "object",
+        "description" : "Something that somebody has rolled, as whoever receives it can see it",
+        "properties" : {
+          "against" : {
+            "$ref" : "#/components/schemas/AgainstView",
+            "description" : "Only for the DM and for whoever has rolled"
+          },
+          "aim" : {
+            "$ref" : "#/components/schemas/AimView",
+            "description" : "Missing when it is against nobody"
+          },
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "by" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The account that has rolled"
+          },
+          "byHand" : {
+            "type" : "boolean",
+            "description" : "With real dice"
+          },
+          "covered" : {
+            "type" : "boolean",
+            "description" : "Only the DM knows what has come out"
+          },
+          "creature" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "For whom, when it is not only some dice"
+          },
+          "edge" : {
+            "$ref" : "#/components/schemas/Edge"
+          },
+          "enamel" : {
+            "type" : "string",
+            "description" : "The colour of the dice of whoever has rolled",
+            "enum" : [ "BLACK", "BLUE", "BRASS", "BROWN", "COPPER", "GOLD", "GREEN", "IRON", "MOSS", "OLIVE", "ORANGE", "PURPLE", "RED", "SILVER", "SKY", "TEAL", "WHITE", "WINE" ]
+          },
+          "formulas" : {
+            "type" : "array",
+            "description" : "What has been thrown",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "Which ability, which skill or which saving throw"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/RollKind"
+          },
+          "label" : {
+            "type" : "string",
+            "description" : "The name of the weapon, of the spell or of whatever it is"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Who has rolled. Empty when it is not known"
+          },
+          "natural" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "What the die of twenty says by itself"
+          },
+          "pieces" : {
+            "type" : "array",
+            "description" : "Missing when it is covered",
+            "items" : {
+              "$ref" : "#/components/schemas/RolledPieceView"
+            }
+          },
+          "request" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "What the DM had asked for"
+          },
+          "secrecy" : {
+            "$ref" : "#/components/schemas/Secrecy"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "at", "by", "byHand", "covered", "edge", "enamel", "formulas", "id", "kind", "name", "secrecy" ]
+      },
+      "RolledMessage" : {
+        "type" : "object",
+        "description" : "Somebody has rolled. It also comes to whoever has done it",
+        "properties" : {
+          "roll" : {
+            "$ref" : "#/components/schemas/RollView"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "ROLL"
+          }
+        },
+        "required" : [ "roll", "type" ]
+      },
+      "RolledPieceView" : {
+        "type" : "object",
+        "properties" : {
+          "bonus" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "What is added to the dice"
+          },
+          "dice" : {
+            "type" : "array",
+            "description" : "Empty with real dice, unless it is only a die of twenty",
+            "items" : {
+              "$ref" : "#/components/schemas/DieView"
+            }
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "type" : {
+            "type" : "string",
+            "description" : "Of damage, in words"
+          }
+        },
+        "required" : [ "bonus", "dice", "total" ]
       },
       "RuleFamily" : {
         "type" : "string",
@@ -6889,6 +11848,10 @@
         },
         "required" : [ "save", "score" ]
       },
+      "Secrecy" : {
+        "type" : "string",
+        "enum" : [ "EVERYBODY", "ONLY_DM", "BLIND" ]
+      },
       "SecretResponse" : {
         "type" : "object",
         "properties" : {
@@ -6932,6 +11895,24 @@
         },
         "required" : [ "notes" ]
       },
+      "Sense" : {
+        "type" : "string",
+        "enum" : [ "DARKVISION", "BLINDSIGHT", "TREMORSENSE", "TRUESIGHT" ]
+      },
+      "SenseView" : {
+        "type" : "object",
+        "properties" : {
+          "metres" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "sense" : {
+            "type" : "string",
+            "enum" : [ "DARKVISION", "BLINDSIGHT", "TREMORSENSE", "TRUESIGHT" ]
+          }
+        },
+        "required" : [ "metres", "sense" ]
+      },
       "SessionResponse" : {
         "type" : "object",
         "properties" : {
@@ -6945,6 +11926,58 @@
           }
         },
         "required" : [ "firstAccount" ]
+      },
+      "SettleRollRequest" : {
+        "type" : "object",
+        "properties" : {
+          "portion" : {
+            "type" : "string",
+            "enum" : [ "ALL", "HALF", "NOTHING" ]
+          }
+        },
+        "required" : [ "portion" ]
+      },
+      "ShapeshiftingView" : {
+        "type" : "object",
+        "properties" : {
+          "known" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "resource" : {
+            "type" : "string",
+            "description" : "The key of what it costs, or empty"
+          },
+          "upTo" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "known", "resource", "upTo" ]
+      },
+      "ShareOf" : {
+        "type" : "string",
+        "enum" : [ "BASE", "ABILITY", "PROFICIENCY", "CLASS", "THING", "TRAIT", "EXHAUSTION", "BEAST", "BY_HAND" ]
+      },
+      "ShareView" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The ability, the thing or the feature, or what somebody has written"
+          },
+          "of" : {
+            "$ref" : "#/components/schemas/ShareOf"
+          }
+        },
+        "required" : [ "amount", "of" ]
       },
       "SheetView" : {
         "type" : "object",
@@ -7066,6 +12099,45 @@
         },
         "required" : [ "email" ]
       },
+      "SkillChoiceView" : {
+        "type" : "object",
+        "description" : "How many skills, and from which ones. When there are none, from all of them",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "from" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "ACROBATICS", "ANIMAL_HANDLING", "ARCANA", "ATHLETICS", "DECEPTION", "HISTORY", "INSIGHT", "INTIMIDATION", "INVESTIGATION", "MEDICINE", "NATURE", "PERCEPTION", "PERFORMANCE", "PERSUASION", "RELIGION", "SLEIGHT_OF_HAND", "STEALTH", "SURVIVAL" ]
+            }
+          }
+        },
+        "required" : [ "count", "from" ]
+      },
+      "SkillView" : {
+        "type" : "object",
+        "properties" : {
+          "ability" : {
+            "type" : "string",
+            "enum" : [ "STRENGTH", "DEXTERITY", "CONSTITUTION", "INTELLIGENCE", "WISDOM", "CHARISMA" ]
+          },
+          "check" : {
+            "$ref" : "#/components/schemas/CheckView"
+          },
+          "skill" : {
+            "type" : "string",
+            "enum" : [ "ACROBATICS", "ANIMAL_HANDLING", "ARCANA", "ATHLETICS", "DECEPTION", "HISTORY", "INSIGHT", "INTIMIDATION", "INVESTIGATION", "MEDICINE", "NATURE", "PERCEPTION", "PERFORMANCE", "PERSUASION", "RELIGION", "SLEIGHT_OF_HAND", "STEALTH", "SURVIVAL" ]
+          }
+        },
+        "required" : [ "ability", "check", "skill" ]
+      },
+      "SourceKind" : {
+        "type" : "string",
+        "enum" : [ "CLASS", "SUBCLASS", "SPECIES", "BACKGROUND", "FEAT", "OWN" ]
+      },
       "SourceResponse" : {
         "type" : "object",
         "properties" : {
@@ -7104,6 +12176,175 @@
         "type" : "string",
         "enum" : [ "UNREACHABLE", "REFUSED", "NOT_UNDERSTOOD", "INTERRUPTED" ]
       },
+      "SpeciesRow" : {
+        "type" : "object",
+        "properties" : {
+          "emblem" : {
+            "$ref" : "#/components/schemas/EmblemView"
+          },
+          "sizes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "SMALL", "MEDIUM" ]
+            }
+          },
+          "speed" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "In metres"
+          }
+        },
+        "required" : [ "emblem", "sizes", "speed" ]
+      },
+      "SpeciesView" : {
+        "type" : "object",
+        "description" : "The people that a character comes from",
+        "properties" : {
+          "creatureType" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "emblem" : {
+            "$ref" : "#/components/schemas/EmblemView"
+          },
+          "features" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TraitView"
+            },
+            "maxItems" : 40,
+            "minItems" : 0
+          },
+          "size" : {
+            "type" : "string",
+            "description" : "In words",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "sizes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "SMALL", "MEDIUM" ]
+            },
+            "maxItems" : 2,
+            "minItems" : 0
+          },
+          "speed" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "In metres"
+          }
+        },
+        "required" : [ "creatureType", "emblem", "features", "size", "sizes", "speed" ]
+      },
+      "SpellChoiceView" : {
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "lists" : {
+            "type" : "array",
+            "description" : "Empty for any class",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "BARD", "CLERIC", "DRUID", "PALADIN", "RANGER", "SORCERER", "WARLOCK", "WIZARD" ]
+            }
+          },
+          "ritual" : {
+            "type" : "boolean"
+          },
+          "to" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "from", "lists", "ritual", "to" ]
+      },
+      "SpellDeedView" : {
+        "type" : "object",
+        "description" : "What is rolled for a spell",
+        "properties" : {
+          "attack" : {
+            "$ref" : "#/components/schemas/Attack"
+          },
+          "cantrip" : {
+            "type" : "boolean",
+            "description" : "It has the same dice again from the levels 5, 11 and 17"
+          },
+          "half" : {
+            "type" : "boolean",
+            "description" : "Whoever resists it gets half of the damage"
+          },
+          "rolls" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SpellRollView"
+            },
+            "maxItems" : 6,
+            "minItems" : 0
+          },
+          "save" : {
+            "type" : "string",
+            "description" : "The saving throw against it",
+            "enum" : [ "STRENGTH", "DEXTERITY", "CONSTITUTION", "INTELLIGENCE", "WISDOM", "CHARISMA" ]
+          }
+        }
+      },
+      "SpellDiceView" : {
+        "type" : "object",
+        "properties" : {
+          "as" : {
+            "type" : "string",
+            "enum" : [ "DAMAGE", "HEAL", "TEMPORARY", "CHECK" ]
+          },
+          "formula" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "as", "formula" ]
+      },
+      "SpellRollView" : {
+        "type" : "object",
+        "properties" : {
+          "ability" : {
+            "type" : "boolean",
+            "description" : "With the ability of whoever casts it"
+          },
+          "as" : {
+            "type" : "string",
+            "enum" : [ "DAMAGE", "HEAL", "TEMPORARY", "CHECK" ]
+          },
+          "dice" : {
+            "type" : "string",
+            "pattern" : "\\d{1,3}(d\\d{1,3})?([+]\\d{1,3})?"
+          },
+          "every" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "For how many levels"
+          },
+          "higher" : {
+            "type" : "string",
+            "description" : "What a better slot adds",
+            "pattern" : "\\d{1,3}(d\\d{1,3})?([+]\\d{1,3})?"
+          },
+          "type" : {
+            "type" : "string",
+            "description" : "Of damage, in words",
+            "maxLength" : 40,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "as", "dice" ]
+      },
       "SpellRow" : {
         "type" : "object",
         "properties" : {
@@ -7139,30 +12380,46 @@
         "description" : "A spell. A cantrip is of level 0",
         "properties" : {
           "castingTime" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
           },
           "classes" : {
             "type" : "array",
             "items" : {
               "type" : "string",
               "enum" : [ "BARD", "CLERIC", "DRUID", "PALADIN", "RANGER", "SORCERER", "WARLOCK", "WIZARD" ]
-            }
+            },
+            "maxItems" : 8,
+            "minItems" : 0
           },
           "components" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
           },
           "concentration" : {
             "type" : "boolean"
           },
+          "deed" : {
+            "$ref" : "#/components/schemas/SpellDeedView",
+            "description" : "What is rolled for it. Missing when there is nothing to roll"
+          },
           "duration" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
           },
           "level" : {
             "type" : "integer",
-            "format" : "int32"
+            "format" : "int32",
+            "maximum" : 9,
+            "minimum" : 0
           },
           "range" : {
-            "type" : "string"
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
           },
           "ritual" : {
             "type" : "boolean"
@@ -7172,7 +12429,9 @@
           },
           "text" : {
             "type" : "string",
-            "description" : "With a few marks of Markdown, and tables"
+            "description" : "With a few marks of Markdown, and tables",
+            "maxLength" : 12000,
+            "minLength" : 0
           }
         },
         "required" : [ "castingTime", "classes", "components", "concentration", "duration", "level", "range", "ritual", "school", "text" ]
@@ -7278,6 +12537,21 @@
         },
         "required" : [ "firstStartedAt", "startedAt", "starts", "version" ]
       },
+      "StepView" : {
+        "type" : "object",
+        "description" : "From this level, this many",
+        "properties" : {
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "value" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "level", "value" ]
+      },
       "StoryMessage" : {
         "discriminator" : {
           "propertyName" : "type"
@@ -7335,6 +12609,25 @@
         },
         "required" : [ "covers", "dm", "stage" ]
       },
+      "StrikeCharacterRequest" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it, so repeating it is safe"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "HURT", "HEAL", "TEMPORARY" ]
+          }
+        },
+        "required" : [ "amount", "id", "kind" ]
+      },
       "StrikeCommand" : {
         "type" : "object",
         "description" : "The same blow or the same cure for all of these. The DM, and each player with their character",
@@ -7360,6 +12653,44 @@
           }
         },
         "required" : [ "amount", "kind", "targets", "type" ]
+      },
+      "SubclassRow" : {
+        "type" : "object",
+        "properties" : {
+          "class" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "class" ]
+      },
+      "SubclassView" : {
+        "type" : "object",
+        "description" : "One of the ways of being of a class",
+        "properties" : {
+          "casting" : {
+            "$ref" : "#/components/schemas/CastingView",
+            "description" : "When it is the subclass that knows how to cast spells"
+          },
+          "class" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "features" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TraitView"
+            },
+            "maxItems" : 40,
+            "minItems" : 0
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 8000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "class", "features", "text" ]
       },
       "TableChangedMessage" : {
         "type" : "object",
@@ -7434,6 +12765,10 @@
         }, {
           "$ref" : "#/components/schemas/MapChangedMessage"
         }, {
+          "$ref" : "#/components/schemas/CharacterMessage"
+        }, {
+          "$ref" : "#/components/schemas/CharacterGoneMessage"
+        }, {
           "$ref" : "#/components/schemas/TokenMessage"
         }, {
           "$ref" : "#/components/schemas/TokenGoneMessage"
@@ -7479,7 +12814,7 @@
       },
       "TabletopProblem" : {
         "type" : "string",
-        "enum" : [ "MAP_NOT_FOUND", "MAP_NAME_NOT_VALID", "MAP_CHANGED", "GRID_NOT_VALID", "PLACE_NOT_VALID", "TOKEN_NOT_FOUND", "TOKEN_NOT_VALID", "CREATURE_ALREADY_HERE", "TOKEN_OWNER_NOT_FOUND", "NOT_YOUR_TOKEN", "TOKEN_IN_ANOTHER_HAND", "TOKEN_CHANGED", "NUMBERS_NOT_VALID", "HEALTH_NOT_VALID", "WITHOUT_HEALTH", "STATE_NOT_VALID", "NOTES_TOO_LONG", "POWER_NOT_VALID", "NO_COMBAT", "NOT_FIGHTING", "NOT_YOUR_TURN", "INITIATIVE_NOT_VALID", "INITIATIVE_WRITTEN", "NOT_A_TIE", "PLAYERS_CANNOT_DRAW", "DRAWING_NOT_VALID", "NOT_YOUR_DRAWING", "TOO_MANY_THINGS" ]
+        "enum" : [ "MAP_NOT_FOUND", "MAP_NAME_NOT_VALID", "MAP_CHANGED", "GRID_NOT_VALID", "PLACE_NOT_VALID", "TOKEN_NOT_FOUND", "TOKEN_NOT_VALID", "CREATURE_ALREADY_HERE", "TOKEN_OWNER_NOT_FOUND", "NOT_YOUR_TOKEN", "TOKEN_IN_ANOTHER_HAND", "TOKEN_CHANGED", "NUMBERS_NOT_VALID", "HEALTH_NOT_VALID", "WITHOUT_HEALTH", "STATE_NOT_VALID", "NOTES_TOO_LONG", "CHARACTER_NOT_FOUND", "ROLL_NOT_VALID", "HAS_A_SHEET", "POWER_NOT_VALID", "NO_COMBAT", "NOT_FIGHTING", "NOT_YOUR_TURN", "INITIATIVE_NOT_VALID", "INITIATIVE_WRITTEN", "NOT_A_TIE", "PLAYERS_CANNOT_DRAW", "DRAWING_NOT_VALID", "NOT_YOUR_DRAWING", "TOO_MANY_THINGS" ]
       },
       "TabletopProblemResponse" : {
         "type" : "object",
@@ -7530,6 +12865,36 @@
         },
         "required" : [ "token", "type" ]
       },
+      "TallyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "account" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "average" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "ones" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rolls" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "twenties" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "account", "average", "ones", "rolls", "twenties" ]
+      },
+      "Target" : {
+        "type" : "string",
+        "enum" : [ "ARMOR_CLASS", "HIT_POINTS", "SPEED", "INITIATIVE", "SAVE", "SKILL", "WEAPON_ATTACK", "RANGED_ATTACK", "WEAPON_DAMAGE", "SPELL_ATTACK", "SPELL_DIFFICULTY", "CANTRIP_DAMAGE" ]
+      },
       "TargetView" : {
         "type" : "object",
         "properties" : {
@@ -7552,6 +12917,26 @@
       "Thickness" : {
         "type" : "string",
         "enum" : [ "FINE", "MEDIUM", "BROAD" ]
+      },
+      "ThingView" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "When it is one in particular",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "thing" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "count", "thing" ]
       },
       "TickRequest" : {
         "type" : "object",
@@ -7683,6 +13068,75 @@
         },
         "required" : [ "by", "map", "stamp", "token", "type" ]
       },
+      "TokenRollRequest" : {
+        "type" : "object",
+        "properties" : {
+          "against" : {
+            "$ref" : "#/components/schemas/AgainstRequest"
+          },
+          "bonus" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "What is added to a die of twenty. Without it, there have to be pieces"
+          },
+          "byHand" : {
+            "type" : "array",
+            "description" : "What the real dice add up to in each piece, without its number",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "maxItems" : 12,
+            "minItems" : 0
+          },
+          "critical" : {
+            "type" : "boolean",
+            "description" : "Twice the dice of each piece"
+          },
+          "edge" : {
+            "type" : "string",
+            "enum" : [ "NONE", "ADVANTAGE", "DISADVANTAGE" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it, so repeating it is safe"
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "Which ability, which skill or which saving throw",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "FREE", "ABILITY", "SKILL", "SAVE", "INITIATIVE", "DEATH", "ATTACK", "DAMAGE", "HEALING", "TEMPORARY", "HIT_DIE", "EFFECT" ]
+          },
+          "label" : {
+            "type" : "string",
+            "description" : "What the sheet calls it",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "pieces" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PieceRequest"
+            },
+            "maxItems" : 12,
+            "minItems" : 0
+          },
+          "secret" : {
+            "type" : "boolean"
+          },
+          "target" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Who it is against"
+          }
+        },
+        "required" : [ "critical", "edge", "id", "kind", "secret" ]
+      },
       "TokenView" : {
         "type" : "object",
         "description" : "Stands for a creature on a map. There is only one of each creature",
@@ -7719,6 +13173,82 @@
           }
         },
         "required" : [ "creature", "hidden", "id", "rotation", "version", "x", "y" ]
+      },
+      "TrainingView" : {
+        "type" : "object",
+        "description" : "The weapons are kinds of them, such as SIMPLE, or the id of one. The rest is in words",
+        "properties" : {
+          "armor" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "languages" : {
+            "type" : "array",
+            "description" : "Besides the common one",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "tools" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "weapons" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "armor", "languages", "tools", "weapons" ]
+      },
+      "TraitView" : {
+        "type" : "object",
+        "description" : "Something that a character has or can do from a level",
+        "properties" : {
+          "changes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChangeView"
+            },
+            "maxItems" : 40,
+            "minItems" : 0
+          },
+          "choices" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ChoiceView"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "It is not twice in the same entry",
+            "maxLength" : 80,
+            "minLength" : 0
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "With a few marks of Markdown, and tables",
+            "maxLength" : 8000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "key", "level", "name", "text" ]
       },
       "TurnTokenCommand" : {
         "type" : "object",
@@ -7815,9 +13345,116 @@
         },
         "required" : [ "per", "times" ]
       },
+      "Way" : {
+        "type" : "string",
+        "enum" : [ "CLIMB", "SWIM", "FLY", "BURROW" ]
+      },
+      "WeaponView" : {
+        "type" : "object",
+        "description" : "Something to attack with",
+        "properties" : {
+          "damage" : {
+            "type" : "string",
+            "description" : "Some dice, or only a number",
+            "pattern" : "\\d{1,3}(d\\d{1,3})?"
+          },
+          "martial" : {
+            "type" : "boolean"
+          },
+          "mastery" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "properties" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "AMMUNITION", "FINESSE", "HEAVY", "LIGHT", "LOADING", "REACH", "THROWN", "TWO_HANDED", "VERSATILE" ]
+            },
+            "maxItems" : 9,
+            "minItems" : 0
+          },
+          "range" : {
+            "type" : "string",
+            "description" : "In metres, such as 24/96",
+            "maxLength" : 20,
+            "minLength" : 0
+          },
+          "ranged" : {
+            "type" : "boolean"
+          },
+          "type" : {
+            "type" : "string",
+            "description" : "In words",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "withTwoHands" : {
+            "type" : "string",
+            "description" : "What it does with two hands, when it is more",
+            "pattern" : "\\d{1,3}(d\\d{1,3})?"
+          }
+        },
+        "required" : [ "damage", "martial", "properties", "ranged", "type" ]
+      },
       "Weather" : {
         "type" : "string",
         "enum" : [ "DUST", "RAIN", "SNOW", "EMBERS", "NOTHING" ]
+      },
+      "When" : {
+        "type" : "string",
+        "enum" : [ "ALWAYS", "ARMORED", "UNARMORED", "NO_HEAVY_ARMOR" ]
+      },
+      "WholeHeroView" : {
+        "type" : "object",
+        "properties" : {
+          "build" : {
+            "$ref" : "#/components/schemas/BuildView"
+          },
+          "companions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CompanionView"
+            }
+          },
+          "granted" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The level that the DM lets them have"
+          },
+          "numbers" : {
+            "$ref" : "#/components/schemas/HeroNumbersView"
+          },
+          "play" : {
+            "$ref" : "#/components/schemas/PlayView"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "To send back when it is edited"
+          }
+        },
+        "required" : [ "build", "companions", "granted", "numbers", "play", "version" ]
+      },
+      "WholeRequestView" : {
+        "type" : "object",
+        "properties" : {
+          "asked" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AskedView"
+            }
+          },
+          "damage" : {
+            "$ref" : "#/components/schemas/DamageView"
+          },
+          "difficulty" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "asked" ]
       },
       "WordView" : {
         "type" : "object",
@@ -7835,6 +13472,34 @@
       "Wounds" : {
         "type" : "string",
         "enum" : [ "UNHURT", "HURT", "BLOODIED", "ALMOST_DOWN", "DOWN" ]
+      },
+      "WriteHeroRequest" : {
+        "type" : "object",
+        "properties" : {
+          "build" : {
+            "$ref" : "#/components/schemas/BuildView"
+          },
+          "emblem" : {
+            "$ref" : "#/components/schemas/EmblemView",
+            "description" : "For its medal, when it does not have an image"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "owner" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Who plays with it. It only matters when it is the DM who writes it"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The one that was on the screen, or 0"
+          }
+        },
+        "required" : [ "build", "emblem", "name", "version" ]
       },
       "WriteInitiativeCommand" : {
         "type" : "object",
@@ -7960,6 +13625,33 @@
           }
         },
         "required" : [ "cue", "text", "title", "version" ]
+      },
+      "WrittenSheetView" : {
+        "type" : "object",
+        "description" : "What somebody has written by themself. Only one of these",
+        "properties" : {
+          "background" : {
+            "$ref" : "#/components/schemas/BackgroundView"
+          },
+          "equipment" : {
+            "$ref" : "#/components/schemas/EquipmentView"
+          },
+          "feat" : {
+            "$ref" : "#/components/schemas/FeatView"
+          },
+          "magicItem" : {
+            "$ref" : "#/components/schemas/MagicItemView"
+          },
+          "species" : {
+            "$ref" : "#/components/schemas/SpeciesView"
+          },
+          "spell" : {
+            "$ref" : "#/components/schemas/SpellView"
+          },
+          "subclass" : {
+            "$ref" : "#/components/schemas/SubclassView"
+          }
+        }
       }
     }
   }
