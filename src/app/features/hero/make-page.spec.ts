@@ -14,7 +14,7 @@ const OPTIONS: EntryView[] = [
   entry('CLASS', 'paladin', 'Paladín', {
     heroClass: {
       ...{ ...training, emblem, die: 10, likes: 'Defensa', complexity: 'Media', features: [] },
-      ...{ primary: ['STRENGTH'], saves: ['WISDOM', 'CHARISMA'], subclassLevel: 3, columns: {} },
+      ...{ primary: ['STRENGTH'], saves: ['WISDOM', 'CHARISMA'], subclassLevels: [3], columns: {} },
       ...{ skills: { count: 2, from: [] }, scores: [15, 10, 13, 8, 12, 14] },
       multiclass: { armor: [], weapons: [], skills: 0, tools: '', text: '' },
     },

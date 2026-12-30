@@ -9147,9 +9147,13 @@
           "skills" : {
             "$ref" : "#/components/schemas/SkillChoiceView"
           },
-          "subclassLevel" : {
-            "type" : "integer",
-            "format" : "int32"
+          "subclassLevels" : {
+            "type" : "array",
+            "description" : "Where a subclass begins, and where it goes on",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
           },
           "tools" : {
             "type" : "string",
@@ -9163,7 +9167,7 @@
             }
           }
         },
-        "required" : [ "armor", "columns", "complexity", "die", "emblem", "equipment", "features", "kits", "likes", "multiclass", "primary", "saves", "scores", "skills", "subclassLevel", "tools", "weapons" ]
+        "required" : [ "armor", "columns", "complexity", "die", "emblem", "equipment", "features", "kits", "likes", "multiclass", "primary", "saves", "scores", "skills", "subclassLevels", "tools", "weapons" ]
       },
       "HeroFeatureView" : {
         "type" : "object",

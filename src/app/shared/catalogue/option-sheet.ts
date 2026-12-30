@@ -1,12 +1,5 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
-import {
-  CastingView,
-  ChoiceView,
-  EntryView,
-  HeroClassView,
-  OptionView,
-  TraitView,
-} from '../../core/api/models';
+import { ChoiceView, EntryView, HeroClassView, OptionView, TraitView } from '../../core/api/models';
 import { Catalogue } from '../../core/catalogue/catalogue';
 import { emblemOf } from '../../core/catalogue/emblems';
 import { subtitleOf } from '../../core/catalogue/words';
@@ -20,26 +13,8 @@ import {
   TRAINING,
 } from '../../core/heroes/words';
 import { Portrait } from '../codex/portrait';
+import { tableOf } from './class-table';
 import { RulesText } from './rules-text';
-
-/** What the columns of the tables of the classes are called in the book. */
-const COLUMNS: Readonly<Record<string, string>> = {
-  rages: 'Furias',
-  rageDamage: 'Daño por furia',
-  mastery: 'Maestría con armas',
-  inspiration: 'Dado de bardo',
-  channel: 'Canalizar divinidad',
-  wildShape: 'Forma salvaje',
-  secondWind: 'Tomar aliento',
-  martialArts: 'Artes marciales',
-  focus: 'Puntos de concentración',
-  movement: 'Movimiento sin armadura',
-  favoredEnemy: 'Enemigo predilecto',
-  sneakAttack: 'Ataque furtivo',
-  sorcery: 'Puntos de hechicería',
-  invocations: 'Invocaciones',
-};
-const LEVELS = Array.from({ length: 20 }, (_, i) => i);
 
 const abilities = (some: readonly AbilityKey[]) =>
   listed(some.map((each) => ABILITY_NAMES[each].name));
@@ -297,35 +272,4 @@ function linesOfClass(it: HeroClassView): (readonly [string, string])[] {
       ['Dificultad', it.complexity.toLowerCase()],
     ] as const
   ).filter(([, text]) => text);
-}
-
-const magicOf = ({ cantrips, prepared, slots = [] }: CastingView) => {
-  const most = Math.max(0, ...slots.map((some) => some.length));
-  return [
-    ...(cantrips ? [['Trucos', cantrips] as const] : []),
-    ...(prepared ? [['Preparados', prepared] as const] : []),
-    ...Array.from(
-      { length: most },
-      (_, place) => [`${place + 1}`, slots.map((some) => some[place] ?? 0)] as const,
-    ),
-  ];
-};
-
-/** What it gives in each level, in one look. */
-function tableOf(it: HeroClassView): { heads: string[]; rows: string[][] } {
-  const columns = [
-    ...Object.entries(it.columns).map(([key, values]) => [COLUMNS[key] ?? key, values] as const),
-    ...(it.casting ? magicOf(it.casting) : []),
-  ];
-  return {
-    heads: ['Nivel', 'Rasgos', ...columns.map(([name]) => name)],
-    rows: LEVELS.map((place) => [
-      `${place + 1}`,
-      it.features
-        .filter(({ level }) => level === place + 1)
-        .map(({ name }) => name)
-        .join(', ') || '—',
-      ...columns.map(([, values]) => `${values[place] || '—'}`),
-    ]),
-  };
 }
