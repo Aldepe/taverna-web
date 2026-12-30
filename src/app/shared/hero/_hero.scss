@@ -1,0 +1,117 @@
+// How the parts of the sheet of a character look, both on its page and next to the map.
+
+// A button that only looks like what it says. Touching a number rolls it.
+@mixin bare {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 0;
+  padding: 0 0.25rem;
+  overflow: visible;
+  border: 0;
+  border-radius: 3px;
+  outline: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  font-variant-numeric: lining-nums;
+  line-height: inherit;
+  text-align: left;
+  text-shadow: none;
+  transition: background 0.15s;
+
+  &::after {
+    display: none;
+  }
+
+  &:not(:disabled):hover {
+    background: color-mix(in srgb, var(--gold) 38%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 1px;
+  }
+
+  &:disabled {
+    filter: none;
+  }
+}
+
+// While the sheet is being changed, touching a number says where it comes from.
+@mixin changing {
+  outline: 1.5px dashed var(--blue);
+  outline-offset: 1px;
+}
+
+@mixin heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0 0 0.35rem;
+  border-bottom: 2px solid var(--gold);
+  color: var(--red);
+  font-size: 1.35rem;
+
+  small {
+    color: var(--soft);
+    font: italic 500 1.02rem/1 var(--text-font);
+  }
+}
+
+@mixin rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@mixin line {
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+}
+
+// What hits, what hurts and what heals. They are paint, so they do not change with the light.
+@mixin chip {
+  @include bare;
+
+  justify-content: center;
+  padding: 0.05rem 0.55rem 0.1rem;
+  color: #fff;
+  background: #1b3a93;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: nowrap;
+
+  &.hurt {
+    background: #a01f18;
+  }
+
+  &.heal {
+    background: #24602f;
+  }
+
+  &.other {
+    background: #5a2b74;
+  }
+
+  &:not(:disabled):hover {
+    filter: brightness(1.25);
+  }
+
+  &.hit:not(:disabled):hover {
+    background: #1b3a93;
+  }
+
+  &.hurt:not(:disabled):hover {
+    background: #a01f18;
+  }
+
+  &.heal:not(:disabled):hover {
+    background: #24602f;
+  }
+
+  &.other:not(:disabled):hover {
+    background: #5a2b74;
+  }
+}

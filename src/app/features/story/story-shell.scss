@@ -62,6 +62,11 @@ main {
   overflow: auto;
 }
 
+// They roll over what is being read, and not over the index.
+app-dice-overlay {
+  left: 18.5rem;
+}
+
 .closed {
   display: grid;
   align-content: start;
@@ -167,6 +172,10 @@ main {
     app-icon {
       width: 1.4rem;
     }
+  }
+
+  app-dice-overlay {
+    inset: 2.75rem 0 0;
   }
 
   app-contents {

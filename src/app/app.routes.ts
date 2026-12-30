@@ -60,6 +60,21 @@ export const routes: Routes = [
         title: 'Campaña · Taverna',
         loadComponent: () => import('./features/story/page/open-page').then((m) => m.OpenPage),
       },
+      {
+        path: 'personaje-nuevo',
+        title: 'Un personaje nuevo · Taverna',
+        loadComponent: () => import('./features/hero/make-page').then((m) => m.MakePage),
+      },
+      {
+        path: 'personaje/:hero',
+        title: 'Un personaje · Taverna',
+        loadComponent: () => import('./features/hero/hero-page').then((m) => m.HeroPage),
+      },
+      {
+        path: 'grupo',
+        title: 'El grupo · Taverna',
+        loadComponent: () => import('./features/hero/party-page').then((m) => m.PartyPage),
+      },
       ...SECTIONS.map((kind) => ({
         path: KINDS[kind].path,
         title: `${KINDS[kind].many} · Taverna`,
