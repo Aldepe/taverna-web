@@ -283,6 +283,12 @@ ul {
   }
 }
 
+// They are not of this campaign.
+.rules {
+  padding-top: 0;
+  border-top: 0;
+}
+
 // Something that is on its way to another place, and where it would be left.
 .lifted {
   position: relative;

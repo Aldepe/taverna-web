@@ -14,7 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BlowKind } from '../../../core/api/models';
 import { Combat } from '../combat/combat';
 import { healthOf } from '../creature/health';
-import { Place } from '../geometry/grid';
+import { Place } from '../../../shared/geometry/grid';
 import { Margins } from '../scene/eye';
 import { Stage } from '../scene/stage';
 import { Table } from '../table';

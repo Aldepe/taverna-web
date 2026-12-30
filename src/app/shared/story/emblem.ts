@@ -10,7 +10,7 @@ import { address, smallAddress } from '../images/address';
 export type Look = 'medal' | 'arms' | 'picture' | 'letter' | 'ribbon';
 
 /**
- * How a page looks from outside: a person has a medal, a faction its coat of arms, and everything else its picture. The
+ * How a page looks from outside: a person and a monster have a medal, a faction its coat of arms, and everything else its picture. The
  * ones that do not have any get the drawing of their kind.
  */
 @Component({
@@ -20,7 +20,7 @@ export type Look = 'medal' | 'arms' | 'picture' | 'letter' | 'ribbon';
     @let it = of();
     @switch (look()) {
       @case ('medal') {
-        <app-portrait [of]="{ name: it.title, image: it.picture }" />
+        <app-portrait [of]="{ name: it.title, image: it.picture, emblem: medal() }" />
       }
       @case ('picture') {
         <img
@@ -75,7 +75,7 @@ export class Emblem {
   protected readonly kind = computed(() => KINDS[this.of().kind]);
   protected readonly look = computed<Look>(() => {
     const { kind, picture } = this.of();
-    if (kind === 'PERSON') {
+    if (kind === 'PERSON' || kind === 'CREATURE') {
       return 'medal';
     }
     if (picture && !this.drawn()) {
@@ -83,6 +83,10 @@ export class Emblem {
     }
     return kind === 'FACTION' ? 'arms' : this.kind().path ? 'ribbon' : 'letter';
   });
+  /** Somebody who fights like a monster is still somebody, and has their letter. */
+  protected readonly medal = computed(() =>
+    this.of().kind === 'CREATURE' ? this.of().emblem : undefined,
+  );
   protected readonly source = computed(() => {
     const { picture = '' } = this.of();
     return this.whole() ? address(picture) : smallAddress(picture);

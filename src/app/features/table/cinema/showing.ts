@@ -18,8 +18,8 @@ export interface KeptThing {
   kind: 'picture' | PageKind;
 }
 
-/** These ones are places of the story, and not things to hold up. */
-const NEVER_HELD: readonly PageKind[] = ['ACT', 'CHAPTER', 'SCENE', 'SESSION'];
+/** These ones are places of the story, or only for the DM, and not things to hold up. */
+const NEVER_HELD: readonly PageKind[] = ['ACT', 'CHAPTER', 'SCENE', 'SESSION', 'ENCOUNTER'];
 /**
  * A page arrives just before the link that leads to it, and a scene just before it is on the screen. Until then nobody
  * knows whether it has to be held up. In milliseconds.

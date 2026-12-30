@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { sessionKnown, signedIn, signedOut } from './core/session/guards';
+import { ALL_SHELVES, SHELVES } from './core/catalogue/shelves';
 import { KINDS, SECTIONS } from './core/story/kinds';
 
 /** Each feature is a separate file that the browser only downloads when it is opened. */
@@ -65,6 +66,26 @@ export const routes: Routes = [
         data: { kind },
         loadComponent: () => import('./features/story/section-page').then((m) => m.SectionPage),
       })),
+      ...ALL_SHELVES.map((shelf) => ({
+        path: SHELVES[shelf].path,
+        title: `${SHELVES[shelf].name} · Taverna`,
+        data: { shelf },
+        loadComponent: () => import('./features/story/shelf/shelf-page').then((m) => m.ShelfPage),
+        // Going from one to another only changes the sheet, and the list stays as it was.
+        children: [
+          {
+            path: ':entry',
+            loadComponent: () =>
+              import('./features/story/shelf/open-entry').then((m) => m.OpenEntry),
+          },
+        ],
+      })),
+      {
+        path: 'fuentes',
+        title: 'Licencia y fuentes · Taverna',
+        loadComponent: () =>
+          import('./features/story/shelf/sources-page').then((m) => m.SourcesPage),
+      },
       {
         path: 'secretos',
         title: 'Secretos · Taverna',

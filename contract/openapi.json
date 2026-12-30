@@ -302,6 +302,259 @@
         "tags" : [ "campaigns" ]
       }
     },
+    "/api/v1/campaigns/{campaign}/catalogue" : {
+      "get" : {
+        "operationId" : "lookInCatalogue",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "kinds",
+          "required" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "MONSTER", "SPELL", "EQUIPMENT", "MAGIC_ITEM", "RULE" ]
+            },
+            "maxItems" : 5,
+            "minItems" : 1,
+            "uniqueItems" : true
+          }
+        }, {
+          "description" : "Some of the words of its name, also in English",
+          "in" : "query",
+          "name" : "text",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        }, {
+          "description" : "The type of a monster, the school of a spell, the category of a thing...",
+          "in" : "query",
+          "name" : "categories",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "default" : [ ],
+            "items" : {
+              "type" : "string",
+              "maxLength" : 40,
+              "minLength" : 0
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "uniqueItems" : true
+          }
+        }, {
+          "description" : "The least challenge of a monster, or the lowest level of a spell",
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "in" : "query",
+          "name" : "rarity",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "COMMON", "UNCOMMON", "RARE", "VERY_RARE", "LEGENDARY", "ARTIFACT", "VARIES" ]
+          }
+        }, {
+          "description" : "The class that can cast it",
+          "in" : "query",
+          "name" : "forClass",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "BARD", "CLERIC", "DRUID", "PALADIN", "RANGER", "SORCERER", "WARLOCK", "WIZARD" ]
+          }
+        }, {
+          "description" : "Only the ones that whoever asks has written",
+          "in" : "query",
+          "name" : "own",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 1000
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/EntryRowView"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is nothing like that for whoever is asking"
+          }
+        },
+        "summary" : "What there is in the catalogue. The monsters are only for the DM: the players do not find them",
+        "tags" : [ "catalogue" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/catalogue/sources" : {
+      "get" : {
+        "operationId" : "listSources",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SourceResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is nothing like that for whoever is asking"
+          }
+        },
+        "summary" : "When each source was asked for the last time, and how it went. Only the DM",
+        "tags" : [ "catalogue" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/catalogue/updates" : {
+      "post" : {
+        "operationId" : "updateCatalogue",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is nothing like that for whoever is asking"
+          }
+        },
+        "summary" : "Look for what is new in the public API. It goes on by itself after the answer. Only the DM",
+        "tags" : [ "catalogue" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/catalogue/{entry}" : {
+      "get" : {
+        "operationId" : "getEntry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "entry",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EntryView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is nothing like that for whoever is asking"
+          }
+        },
+        "summary" : "Something of the catalogue, with all of its sheet",
+        "tags" : [ "catalogue" ]
+      }
+    },
     "/api/v1/campaigns/{campaign}/characters" : {
       "get" : {
         "operationId" : "listCharacters",
@@ -380,6 +633,358 @@
         },
         "summary" : "Take it out of the campaign for good, with its tokens on every map. Only the DM",
         "tags" : [ "characters" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/encounters/{encounter}" : {
+      "get" : {
+        "operationId" : "getEncounter",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "encounter",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EncounterView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EncounterProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such encounter"
+          }
+        },
+        "summary" : "Who is in it, with their numbers and where they wait",
+        "tags" : [ "encounters" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/encounters/{encounter}/enemies" : {
+      "post" : {
+        "operationId" : "addEnemy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "encounter",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddEnemyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EncounterProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such encounter"
+          }
+        },
+        "summary" : "Add a monster, or somebody of the story who already has the numbers of one",
+        "tags" : [ "encounters" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/encounters/{encounter}/enemies/{enemy}" : {
+      "delete" : {
+        "operationId" : "removeEnemy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "encounter",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "enemy",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EncounterProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such encounter"
+          }
+        },
+        "summary" : "Take it out of the encounter",
+        "tags" : [ "encounters" ]
+      },
+      "put" : {
+        "operationId" : "changeEnemy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "encounter",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "enemy",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangeEnemyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EncounterProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such encounter"
+          }
+        },
+        "summary" : "How many there are, and how they are different from the others",
+        "tags" : [ "encounters" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/encounters/{encounter}/enemies/{enemy}/spots" : {
+      "put" : {
+        "operationId" : "placeEnemy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "encounter",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "enemy",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SpotsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EncounterProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such encounter"
+          }
+        },
+        "summary" : "Where they wait on the map of the encounter. The ones without a spot arrive where the DM is looking",
+        "tags" : [ "encounters" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/encounters/{encounter}/lair" : {
+      "put" : {
+        "operationId" : "setLair",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "encounter",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LairRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EncounterProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such encounter"
+          }
+        },
+        "summary" : "Whether it is in the lair of the monsters",
+        "tags" : [ "encounters" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/encounters/{encounter}/party" : {
+      "put" : {
+        "operationId" : "setParty",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "encounter",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PartyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EncounterProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such encounter"
+          }
+        },
+        "summary" : "Who it is for, which says how hard it is",
+        "tags" : [ "encounters" ]
       }
     },
     "/api/v1/campaigns/{campaign}/maps" : {
@@ -611,6 +1216,281 @@
         },
         "summary" : "Change its name and its grid. Only the DM",
         "tags" : [ "maps" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/maps/{map}/arrivals" : {
+      "post" : {
+        "operationId" : "bringEnemies",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "map",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ArrivalsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EncounterProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such encounter"
+          }
+        },
+        "summary" : "Put them on a map, each one with their numbers: the enemies of an encounter, monsters straight from the bestiary, or somebody of the story",
+        "tags" : [ "encounters" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/monsters" : {
+      "post" : {
+        "operationId" : "addMonster",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddMonsterRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such monster for whoever is asking"
+          }
+        },
+        "summary" : "Write a monster. It is in all the campaigns that this person directs. Only the DM",
+        "tags" : [ "monsters" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/monsters/{monster}" : {
+      "delete" : {
+        "operationId" : "deleteMonster",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "monster",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such monster for whoever is asking"
+          }
+        },
+        "summary" : "Delete one that whoever asks has written",
+        "tags" : [ "monsters" ]
+      },
+      "put" : {
+        "operationId" : "editMonster",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "monster",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EditMonsterRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such monster for whoever is asking"
+          }
+        },
+        "summary" : "Write it again. The ones on the map stay as they are",
+        "tags" : [ "monsters" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/monsters/{monster}/face" : {
+      "delete" : {
+        "operationId" : "takeMonsterFaceAway",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "monster",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such monster for whoever is asking"
+          }
+        },
+        "summary" : "Go back to its drawing",
+        "tags" : [ "monsters" ]
+      },
+      "post" : {
+        "operationId" : "putMonsterFace",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "monster",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "image" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "image" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FaceResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CatalogueProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is no such monster for whoever is asking"
+          }
+        },
+        "summary" : "Give it an image of its own, instead of a drawing",
+        "tags" : [ "monsters" ]
       }
     },
     "/api/v1/campaigns/{campaign}/notes" : {
@@ -1579,6 +2459,55 @@
         "tags" : [ "pages" ]
       }
     },
+    "/api/v1/campaigns/{campaign}/pages/{page}/sheet" : {
+      "put" : {
+        "operationId" : "chooseSheet",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "page",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChooseSheetRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is nothing like that for whoever is asking"
+          }
+        },
+        "summary" : "Give somebody the numbers of a monster, or take them away. The players do not know it. Only the DM",
+        "tags" : [ "pages" ]
+      }
+    },
     "/api/v1/campaigns/{campaign}/search" : {
       "get" : {
         "operationId" : "searchStory",
@@ -1668,6 +2597,54 @@
         },
         "summary" : "All the secrets of the story, open or not. Only the DM",
         "tags" : [ "search" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/shown-entries" : {
+      "post" : {
+        "operationId" : "showEntry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShowEntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ShownEntryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StoryProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it, or there is nothing like that for whoever is asking"
+          }
+        },
+        "summary" : "Show the players something of the catalogue, also if they already knew it. It stays in their diary as a page. Of a monster they only get its name and its medal. Only the DM",
+        "tags" : [ "pages" ]
       }
     },
     "/api/v1/campaigns/{campaign}/stage/scene" : {
@@ -2722,6 +3699,30 @@
   },
   "components" : {
     "schemas" : {
+      "AbilitiesView" : {
+        "type" : "object",
+        "properties" : {
+          "charisma" : {
+            "$ref" : "#/components/schemas/ScoreView"
+          },
+          "constitution" : {
+            "$ref" : "#/components/schemas/ScoreView"
+          },
+          "dexterity" : {
+            "$ref" : "#/components/schemas/ScoreView"
+          },
+          "intelligence" : {
+            "$ref" : "#/components/schemas/ScoreView"
+          },
+          "strength" : {
+            "$ref" : "#/components/schemas/ScoreView"
+          },
+          "wisdom" : {
+            "$ref" : "#/components/schemas/ScoreView"
+          }
+        },
+        "required" : [ "charisma", "constitution", "dexterity", "intelligence", "strength", "wisdom" ]
+      },
       "AccountProblem" : {
         "type" : "string",
         "enum" : [ "WRONG_CREDENTIALS", "WRONG_PASSWORD", "INVITATION_NEEDED", "LINK_NOT_VALID", "EMAIL_TAKEN", "EMAIL_NOT_VALID", "NAME_NOT_VALID", "PASSWORD_TOO_SHORT", "PASSWORD_TOO_LONG", "PASSWORD_TOO_EASY", "MAIL_NOT_SENT" ]
@@ -2758,6 +3759,49 @@
           }
         },
         "required" : [ "email", "id", "name" ]
+      },
+      "AddEnemyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/FighterKind"
+          },
+          "who" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The entry of a monster or the page of a person"
+          }
+        },
+        "required" : [ "id", "kind", "who" ]
+      },
+      "AddMonsterRequest" : {
+        "type" : "object",
+        "properties" : {
+          "basedOn" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The one that it comes from"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it"
+          },
+          "monster" : {
+            "$ref" : "#/components/schemas/MonsterView"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "id", "monster", "name" ]
       },
       "AddNoteRequest" : {
         "type" : "object",
@@ -2863,6 +3907,60 @@
           }
         },
         "required" : [ "command", "done" ]
+      },
+      "ArrivalKind" : {
+        "type" : "string",
+        "enum" : [ "ENEMY", "MONSTER", "PERSON" ]
+      },
+      "ArrivalView" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it, so repeating it is safe"
+          },
+          "who" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The enemy of the encounter, the entry of the monster or the page of the person"
+          },
+          "x" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "token", "who", "x", "y" ]
+      },
+      "ArrivalsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "arrivals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ArrivalView"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          },
+          "encounter" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Only for its enemies"
+          },
+          "hidden" : {
+            "type" : "boolean",
+            "description" : "The players do not see them yet"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/ArrivalKind"
+          }
+        },
+        "required" : [ "arrivals", "hidden", "kind" ]
       },
       "BarView" : {
         "type" : "object",
@@ -3015,6 +4113,62 @@
         },
         "required" : [ "token", "type", "x", "y" ]
       },
+      "CatalogueProblem" : {
+        "type" : "string",
+        "enum" : [ "ENTRY_NOT_FOUND", "NOT_YOUR_MONSTER", "ENTRY_CHANGED", "MONSTER_NOT_VALID", "TEXT_TOO_LONG", "TOO_MANY_MONSTERS", "ALREADY_UPDATING", "NOBODY_TO_ASK" ]
+      },
+      "CatalogueProblemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "$ref" : "#/components/schemas/CatalogueProblem",
+            "description" : "Only when a rule refused it"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "status" ]
+      },
+      "ChangeEnemyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "armorClass" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Missing when it has the one of its monster"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hitPoints" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Missing when it has the ones of its monster"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "count", "name" ]
+      },
+      "ChooseSheetRequest" : {
+        "type" : "object",
+        "properties" : {
+          "monster" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Missing when this person does not fight"
+          }
+        }
+      },
       "Colour" : {
         "type" : "string",
         "enum" : [ "BLACK", "RED", "BLUE", "GREEN", "GOLD", "PURPLE", "WHITE" ]
@@ -3047,6 +4201,8 @@
           "$ref" : "#/components/schemas/PutStateCommand"
         }, {
           "$ref" : "#/components/schemas/TakeStateAwayCommand"
+        }, {
+          "$ref" : "#/components/schemas/UsePowerCommand"
         } ]
       },
       "CombatMessage" : {
@@ -3094,6 +4250,10 @@
           }
         },
         "required" : [ "fighters", "round" ]
+      },
+      "Comeback" : {
+        "type" : "string",
+        "enum" : [ "TURN", "RECHARGE", "REST", "DAY" ]
       },
       "Condition" : {
         "type" : "string",
@@ -3143,6 +4303,15 @@
             "type" : "integer",
             "format" : "int32",
             "description" : "How many of its goals or tasks are done"
+          },
+          "emblem" : {
+            "$ref" : "#/components/schemas/EmblemView",
+            "description" : "The drawing of a monster"
+          },
+          "entry" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Where its sheet is in the catalogue, if whoever asks can read it"
           },
           "focus" : {
             "$ref" : "#/components/schemas/FocusView",
@@ -3256,6 +4425,10 @@
       "CreatureView" : {
         "type" : "object",
         "properties" : {
+          "emblem" : {
+            "$ref" : "#/components/schemas/EmblemView",
+            "description" : "What is on its medal when there is no image"
+          },
           "fallen" : {
             "type" : "boolean",
             "description" : "Without any points left. Everybody can tell"
@@ -3278,7 +4451,7 @@
           "image" : {
             "type" : "string",
             "format" : "uuid",
-            "description" : "Missing when it only has its letter"
+            "description" : "Missing when it has a drawing, or only its letter"
           },
           "name" : {
             "type" : "string",
@@ -3319,6 +4492,47 @@
           }
         },
         "required" : [ "password" ]
+      },
+      "DetailsView" : {
+        "type" : "object",
+        "description" : "Lists of words. The ones that it does not have are missing",
+        "properties" : {
+          "gear" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "immunities" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "languages" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "resistances" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "senses" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "skills" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "vulnerabilities" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        }
       },
       "DrawCommand" : {
         "type" : "object",
@@ -3485,6 +4699,10 @@
         "type" : "object",
         "description" : "How the creature of a token looks. What does not come is taken away. Only the DM",
         "properties" : {
+          "emblem" : {
+            "$ref" : "#/components/schemas/EmblemView",
+            "description" : "What is on its medal when there is no image"
+          },
           "image" : {
             "type" : "string",
             "format" : "uuid"
@@ -3535,6 +4753,25 @@
           }
         },
         "required" : [ "grid", "name", "version" ]
+      },
+      "EditMonsterRequest" : {
+        "type" : "object",
+        "properties" : {
+          "monster" : {
+            "$ref" : "#/components/schemas/MonsterView"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The one that was on the screen"
+          }
+        },
+        "required" : [ "monster", "name", "version" ]
       },
       "EditPageRequest" : {
         "type" : "object",
@@ -3612,6 +4849,102 @@
         },
         "required" : [ "email", "purpose" ]
       },
+      "EmblemView" : {
+        "type" : "object",
+        "description" : "A medal without an image: one of the drawings that the web has, on a colour",
+        "properties" : {
+          "drawing" : {
+            "type" : "string",
+            "pattern" : "[a-z0-9-]{1,40}"
+          },
+          "enamel" : {
+            "$ref" : "#/components/schemas/Enamel"
+          }
+        },
+        "required" : [ "drawing", "enamel" ]
+      },
+      "Enamel" : {
+        "type" : "string",
+        "enum" : [ "BLACK", "BLUE", "BRASS", "BROWN", "COPPER", "GOLD", "GREEN", "IRON", "MOSS", "OLIVE", "ORANGE", "PURPLE", "RED", "SILVER", "SKY", "TEAL", "WHITE", "WINE" ]
+      },
+      "EncounterChangedMessage" : {
+        "type" : "object",
+        "description" : "Something is different in an encounter. It comes whole, and the last one is the good one",
+        "properties" : {
+          "encounter" : {
+            "$ref" : "#/components/schemas/EncounterView"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "ENCOUNTER"
+          }
+        },
+        "required" : [ "encounter", "type" ]
+      },
+      "EncounterMessage" : {
+        "discriminator" : {
+          "propertyName" : "type"
+        },
+        "oneOf" : [ {
+          "$ref" : "#/components/schemas/EncounterChangedMessage"
+        } ]
+      },
+      "EncounterProblem" : {
+        "type" : "string",
+        "enum" : [ "ENEMY_NOT_FOUND", "ENEMY_NOT_VALID", "PARTY_NOT_VALID", "TOO_MANY_ENEMIES", "WITHOUT_A_SHEET" ]
+      },
+      "EncounterProblemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "$ref" : "#/components/schemas/EncounterProblem",
+            "description" : "Only when a rule refused it"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "status" ]
+      },
+      "EncounterView" : {
+        "type" : "object",
+        "description" : "Who is in an encounter. Only for the DM",
+        "properties" : {
+          "begunAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When it went to the table for the last time"
+          },
+          "characters" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many they are going to be"
+          },
+          "enemies" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EnemyView"
+            }
+          },
+          "inLair" : {
+            "type" : "boolean",
+            "description" : "Some monsters can do more in their own lair"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "page" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "characters", "enemies", "inLair", "level", "page" ]
+      },
       "EndCombatCommand" : {
         "description" : "Only the DM",
         "properties" : {
@@ -3621,6 +4954,222 @@
           }
         },
         "required" : [ "type" ]
+      },
+      "EnemyView" : {
+        "type" : "object",
+        "description" : "One kind of enemy. The numbers are the ones of its monster until the DM writes others",
+        "properties" : {
+          "armorClass" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Only when the DM has changed it"
+          },
+          "challenge" : {
+            "type" : "string"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "emblem" : {
+            "$ref" : "#/components/schemas/EmblemView"
+          },
+          "experience" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Of each one of them, in this place"
+          },
+          "face" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "In place of the drawing"
+          },
+          "hitPoints" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Only when the DM has changed it"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "monster" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "monsterArmorClass" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "monsterHitPoints" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "monsterName" : {
+            "type" : "string",
+            "description" : "The one that this has in the catalogue"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "person" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The page of the story, when it is somebody of it"
+          },
+          "size" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "How many squares it takes up on each side"
+          },
+          "spots" : {
+            "type" : "array",
+            "description" : "Where some of them wait on the map",
+            "items" : {
+              "$ref" : "#/components/schemas/SpotView"
+            }
+          }
+        },
+        "required" : [ "challenge", "count", "emblem", "experience", "id", "monster", "monsterArmorClass", "monsterHitPoints", "monsterName", "name", "size", "spots" ]
+      },
+      "EntryKind" : {
+        "type" : "string",
+        "enum" : [ "MONSTER", "SPELL", "EQUIPMENT", "MAGIC_ITEM", "RULE" ]
+      },
+      "EntryLanguage" : {
+        "type" : "string",
+        "enum" : [ "SPANISH", "ENGLISH" ]
+      },
+      "EntryRowView" : {
+        "type" : "object",
+        "description" : "Something of the catalogue in a list, with only what is needed to choose it",
+        "properties" : {
+          "english" : {
+            "type" : "string"
+          },
+          "equipment" : {
+            "$ref" : "#/components/schemas/EquipmentRow"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "inEnglish" : {
+            "type" : "boolean",
+            "description" : "Nobody has published it in Spanish yet"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/EntryKind"
+          },
+          "magicItem" : {
+            "$ref" : "#/components/schemas/MagicItemRow"
+          },
+          "monster" : {
+            "$ref" : "#/components/schemas/MonsterRow"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "own" : {
+            "type" : "boolean",
+            "description" : "Whoever asks has written it"
+          },
+          "rule" : {
+            "$ref" : "#/components/schemas/RuleRow"
+          },
+          "spell" : {
+            "$ref" : "#/components/schemas/SpellRow"
+          }
+        },
+        "required" : [ "english", "id", "inEnglish", "kind", "name", "own" ]
+      },
+      "EntrySource" : {
+        "type" : "string",
+        "enum" : [ "SRD", "PUBLIC_API" ]
+      },
+      "EntryView" : {
+        "type" : "object",
+        "description" : "Something of the catalogue with all of its sheet, which is the one of its kind",
+        "properties" : {
+          "english" : {
+            "type" : "string",
+            "description" : "Empty when nobody has written it"
+          },
+          "equipment" : {
+            "$ref" : "#/components/schemas/EquipmentView"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/EntryKind"
+          },
+          "magicItem" : {
+            "$ref" : "#/components/schemas/MagicItemView"
+          },
+          "monster" : {
+            "$ref" : "#/components/schemas/MonsterView"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "own" : {
+            "$ref" : "#/components/schemas/OwnView",
+            "description" : "When it belongs to whoever asks"
+          },
+          "published" : {
+            "$ref" : "#/components/schemas/PublishedView",
+            "description" : "When it has been published"
+          },
+          "rule" : {
+            "$ref" : "#/components/schemas/RuleView"
+          },
+          "spell" : {
+            "$ref" : "#/components/schemas/SpellView"
+          }
+        },
+        "required" : [ "english", "id", "kind", "name" ]
+      },
+      "EquipmentCategory" : {
+        "type" : "string",
+        "enum" : [ "SIMPLE_MELEE", "SIMPLE_RANGED", "MARTIAL_MELEE", "MARTIAL_RANGED", "LIGHT_ARMOR", "MEDIUM_ARMOR", "HEAVY_ARMOR", "SHIELD", "ARTISAN_TOOL", "OTHER_TOOL", "GEAR" ]
+      },
+      "EquipmentRow" : {
+        "type" : "object",
+        "properties" : {
+          "category" : {
+            "$ref" : "#/components/schemas/EquipmentCategory"
+          },
+          "cost" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "category", "cost" ]
+      },
+      "EquipmentView" : {
+        "type" : "object",
+        "description" : "Something that can be bought",
+        "properties" : {
+          "category" : {
+            "$ref" : "#/components/schemas/EquipmentCategory"
+          },
+          "cost" : {
+            "type" : "string"
+          },
+          "facts" : {
+            "$ref" : "#/components/schemas/FactsView"
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "Empty for a weapon, an armour and a tool"
+          },
+          "weight" : {
+            "type" : "string",
+            "description" : "Missing when it weighs nothing"
+          }
+        },
+        "required" : [ "category", "cost", "facts", "text" ]
       },
       "EraseCommand" : {
         "type" : "object",
@@ -3656,6 +5205,82 @@
           }
         },
         "required" : [ "image" ]
+      },
+      "FaceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "id" ]
+      },
+      "FactsView" : {
+        "type" : "object",
+        "description" : "The ones that it does not have are missing",
+        "properties" : {
+          "ability" : {
+            "type" : "string"
+          },
+          "armorClass" : {
+            "type" : "string"
+          },
+          "craft" : {
+            "type" : "string"
+          },
+          "damage" : {
+            "type" : "string"
+          },
+          "donning" : {
+            "type" : "string",
+            "description" : "How long it takes to put it on"
+          },
+          "mastery" : {
+            "type" : "string"
+          },
+          "properties" : {
+            "type" : "string"
+          },
+          "stealth" : {
+            "type" : "string"
+          },
+          "strength" : {
+            "type" : "string"
+          },
+          "use" : {
+            "type" : "string"
+          },
+          "variants" : {
+            "type" : "string"
+          }
+        }
+      },
+      "FeatureView" : {
+        "type" : "object",
+        "description" : "Something that a monster is or can do",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "With a few marks of Markdown",
+            "maxLength" : 8000,
+            "minLength" : 0
+          },
+          "uses" : {
+            "$ref" : "#/components/schemas/UsesView",
+            "description" : "Missing when it can be used all the time"
+          }
+        },
+        "required" : [ "name", "text" ]
+      },
+      "FighterKind" : {
+        "type" : "string",
+        "enum" : [ "MONSTER", "PERSON" ]
       },
       "FighterView" : {
         "type" : "object",
@@ -3896,6 +5521,15 @@
         },
         "required" : [ "campaign" ]
       },
+      "LairRequest" : {
+        "type" : "object",
+        "properties" : {
+          "inLair" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "inLair" ]
+      },
       "LeaveCombatCommand" : {
         "type" : "object",
         "description" : "Only the DM",
@@ -3911,6 +5545,20 @@
         },
         "required" : [ "token", "type" ]
       },
+      "LegendaryView" : {
+        "type" : "object",
+        "properties" : {
+          "times" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "timesInLair" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "times", "timesInLair" ]
+      },
       "LetGoTokenCommand" : {
         "type" : "object",
         "description" : "It goes back to where it was",
@@ -3925,6 +5573,53 @@
           }
         },
         "required" : [ "token", "type" ]
+      },
+      "MagicItemCategory" : {
+        "type" : "string",
+        "enum" : [ "ARMOR", "POTION", "RING", "ROD", "SCROLL", "STAFF", "WAND", "WEAPON", "WONDROUS" ]
+      },
+      "MagicItemRow" : {
+        "type" : "object",
+        "properties" : {
+          "attunement" : {
+            "type" : "boolean"
+          },
+          "category" : {
+            "$ref" : "#/components/schemas/MagicItemCategory"
+          },
+          "rarity" : {
+            "$ref" : "#/components/schemas/Rarity"
+          }
+        },
+        "required" : [ "attunement", "category", "rarity" ]
+      },
+      "MagicItemView" : {
+        "type" : "object",
+        "properties" : {
+          "attunement" : {
+            "type" : "string",
+            "description" : "Missing when it does not need it. It can say who is able to"
+          },
+          "category" : {
+            "$ref" : "#/components/schemas/MagicItemCategory"
+          },
+          "only" : {
+            "type" : "string",
+            "description" : "Which weapons or which armours it can be"
+          },
+          "rarities" : {
+            "type" : "string",
+            "description" : "When there are several, the one that each of them has"
+          },
+          "rarity" : {
+            "$ref" : "#/components/schemas/Rarity"
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "With a few marks of Markdown, and tables"
+          }
+        },
+        "required" : [ "category", "rarity", "text" ]
       },
       "MapChangedMessage" : {
         "type" : "object",
@@ -4075,6 +5770,179 @@
         },
         "required" : [ "account", "joinedAt", "me", "name", "role" ]
       },
+      "MonsterRow" : {
+        "type" : "object",
+        "properties" : {
+          "armorClass" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "challenge" : {
+            "type" : "string"
+          },
+          "emblem" : {
+            "$ref" : "#/components/schemas/EmblemView"
+          },
+          "experience" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "face" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Its own image, instead of the drawing"
+          },
+          "hitPoints" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sizes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "TINY", "SMALL", "MEDIUM", "LARGE", "HUGE", "GARGANTUAN" ]
+            }
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/MonsterType"
+          }
+        },
+        "required" : [ "armorClass", "challenge", "emblem", "experience", "hitPoints", "sizes", "type" ]
+      },
+      "MonsterType" : {
+        "type" : "string",
+        "enum" : [ "ABERRATION", "BEAST", "CELESTIAL", "CONSTRUCT", "DRAGON", "ELEMENTAL", "FEY", "FIEND", "GIANT", "HUMANOID", "MONSTROSITY", "OOZE", "PLANT", "UNDEAD" ]
+      },
+      "MonsterView" : {
+        "type" : "object",
+        "description" : "The whole sheet of a monster",
+        "properties" : {
+          "abilities" : {
+            "$ref" : "#/components/schemas/AbilitiesView"
+          },
+          "actions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeatureView"
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          },
+          "alignment" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "armorClass" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "bonusActions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeatureView"
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          },
+          "challenge" : {
+            "type" : "string",
+            "description" : "Between 0 and 30. The weakest ones have a fraction",
+            "maxLength" : 5,
+            "minLength" : 0
+          },
+          "details" : {
+            "$ref" : "#/components/schemas/DetailsView"
+          },
+          "emblem" : {
+            "$ref" : "#/components/schemas/EmblemView"
+          },
+          "experience" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "experienceInLair" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hitDice" : {
+            "type" : "string",
+            "description" : "Such as 20d10 + 40, or empty",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "hitPoints" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "initiative" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "legendary" : {
+            "$ref" : "#/components/schemas/LegendaryView",
+            "description" : "How many legendary actions it has between one of its turns and the next"
+          },
+          "legendaryActions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeatureView"
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          },
+          "proficiency" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reactions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeatureView"
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          },
+          "sizes" : {
+            "type" : "array",
+            "description" : "Some of them can be of two sizes",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "TINY", "SMALL", "MEDIUM", "LARGE", "HUGE", "GARGANTUAN" ]
+            },
+            "maxItems" : 6,
+            "minItems" : 0
+          },
+          "speed" : {
+            "type" : "string",
+            "maxLength" : 400,
+            "minLength" : 0
+          },
+          "swarmOf" : {
+            "type" : "string",
+            "description" : "When it is a swarm, how big each of them is",
+            "enum" : [ "TINY", "SMALL", "MEDIUM", "LARGE", "HUGE", "GARGANTUAN" ]
+          },
+          "tags" : {
+            "type" : "string",
+            "description" : "What is between brackets after its type",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "traits" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FeatureView"
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          },
+          "type" : {
+            "$ref" : "#/components/schemas/MonsterType"
+          }
+        },
+        "required" : [ "abilities", "alignment", "armorClass", "challenge", "details", "emblem", "experience", "hitDice", "hitPoints", "initiative", "proficiency", "sizes", "speed", "tags", "type" ]
+      },
       "MovePageRequest" : {
         "type" : "object",
         "properties" : {
@@ -4138,6 +6006,27 @@
           }
         },
         "required" : [ "name" ]
+      },
+      "NatureView" : {
+        "type" : "object",
+        "description" : "Which monster of the catalogue a creature is, and what it has left. Only for the DM",
+        "properties" : {
+          "monster" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Its sheet is in the catalogue, if nobody deleted it"
+          },
+          "powers" : {
+            "type" : "array",
+            "description" : "What it can only do a few times",
+            "items" : {
+              "$ref" : "#/components/schemas/PowerView"
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "monster", "powers" ]
       },
       "NewPasswordRequest" : {
         "type" : "object",
@@ -4324,6 +6213,27 @@
         },
         "required" : [ "type" ]
       },
+      "OwnView" : {
+        "type" : "object",
+        "properties" : {
+          "basedOn" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The one that it came from, if it is still there"
+          },
+          "face" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Its own image, instead of the drawing"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "To send back when it is edited"
+          }
+        },
+        "required" : [ "version" ]
+      },
       "PageGoneMessage" : {
         "type" : "object",
         "description" : "It has been deleted, or whoever receives this cannot see it any more",
@@ -4341,7 +6251,7 @@
       },
       "PageKind" : {
         "type" : "string",
-        "enum" : [ "ACT", "CHAPTER", "SCENE", "SESSION", "PERSON", "PLACE", "FACTION", "QUEST", "ITEM", "DOCUMENT", "LORE" ]
+        "enum" : [ "ACT", "CHAPTER", "SCENE", "SESSION", "PERSON", "PLACE", "FACTION", "QUEST", "ITEM", "DOCUMENT", "LORE", "ENCOUNTER", "CREATURE" ]
       },
       "PageMessage" : {
         "type" : "object",
@@ -4418,6 +6328,20 @@
           }
         },
         "required" : [ "cover", "guests", "pieces" ]
+      },
+      "PartyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "characters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "characters", "level" ]
       },
       "PasswordRequest" : {
         "type" : "object",
@@ -4652,6 +6576,46 @@
         },
         "required" : [ "by", "map", "type", "x", "y" ]
       },
+      "PowerKind" : {
+        "type" : "string",
+        "enum" : [ "FEATURE", "SPELL", "LEGENDARY_ACTIONS", "REACTION" ]
+      },
+      "PowerView" : {
+        "type" : "object",
+        "properties" : {
+          "comeback" : {
+            "$ref" : "#/components/schemas/Comeback"
+          },
+          "from" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "It comes back when a die of six gives this number or more"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/PowerKind"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Empty when it does not have one of its own",
+            "maxLength" : 120,
+            "minLength" : 0
+          },
+          "rolled" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The die that the server has just rolled for it"
+          },
+          "times" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "used" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "comeback", "kind", "name", "times", "used" ]
+      },
       "PresenceMessage" : {
         "discriminator" : {
           "propertyName" : "type"
@@ -4719,6 +6683,41 @@
           }
         }
       },
+      "PublishedView" : {
+        "type" : "object",
+        "description" : "Where it comes from",
+        "properties" : {
+          "language" : {
+            "$ref" : "#/components/schemas/EntryLanguage"
+          },
+          "licence" : {
+            "type" : "string"
+          },
+          "originalId" : {
+            "type" : "string"
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Of the document"
+          },
+          "ruleset" : {
+            "type" : "string",
+            "description" : "The year of the rules"
+          },
+          "source" : {
+            "$ref" : "#/components/schemas/EntrySource"
+          },
+          "syncedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "language", "licence", "originalId", "ruleset", "source", "syncedAt", "version" ]
+      },
       "PutStateCommand" : {
         "type" : "object",
         "description" : "In place of the one that there was, if it was already like that",
@@ -4782,6 +6781,10 @@
         },
         "required" : [ "creature", "hidden", "id", "rotation", "type", "x", "y" ]
       },
+      "Rarity" : {
+        "type" : "string",
+        "enum" : [ "COMMON", "UNCOMMON", "RARE", "VERY_RARE", "LEGENDARY", "ARTIFACT", "VARIES" ]
+      },
       "ReadersView" : {
         "type" : "object",
         "description" : "Who has been shown something. Without anybody, only the DM knows about it",
@@ -4837,6 +6840,55 @@
         },
         "required" : [ "token", "type" ]
       },
+      "RuleFamily" : {
+        "type" : "string",
+        "enum" : [ "CONDITION", "ACTION", "GLOSSARY", "PLAY", "WEAPON", "DANGER", "MAGIC", "PRICE" ]
+      },
+      "RuleRow" : {
+        "type" : "object",
+        "properties" : {
+          "family" : {
+            "$ref" : "#/components/schemas/RuleFamily"
+          },
+          "group" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "family" ]
+      },
+      "RuleView" : {
+        "type" : "object",
+        "description" : "A piece of the rules",
+        "properties" : {
+          "family" : {
+            "$ref" : "#/components/schemas/RuleFamily"
+          },
+          "group" : {
+            "type" : "string",
+            "description" : "What it is, or the chapter where it was"
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "With a few marks of Markdown, and tables"
+          }
+        },
+        "required" : [ "family", "text" ]
+      },
+      "ScoreView" : {
+        "type" : "object",
+        "description" : "An ability, with what it adds to a saving throw",
+        "properties" : {
+          "save" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "score" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "save", "score" ]
+      },
       "SecretResponse" : {
         "type" : "object",
         "properties" : {
@@ -4864,6 +6916,10 @@
       "SecretsView" : {
         "type" : "object",
         "properties" : {
+          "nature" : {
+            "$ref" : "#/components/schemas/NatureView",
+            "description" : "Missing when it is not from the catalogue"
+          },
           "notes" : {
             "type" : "string",
             "maxLength" : 8000,
@@ -4920,6 +6976,24 @@
         },
         "required" : [ "initiativeBonus", "speed", "version" ]
       },
+      "ShowEntryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "entry" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "page" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The web chooses it. It is the one of its page, if there was not one already"
+          },
+          "readers" : {
+            "$ref" : "#/components/schemas/ReadersView"
+          }
+        },
+        "required" : [ "entry", "page", "readers" ]
+      },
       "ShowHealthCommand" : {
         "type" : "object",
         "description" : "How much the players see of its health. Only the DM",
@@ -4948,6 +7022,16 @@
             "description" : "Without one, the table stays empty"
           }
         }
+      },
+      "ShownEntryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "page" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "page" ]
       },
       "SignInRequest" : {
         "type" : "object",
@@ -4981,6 +7065,146 @@
           }
         },
         "required" : [ "email" ]
+      },
+      "SourceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "added" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many entries arrived that time"
+          },
+          "beganAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "source" : {
+            "$ref" : "#/components/schemas/EntrySource"
+          },
+          "state" : {
+            "$ref" : "#/components/schemas/SourceStatus"
+          },
+          "succeededAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "The last time that it worked"
+          },
+          "trouble" : {
+            "$ref" : "#/components/schemas/SourceTrouble",
+            "description" : "Why it did not work the last time"
+          }
+        },
+        "required" : [ "added", "beganAt", "source", "state" ]
+      },
+      "SourceStatus" : {
+        "type" : "string",
+        "enum" : [ "RUNNING", "DONE", "FAILED" ]
+      },
+      "SourceTrouble" : {
+        "type" : "string",
+        "enum" : [ "UNREACHABLE", "REFUSED", "NOT_UNDERSTOOD", "INTERRUPTED" ]
+      },
+      "SpellRow" : {
+        "type" : "object",
+        "properties" : {
+          "classes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "BARD", "CLERIC", "DRUID", "PALADIN", "RANGER", "SORCERER", "WARLOCK", "WIZARD" ]
+            }
+          },
+          "concentration" : {
+            "type" : "boolean"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ritual" : {
+            "type" : "boolean"
+          },
+          "school" : {
+            "$ref" : "#/components/schemas/SpellSchool"
+          }
+        },
+        "required" : [ "classes", "concentration", "level", "ritual", "school" ]
+      },
+      "SpellSchool" : {
+        "type" : "string",
+        "enum" : [ "ABJURATION", "CONJURATION", "DIVINATION", "ENCHANTMENT", "EVOCATION", "ILLUSION", "NECROMANCY", "TRANSMUTATION" ]
+      },
+      "SpellView" : {
+        "type" : "object",
+        "description" : "A spell. A cantrip is of level 0",
+        "properties" : {
+          "castingTime" : {
+            "type" : "string"
+          },
+          "classes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "BARD", "CLERIC", "DRUID", "PALADIN", "RANGER", "SORCERER", "WARLOCK", "WIZARD" ]
+            }
+          },
+          "components" : {
+            "type" : "string"
+          },
+          "concentration" : {
+            "type" : "boolean"
+          },
+          "duration" : {
+            "type" : "string"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "range" : {
+            "type" : "string"
+          },
+          "ritual" : {
+            "type" : "boolean"
+          },
+          "school" : {
+            "$ref" : "#/components/schemas/SpellSchool"
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "With a few marks of Markdown, and tables"
+          }
+        },
+        "required" : [ "castingTime", "classes", "components", "concentration", "duration", "level", "range", "ritual", "school", "text" ]
+      },
+      "SpotView" : {
+        "type" : "object",
+        "description" : "The centre of a token, in pixels of the image of the map",
+        "properties" : {
+          "x" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "y" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "x", "y" ]
+      },
+      "SpotsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "spots" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SpotView"
+            },
+            "maxItems" : 40,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "spots" ]
       },
       "StageMessage" : {
         "type" : "object",
@@ -5255,7 +7479,7 @@
       },
       "TabletopProblem" : {
         "type" : "string",
-        "enum" : [ "MAP_NOT_FOUND", "MAP_NAME_NOT_VALID", "MAP_CHANGED", "GRID_NOT_VALID", "PLACE_NOT_VALID", "TOKEN_NOT_FOUND", "TOKEN_NOT_VALID", "CREATURE_ALREADY_HERE", "TOKEN_OWNER_NOT_FOUND", "NOT_YOUR_TOKEN", "TOKEN_IN_ANOTHER_HAND", "TOKEN_CHANGED", "NUMBERS_NOT_VALID", "HEALTH_NOT_VALID", "WITHOUT_HEALTH", "STATE_NOT_VALID", "NOTES_TOO_LONG", "NO_COMBAT", "NOT_FIGHTING", "NOT_YOUR_TURN", "INITIATIVE_NOT_VALID", "INITIATIVE_WRITTEN", "NOT_A_TIE", "PLAYERS_CANNOT_DRAW", "DRAWING_NOT_VALID", "NOT_YOUR_DRAWING", "TOO_MANY_THINGS" ]
+        "enum" : [ "MAP_NOT_FOUND", "MAP_NAME_NOT_VALID", "MAP_CHANGED", "GRID_NOT_VALID", "PLACE_NOT_VALID", "TOKEN_NOT_FOUND", "TOKEN_NOT_VALID", "CREATURE_ALREADY_HERE", "TOKEN_OWNER_NOT_FOUND", "NOT_YOUR_TOKEN", "TOKEN_IN_ANOTHER_HAND", "TOKEN_CHANGED", "NUMBERS_NOT_VALID", "HEALTH_NOT_VALID", "WITHOUT_HEALTH", "STATE_NOT_VALID", "NOTES_TOO_LONG", "POWER_NOT_VALID", "NO_COMBAT", "NOT_FIGHTING", "NOT_YOUR_TURN", "INITIATIVE_NOT_VALID", "INITIATIVE_WRITTEN", "NOT_A_TIE", "PLAYERS_CANNOT_DRAW", "DRAWING_NOT_VALID", "NOT_YOUR_DRAWING", "TOO_MANY_THINGS" ]
       },
       "TabletopProblemResponse" : {
         "type" : "object",
@@ -5537,6 +7761,59 @@
           }
         },
         "required" : [ "blows", "type" ]
+      },
+      "UsePowerCommand" : {
+        "type" : "object",
+        "description" : "A monster has done something that it can only do a few times. Only the DM",
+        "properties" : {
+          "power" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Its place in the list, from 0"
+          },
+          "token" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "USE_POWER"
+          },
+          "used" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "All the times that it has used it, so that repeating it is safe"
+          }
+        },
+        "required" : [ "power", "token", "type", "used" ]
+      },
+      "UsesPer" : {
+        "type" : "string",
+        "enum" : [ "DAY", "REST", "RECHARGE" ]
+      },
+      "UsesView" : {
+        "type" : "object",
+        "description" : "How many times it can be used, and when it comes back",
+        "properties" : {
+          "from" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "It comes back when a die of six gives this number or more"
+          },
+          "per" : {
+            "$ref" : "#/components/schemas/UsesPer"
+          },
+          "times" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "timesInLair" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "When in its own lair it can do it more times"
+          }
+        },
+        "required" : [ "per", "times" ]
       },
       "Weather" : {
         "type" : "string",

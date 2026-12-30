@@ -218,14 +218,14 @@ describe('the script', () => {
     const web = await sit('jon', (story) => story.present('door'));
 
     expect(web.find('app-script')).toBeNull();
-    expect(web.has('Guion')).toBe(false);
+    expect(web.has('Margen')).toBe(false);
   });
 
   it('begins at the next scene of the session, and nobody knows where the DM is', async () => {
     const web = await sit('nerea', (story) => story.play('four'));
 
     // It is not the first scene of the story, because that one has already been played.
-    await web.press('Guion');
+    await web.press('Margen');
     expect(web.read('app-script h2')).toBe('Arriba, la luz');
     expect(web.read('app-script')).toContain('Sesión 4 · Escena 2 de 2');
 
@@ -237,7 +237,7 @@ describe('the script', () => {
 
   it('shows the scene and what is in it, one thing at a time', async () => {
     const web = await sit('nerea', (story) => story.play('four'));
-    await web.press('Guion');
+    await web.press('Margen');
     await web.press('Escena anterior');
 
     web.find('app-script .present')!.click();
@@ -286,7 +286,7 @@ describe('the script', () => {
 
   it('goes on with another scene if the one that the DM reads is deleted', async () => {
     const web = await sit('nerea');
-    await web.press('Guion');
+    await web.press('Margen');
     expect(web.read('app-script h2')).toBe('La puerta del faro');
 
     await web.after(() => void web.story.answer('DELETE /pages/door', undefined));
@@ -296,7 +296,7 @@ describe('the script', () => {
 
   it('ends the session', async () => {
     const web = await sit('nerea', (story) => story.play('four'));
-    await web.press('Guion');
+    await web.press('Margen');
 
     await web.press('Ir a otra escena, o terminar');
     await web.press('Terminar la sesión');
@@ -306,7 +306,7 @@ describe('the script', () => {
 
   it('does not take the keys of the map from whoever is using it', async () => {
     const web = await sit('nerea');
-    await web.press('Guion');
+    await web.press('Margen');
 
     web
       .find('app-script .pieces')!

@@ -3,7 +3,7 @@
 :host {
   position: absolute;
   z-index: 4;
-  inset: 0 0 auto var(--script, 0rem);
+  inset: 0 0 auto var(--margin, 0rem);
 }
 
 .paint {

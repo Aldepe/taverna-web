@@ -2,6 +2,7 @@ import { CreatureView, TokenView } from '../../core/api/models';
 import { newId } from '../../core/new-id';
 import { armsOf } from '../../shared/codex/arms';
 import { familyOf } from '../../shared/codex/pick';
+import { Taken } from '../../shared/geometry/grid';
 
 /** The ones that only the DM moves. */
 const NOBODYS = '#a01f18';
@@ -39,6 +40,10 @@ export function nextName(name: string, others: Iterable<TokenView>): string {
   return family.slice(0, LONGEST - number.length) + number;
 }
 
+/** The places where nobody else fits. */
+export const takenBy = (tokens: Iterable<TokenView>): Taken[] =>
+  [...tokens].map(({ x, y, creature: { size } }) => ({ x, y, size }));
+
 /** Somebody about whom nothing is known yet. */
 export const newCreature = (name: string, image?: string): CreatureView => ({
   ...{ id: newId(), name, image, size: 1, fallen: false, states: [] },
@@ -47,10 +52,16 @@ export const newCreature = (name: string, image?: string): CreatureView => ({
 
 /** Another one of its kind, that has not been in any fight yet. */
 export function twinOf(creature: CreatureView, name: string): CreatureView {
-  const { health } = creature;
+  const { health, sheet } = creature;
+  const nature = sheet?.secrets?.nature;
+  const rested = nature && {
+    ...nature,
+    powers: nature.powers.map((power) => ({ ...power, used: 0, rolled: undefined })),
+  };
   return {
     ...creature,
     ...{ id: newId(), name, fallen: false, states: [] },
     health: health?.type === 'NUMBERS' ? { ...health, current: health.max, temporary: 0 } : health,
+    sheet: rested ? { ...sheet, secrets: { ...sheet.secrets!, nature: rested } } : sheet,
   };
 }

@@ -1,5 +1,5 @@
 import { PerspectiveCamera, Plane, Raycaster, Vector2, Vector3 } from 'three';
-import { Place } from '../geometry/grid';
+import { Place } from '../../../shared/geometry/grid';
 import { clamp, towards } from './motion';
 
 /** How much of the picture is under other things, in pixels. The map stays in what is left. */

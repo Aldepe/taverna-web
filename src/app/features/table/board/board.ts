@@ -19,13 +19,14 @@ import { Combat } from '../combat/combat';
 import { CONDITIONS } from '../creature/conditions';
 import { healthOf, partOf, toneOf } from '../creature/health';
 import { LETTERS } from '../geometry/drawing';
-import { freePlace, next, Place, snap, squareAt } from '../geometry/grid';
+import { freePlace, next, Place, snap, squareAt, Taken } from '../../../shared/geometry/grid';
 import { INKS } from '../inks';
 import { Margins } from '../scene/eye';
 import { Dress, Stage } from '../scene/stage';
+import { Drawings } from '../../../shared/medal/drawings';
 import { Table } from '../table';
 import { OpenMap } from '../table-state';
-import { colourOf, newCreature, nextName, ringOf } from '../token-look';
+import { colourOf, newCreature, nextName, ringOf, takenBy } from '../token-look';
 import { Tools } from '../tools';
 import { type Pick } from '../panels/bag-panel';
 import { Actions, Measured, TAP } from './actions';
@@ -69,6 +70,7 @@ export class Board {
   private readonly table = inject(Table);
   protected readonly combat = inject(Combat);
   private readonly theme = inject(Theme);
+  private readonly drawings = inject(Drawings);
   protected readonly tools = inject(Tools);
 
   private readonly surface = viewChild.required<ElementRef<HTMLElement>>('surface');
@@ -169,19 +171,29 @@ export class Board {
     );
   }
 
+  /** Where a new one of this size would be there, or somewhere free near the middle of what is on the screen. */
+  placeFor(size: number, at?: Place, alsoTaken: readonly Taken[] = []): Place {
+    const { grid, width, height } = this.map()!;
+    const eye = this.stage()?.eye;
+    if (at && eye) {
+      return this.inside(snap(grid, eye.placeAt(at), size));
+    }
+    // If this device cannot draw the map, nobody is looking at any part of it.
+    const middle = eye?.placeAt(this.middle()) ?? { x: width / 2, y: height / 2 };
+    const taken = [...takenBy(this.table.tokens().values()), ...alsoTaken];
+    return this.inside(freePlace(grid, this.inside(middle), taken, size));
+  }
+
   /** Puts a new token there, or somewhere free near the middle. */
   put({ name, image, creature }: Pick, at?: Place): void {
-    const [stage, map] = [this.stage(), this.map()];
-    if (!stage || !map) {
+    if (!this.map()) {
       return;
     }
     const tokens = this.table.tokens();
-    const place = at
-      ? snap(map.grid, stage.eye.placeAt(at), creature?.size ?? 1)
-      : freePlace(map.grid, stage.eye.placeAt(this.middle()), [...tokens.values()]);
     const id = newId();
     this.table.put({
-      ...{ id, ...this.inside(place), rotation: 0, hidden: false, version: 0 },
+      ...{ id, ...this.placeFor(creature?.size ?? 1, at) },
+      ...{ rotation: 0, hidden: false, version: 0 },
       creature: creature ?? newCreature(nextName(name, tokens.values()), image),
     });
     this.tools.choose(id);
@@ -285,7 +297,8 @@ export class Board {
     }
     try {
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      stage = new Stage(canvas, tableImages, still);
+      const outline = (name: string) => this.drawings.load().then((all) => all[name]);
+      stage = new Stage(canvas, { ...tableImages, outline }, still);
     } catch {
       this.cannotDraw.set(true);
       return;
