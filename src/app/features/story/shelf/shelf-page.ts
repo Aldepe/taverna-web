@@ -5,7 +5,7 @@ import { filter, map, startWith } from 'rxjs';
 import { EntryRowView } from '../../../core/api/models';
 import { Catalogue } from '../../../core/catalogue/catalogue';
 import { NOBODY } from '../../../core/catalogue/monsters';
-import { Shelf, SHELVES } from '../../../core/catalogue/shelves';
+import { OWN_SHELVES, Shelf, SHELVES } from '../../../core/catalogue/shelves';
 import { wayTo } from '../../../core/catalogue/words';
 import { Story } from '../../../core/story/story';
 import { Carried } from '../../../shared/carry/carried';
@@ -36,6 +36,10 @@ import { Notice } from '../notice';
           <button type="button" class="quiet write" [disabled]="busy()" (click)="write()">
             + Escribir uno
           </button>
+        } @else if (canWrite()) {
+          <a class="write" [routerLink]="['/campanas', story.campaign, about().path, 'escribir']">
+            + Escribir o pegar algo tuyo
+          </a>
         }
       </app-finder>
       <section class="sheet" [attr.aria-label]="entry() ? 'Lo que has elegido' : null">
@@ -60,7 +64,7 @@ import { Notice } from '../notice';
     }
   `,
   styleUrl: './shelf-page.scss',
-  host: { '[class.chosen]': '!!entry()' },
+  host: { '[class.chosen]': 'isOpen()' },
 })
 export class ShelfPage {
   /** From the route. */
@@ -78,6 +82,9 @@ export class ShelfPage {
   protected readonly about = computed(() => SHELVES[this.shelf()]);
   protected readonly isAllowed = computed(() => this.shelf() !== 'MONSTERS' || this.story.dm());
   protected readonly hasTray = computed(() => this.shelf() === 'MONSTERS' && this.story.dm());
+  protected readonly canWrite = computed(
+    () => this.story.dm() && OWN_SHELVES.includes(this.shelf()),
+  );
   /** The one in the address, which belongs to the sheet. */
   protected readonly entry = toSignal(
     this.router.events.pipe(

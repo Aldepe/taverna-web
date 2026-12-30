@@ -1,0 +1,394 @@
+<form (submit)="$event.preventDefault(); save()">
+  @if (!entry()) {
+    <div class="kinds" role="group" aria-label="Qué es">
+      @for (each of kinds(); track each) {
+        <button type="button" [attr.aria-pressed]="each === kind()" (click)="choose(each)">
+          {{ names[each] }}
+        </button>
+      }
+    </div>
+  }
+
+  <div class="name">
+    @if (emblem(); as emblem) {
+      <button
+        type="button"
+        class="medal"
+        aria-label="Cambiar su medalla"
+        title="Cambiar su medalla"
+        (click)="medals.open()"
+      >
+        <app-portrait [of]="{ name: name(), emblem }" />
+      </button>
+    }
+    <input
+      #called
+      class="plain"
+      maxlength="120"
+      placeholder="Cómo se llama"
+      aria-label="Cómo se llama"
+      [value]="name()"
+      (input)="name.set(called.value)"
+    />
+  </div>
+
+  @if (isPasting()) {
+    <label class="paste">
+      <strong>Pega aquí el texto de tu libro, o escríbelo</strong>
+      <textarea
+        #box
+        rows="9"
+        spellcheck="false"
+        maxlength="60000"
+        [value]="pasted()"
+        [placeholder]="
+          kind() === 'SUBCLASS'
+            ? 'Nivel 3: El primer rasgo\nQué hace…\n\nNivel 7: El segundo\nQué hace…'
+            : ''
+        "
+        (input)="read(box.value)"
+      ></textarea>
+      <small>
+        Taverna lo separa {{ kind() === 'SUBCLASS' ? 'por niveles' : 'en sus partes' }}. Corrige
+        abajo lo que haga falta. Solo se guarda en este servidor, y vale para todas tus campañas.
+      </small>
+    </label>
+  } @else {
+    <button type="button" class="quiet" (click)="isPasting.set(true)">
+      Pegar el texto otra vez
+    </button>
+  }
+
+  @let whole = sheet();
+  @if (whole.subclass; as it) {
+    <div class="facts">
+      <label for="own-class">De qué clase es</label>
+      <select #heroClass id="own-class" (change)="change('subclass', { class: heroClass.value })">
+        <option value="">Elige una</option>
+        @for (each of heroClasses.value() ?? []; track each.id) {
+          <option [value]="each.id" [selected]="each.id === it.class">{{ each.name }}</option>
+        }
+      </select>
+    </div>
+  } @else if (whole.species; as it) {
+    <div class="facts">
+      <span>Tamaño</span>
+      <span class="row">
+        <label class="check">
+          <input
+            #medium
+            type="checkbox"
+            [checked]="it.sizes.includes('MEDIUM')"
+            (change)="size('MEDIUM', medium.checked)"
+          />
+          Mediano
+        </label>
+        <label class="check">
+          <input
+            #small
+            type="checkbox"
+            [checked]="it.sizes.includes('SMALL')"
+            (change)="size('SMALL', small.checked)"
+          />
+          Pequeño
+        </label>
+      </span>
+      <label for="own-speed">Velocidad, en metros</label>
+      <input
+        #speed
+        id="own-speed"
+        class="plain short"
+        type="number"
+        min="0"
+        max="60"
+        step="1.5"
+        [value]="it.speed"
+        (change)="change('species', { speed: +speed.value || 9 })"
+      />
+    </div>
+  } @else if (whole.background; as it) {
+    <div class="facts">
+      <span>Características</span>
+      <app-chips
+        [all]="abilityChips"
+        [picked]="it.abilities"
+        [amount]="3"
+        (changed)="change('background', { abilities: $any($event) })"
+      />
+      <span>Habilidades</span>
+      <app-chips
+        [all]="skillChips"
+        [picked]="it.skills"
+        [amount]="2"
+        (changed)="change('background', { skills: $any($event) })"
+      />
+      <label for="own-feat">Dote</label>
+      <select
+        #feat
+        id="own-feat"
+        (change)="change('background', { feat: feat.value || undefined })"
+      >
+        <option value="">La que elija el jugador</option>
+        @for (each of feats.value() ?? []; track each.id) {
+          <option [value]="each.id" [selected]="each.id === it.feat">{{ each.name }}</option>
+        }
+      </select>
+      <label for="own-tools">Herramientas</label>
+      <input
+        #tools
+        id="own-tools"
+        class="plain"
+        maxlength="300"
+        [value]="it.tools"
+        (change)="change('background', { tools: tools.value.trim() })"
+      />
+      <label for="own-kit">Equipo</label>
+      <input
+        #kit
+        id="own-kit"
+        class="plain"
+        maxlength="1000"
+        [value]="it.equipment"
+        (change)="change('background', { equipment: kit.value.trim() })"
+      />
+    </div>
+  } @else if (whole.feat; as it) {
+    <div class="facts">
+      <label for="own-category">De qué tipo es</label>
+      <select #category id="own-category" (change)="this.feat({ category: $any(category.value) })">
+        @for (each of categories; track each.key) {
+          <option [value]="each.key" [selected]="each.key === it.category">{{ each.name }}</option>
+        }
+      </select>
+      <label for="own-needs">Requisitos</label>
+      <input
+        #needs
+        id="own-needs"
+        class="plain"
+        maxlength="200"
+        [value]="it.requirements"
+        (change)="this.feat({ requirements: needs.value.trim() })"
+      />
+      <span></span>
+      <label class="check">
+        <input
+          #again
+          type="checkbox"
+          [checked]="it.repeatable"
+          (change)="this.feat({ repeatable: again.checked })"
+        />
+        Se puede elegir varias veces
+      </label>
+    </div>
+  } @else if (whole.spell; as it) {
+    <div class="facts">
+      <label for="own-level">Nivel</label>
+      <select #level id="own-level" (change)="this.spell({ level: +level.value })">
+        @for (each of spellLevels; track each) {
+          <option [value]="each" [selected]="each === it.level">{{ each || 'Truco' }}</option>
+        }
+      </select>
+      <label for="own-school">Escuela</label>
+      <select #school id="own-school" (change)="this.spell({ school: $any(school.value) })">
+        @for (each of schools; track each.key) {
+          <option [value]="each.key" [selected]="each.key === it.school">{{ each.name }}</option>
+        }
+      </select>
+      <span>Quién lo aprende</span>
+      <app-chips
+        [all]="classChips"
+        [picked]="it.classes"
+        [amount]="8"
+        (changed)="this.spell({ classes: asClasses($event) })"
+      />
+      <label for="own-time">Lanzamiento</label>
+      <input
+        #time
+        id="own-time"
+        class="plain"
+        maxlength="200"
+        [value]="it.castingTime"
+        (change)="this.spell({ castingTime: time.value.trim() })"
+      />
+      <label for="own-range">Alcance</label>
+      <input
+        #range
+        id="own-range"
+        class="plain"
+        maxlength="200"
+        [value]="it.range"
+        (change)="this.spell({ range: range.value.trim() })"
+      />
+      <label for="own-components">Componentes</label>
+      <input
+        #components
+        id="own-components"
+        class="plain"
+        maxlength="300"
+        [value]="it.components"
+        (change)="this.spell({ components: components.value.trim() })"
+      />
+      <label for="own-duration">Duración</label>
+      <input
+        #duration
+        id="own-duration"
+        class="plain"
+        maxlength="200"
+        [value]="it.duration"
+        (change)="this.spell({ duration: duration.value.trim() })"
+      />
+      <span></span>
+      <span class="row">
+        <label class="check">
+          <input
+            #mind
+            type="checkbox"
+            [checked]="it.concentration"
+            (change)="this.spell({ concentration: mind.checked })"
+          />
+          Concentración
+        </label>
+        <label class="check">
+          <input
+            #ritual
+            type="checkbox"
+            [checked]="it.ritual"
+            (change)="this.spell({ ritual: ritual.checked })"
+          />
+          Ritual
+        </label>
+      </span>
+    </div>
+  } @else if (whole.magicItem; as it) {
+    <div class="facts">
+      <label for="own-item">Qué es</label>
+      <select #item id="own-item" (change)="this.item({ category: $any(item.value) })">
+        @for (each of items; track each.key) {
+          <option [value]="each.key" [selected]="each.key === it.category">{{ each.name }}</option>
+        }
+      </select>
+      <label for="own-rarity">Rareza</label>
+      <select #rarity id="own-rarity" (change)="this.item({ rarity: $any(rarity.value) })">
+        @for (each of rarities; track each.key) {
+          <option [value]="each.key" [selected]="each.key === it.rarity">{{ each.name }}</option>
+        }
+      </select>
+      <label for="own-attunement">Sintonización</label>
+      <input
+        #attunement
+        id="own-attunement"
+        class="plain"
+        maxlength="200"
+        placeholder="No la necesita"
+        [value]="it.attunement ?? ''"
+        (change)="this.item({ attunement: attunement.value.trim() || undefined })"
+      />
+    </div>
+  } @else if (whole.equipment; as it) {
+    <div class="facts">
+      <label for="own-gear">Qué es</label>
+      <select #gear id="own-gear" (change)="thing({ category: $any(gear.value) })">
+        @for (each of equipment; track each.key) {
+          <option [value]="each.key" [selected]="each.key === it.category">{{ each.name }}</option>
+        }
+      </select>
+      <label for="own-cost">Precio</label>
+      <input
+        #cost
+        id="own-cost"
+        class="plain"
+        maxlength="40"
+        placeholder="10 po"
+        [value]="it.cost"
+        (change)="thing({ cost: cost.value.trim() })"
+      />
+      <label for="own-weight">Peso</label>
+      <input
+        #weight
+        id="own-weight"
+        class="plain"
+        maxlength="40"
+        placeholder="1 kg"
+        [value]="it.weight ?? ''"
+        (change)="thing({ weight: weight.value.trim() || undefined })"
+      />
+    </div>
+  }
+
+  @if (hasFeatures()) {
+    <section aria-labelledby="own-features">
+      <h2 id="own-features">Rasgos</h2>
+      @for (it of features(); track it.key; let i = $index) {
+        <div class="feature">
+          @if (kind() === 'SUBCLASS') {
+            <select
+              #gained
+              [attr.aria-label]="'Nivel de ' + (it.name || 'este rasgo')"
+              (change)="trait(i, { level: +gained.value })"
+            >
+              @for (each of levels; track each) {
+                <option [value]="each" [selected]="each === it.level">Nivel {{ each }}</option>
+              }
+            </select>
+          }
+          <input
+            #title
+            class="plain"
+            maxlength="80"
+            placeholder="Cómo se llama"
+            aria-label="Nombre del rasgo"
+            [value]="it.name"
+            (input)="trait(i, { name: title.value })"
+          />
+          @if (i) {
+            <button
+              type="button"
+              class="quiet"
+              title="Juntarlo con el de arriba"
+              [attr.aria-label]="'Juntar ' + it.name + ' con el de arriba'"
+              (click)="join(i)"
+            >
+              <app-icon name="up" />
+            </button>
+          }
+          <button
+            type="button"
+            class="quiet"
+            title="Quitarlo"
+            [attr.aria-label]="'Quitar ' + it.name"
+            (click)="remove(i)"
+          >
+            <app-icon name="close" />
+          </button>
+          <textarea
+            #about
+            rows="3"
+            maxlength="8000"
+            aria-label="Qué hace"
+            [value]="it.text"
+            (input)="trait(i, { text: about.value })"
+          ></textarea>
+        </div>
+      }
+      <button type="button" class="quiet" (click)="add()">+ Otro rasgo</button>
+    </section>
+  }
+
+  <p class="actions">
+    <button type="submit" [disabled]="!!missing() || busy()">Guardar</button>
+    <button type="button" class="quiet" (click)="cancelled.emit()">Dejarlo</button>
+    <span class="soft">{{ missing() }}</span>
+  </p>
+</form>
+
+<aside aria-label="Cómo queda">
+  <app-entry-sheet [entry]="preview()" />
+</aside>
+
+<app-dialog #medals title="Su medalla">
+  <ng-template>
+    @if (emblem(); as emblem) {
+      <app-emblem-chooser [name]="name()" [emblem]="emblem" (chosen)="draw($event)" />
+    }
+  </ng-template>
+</app-dialog>

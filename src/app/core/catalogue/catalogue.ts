@@ -1,9 +1,12 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Api } from '../api/api';
 import {
+  addEntry,
   addMonster,
   chooseBook,
+  deleteEntry,
   deleteMonster,
+  editEntry,
   editMonster,
   getEntry,
   leaveBook,
@@ -24,6 +27,7 @@ import {
   MonsterView,
   ReadersView,
   SourceResponse,
+  WrittenSheetView,
 } from '../api/models';
 import { newId } from '../new-id';
 import { reasonOf } from '../problems/problems';
@@ -198,6 +202,30 @@ export class Catalogue {
     this.story.forget(`monster ${id}`);
     await this.ask(id);
     this.changes.update((many) => many + 1);
+  }
+
+  // Everything else that the DM writes, or pastes from their books
+
+  /** Gives back the identifier of the new one. */
+  async add(name: string, sheet: WrittenSheetView): Promise<string> {
+    const id = newId();
+    await this.api.invoke(addEntry, { campaign: this.campaign, body: { id, name, sheet } });
+    this.hasMore();
+    return id;
+  }
+
+  async edit({ id, own }: EntryView, name: string, sheet: WrittenSheetView): Promise<void> {
+    const body = { name, sheet, version: own?.version ?? 0 };
+    await this.api.invoke(editEntry, { campaign: this.campaign, entry: id, body });
+    await this.ask(id);
+    this.hasMore();
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.api.invoke(deleteEntry, { campaign: this.campaign, entry: id });
+    this.lost.update((lost) => new Set(lost).add(id));
+    this.opened.update((opened) => new Map([...opened].filter(([each]) => each !== id)));
+    this.hasMore();
   }
 
   // Where everything comes from

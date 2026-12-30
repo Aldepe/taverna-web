@@ -1,4 +1,13 @@
-import { Component, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { Catalogue } from '../../../core/catalogue/catalogue';
@@ -14,6 +23,7 @@ import { Dialog } from '../../../shared/dialog/dialog';
 import { EncounterPicker } from '../encounter/encounter-picker';
 import { Notice } from '../notice';
 import { MonsterDesk } from './monster-desk';
+import { OwnDesk } from './own-desk';
 import { WhereFrom } from './where-from';
 
 /** The longest name that somebody can give to one of their own. */
@@ -26,17 +36,24 @@ const variantOf = (name: string) => name.slice(0, LONGEST - VARIANT.length).trim
 @Component({
   selector: 'app-open-entry',
   imports: [
-    ...[Confirmation, Dialog, EncounterPicker, EntrySheet, Icon, MonsterDesk, ShowEntry, WhereFrom],
+    ...[Confirmation, Dialog, EncounterPicker, EntrySheet, Icon, MonsterDesk, OwnDesk],
+    ...[ShowEntry, WhereFrom],
   ],
   template: `
     @for (it of found(); track it.id) {
       <article>
         @if (it.own && it.monster) {
           <app-monster-desk [entry]="it" />
+        } @else if (it.own && isEditing()) {
+          <app-own-desk
+            [entry]="it"
+            (saved)="isEditing.set(false)"
+            (cancelled)="isEditing.set(false)"
+          />
         } @else {
           <app-entry-sheet [entry]="it" />
         }
-        @if (story.dm()) {
+        @if (story.dm() && !isEditing()) {
           <footer>
             @if (it.monster) {
               <button type="button" (click)="add(it.id, it.name)">Añadir al encuentro</button>
@@ -45,6 +62,11 @@ const variantOf = (name: string) => name.slice(0, LONGEST - VARIANT.length).trim
             @if (it.monster) {
               <button type="button" class="quiet" [disabled]="busy()" (click)="vary()">
                 <app-icon name="copy" /> Hacer una variante
+              </button>
+            }
+            @if (it.own && !it.monster) {
+              <button type="button" class="quiet" (click)="isEditing.set(true)">
+                <app-icon name="draw" /> Cambiarlo
               </button>
             }
             @if (it.own) {
@@ -68,15 +90,20 @@ const variantOf = (name: string) => name.slice(0, LONGEST - VARIANT.length).trim
       </ng-template>
     </app-dialog>
 
-    <app-dialog #removal title="¿Borrar este monstruo?">
+    <app-dialog #removal title="¿Borrarlo?">
       <ng-template>
         <app-confirmation
           action="Borrarlo para siempre"
           [confirm]="delete"
           (cancelled)="removal.close()"
         >
-          <strong>{{ found()[0]?.name }}</strong> desaparece del bestiario de todas tus campañas y
-          de los encuentros donde estuviera. Los que ya están en un mapa se quedan, sin su ficha.
+          @if (found()[0]?.monster) {
+            <strong>{{ found()[0]?.name }}</strong> desaparece del bestiario de todas tus campañas y
+            de los encuentros donde estuviera. Los que ya están en un mapa se quedan, sin su ficha.
+          } @else {
+            <strong>{{ found()[0]?.name }}</strong> desaparece del catálogo de todas tus campañas.
+            Si algún personaje lo está usando, Taverna no deja borrarlo.
+          }
         </app-confirmation>
       </ng-template>
     </app-dialog>
@@ -134,6 +161,8 @@ export class OpenEntry {
   private readonly choice = viewChild.required<Dialog>('choice');
 
   protected readonly busy = signal(false);
+  /** One of their own that is not a monster is only a page until they want to change it. */
+  protected readonly isEditing = linkedSignal({ source: this.entry, computation: () => false });
   /** Only one, or none until it arrives. */
   protected readonly found = computed(() => [this.catalogue.entry(this.entry()) ?? []].flat());
   protected readonly isLost = computed(() => this.catalogue.isLost(this.entry()));
@@ -191,8 +220,8 @@ export class OpenEntry {
   }
 
   protected readonly delete = async (): Promise<void> => {
-    const [{ id, kind }] = this.found();
-    await this.catalogue.delete(id);
+    const [{ id, kind, monster }] = this.found();
+    await (monster ? this.catalogue.delete(id) : this.catalogue.remove(id));
     await this.router.navigate(['/campanas', this.story.campaign, SHELVES[shelfOf(kind)].path]);
   };
 }

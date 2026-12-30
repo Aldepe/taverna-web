@@ -59,6 +59,9 @@ export const SHELVES: Record<Shelf, About> = {
 /** In the order of the index. The first one is only for the DM. */
 export const ALL_SHELVES: readonly Shelf[] = ['MONSTERS', 'HEROES', 'SPELLS', 'THINGS', 'RULES'];
 
+/** Where a DM can put what is in their own books. The monsters have another way of being written. */
+export const OWN_SHELVES: readonly Shelf[] = ['HEROES', 'SPELLS', 'THINGS'];
+
 export const shelfOf = (kind: EntryKind): Shelf =>
   ALL_SHELVES.find((shelf) => SHELVES[shelf].kinds.includes(kind))!;
 
