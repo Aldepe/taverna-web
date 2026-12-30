@@ -1,8 +1,13 @@
-import { RolledPieceView, RollView } from '../api/models';
+import { DieView, RolledPieceView, RollView } from '../api/models';
 import { detailOf, isAHit, isAProposal, outcomeOf, purposeOf, sumOf } from './telling';
 
-const piece = (values: number[], bonus = 0, more: Partial<RolledPieceView> = {}) => ({
-  ...{ dice: values.map((value) => ({ sides: 20, value })), bonus, total: 0 },
+const piece = (
+  values: number[],
+  bonus = 0,
+  more: Partial<RolledPieceView> = {},
+): RolledPieceView => ({
+  dice: values.map((value): DieView => ({ sides: 20, value })),
+  ...{ bonus, total: 0 },
   ...more,
 });
 

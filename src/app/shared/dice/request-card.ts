@@ -11,13 +11,13 @@ import { Trying } from '../hero/trying';
   imports: [Icon],
   template: `
     @let it = request();
-    <header>
-      <h4>
+    <div class="top">
+      <strong>
         {{ what() }}
         @if (it.whole?.difficulty; as difficulty) {
           <b>CD {{ difficulty }}</b>
         }
-      </h4>
+      </strong>
       @if (it.label) {
         <p>{{ it.label }}</p>
       }
@@ -29,7 +29,7 @@ import { Trying } from '../hero/trying';
       >
         <app-icon name="close" />
       </button>
-    </header>
+    </div>
     <ul>
       @for (each of it.whole?.asked; track each.creature + (each.token ?? '')) {
         <li [class.passed]="each.passed" [class.failed]="each.passed === false">
@@ -74,7 +74,7 @@ import { Trying } from '../hero/trying';
       animation: open 0.35s;
     }
 
-    header {
+    .top {
       position: relative;
       padding-right: 2rem;
 
@@ -85,8 +85,7 @@ import { Trying } from '../hero/trying';
       }
     }
 
-    h4 {
-      margin: 0;
+    strong {
       color: var(--red);
       font: 750 1.2rem/1.2 var(--title-font);
 
@@ -168,6 +167,7 @@ import { Trying } from '../hero/trying';
       }
     }
   `,
+  host: { role: 'group', '[attr.aria-label]': 'what()' },
 })
 export class RequestCard {
   readonly request = input.required<HeroRequestView>();

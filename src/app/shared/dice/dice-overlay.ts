@@ -239,7 +239,7 @@ const wait = (time: number) => new Promise<void>((done) => setTimeout(done, time
       }
     }
   `,
-  host: { popover: 'manual' },
+  host: { popover: 'manual', role: 'region', 'aria-label': 'La última tirada' },
 })
 export class DiceOverlay {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -301,10 +301,14 @@ export class DiceOverlay {
     this.isBusy = false;
   }
 
-  /** Whatever has been opened last is on top, so it has to be opened again. */
+  /**
+   * Whatever has been opened last is on top, so it has to be opened again. In an old browser they roll behind the dialog.
+   */
   private rise(): void {
-    this.host.togglePopover(false);
-    this.host.togglePopover(!!document.querySelector('dialog[open]'));
+    if ('togglePopover' in this.host) {
+      this.host.togglePopover(false);
+      this.host.togglePopover(!!document.querySelector('dialog[open]'));
+    }
   }
 
   private async play(roll: RollView): Promise<void> {

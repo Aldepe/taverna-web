@@ -31,8 +31,8 @@ type Fact = readonly [name: RegExp, take: (value: string) => void];
 
 const LONGEST_HEAD = 60;
 const MOST_WORDS = 8;
-/** Lines longer than this do not come from the column of a book, so each one is a paragraph. */
-const COLUMN = 130;
+/** How wide the column of a book can be. With other lines, each one is a paragraph. */
+const [NARROWEST, WIDEST] = [45, 130];
 
 const LEVEL_FIRST = /^(?:nivel|level)\s+(\d{1,2})\s*[:.–—-]+\s*(\S.*)$/i;
 const LEVEL_ORDINAL = /^(\d{1,2})(?:st|nd|rd|th)[- ]level\s*[:.–—-]+\s*(\S.*)$/i;
@@ -109,7 +109,7 @@ function levelIn(line: string): { text: string; level: number } | undefined {
 function blocksOf(text: string): Block[] {
   const lines = linesOf(text);
   const width = Math.max(...lines.map(({ length }) => length));
-  const isAColumn = width <= COLUMN;
+  const isAColumn = width >= NARROWEST && width <= WIDEST;
   const blocks: Block[] = [];
   let paragraph = '';
   const flush = () => {

@@ -124,7 +124,12 @@
                       <button
                         type="button"
                         class="hurt"
-                        [attr.aria-label]="'Daño de ' + each.feature.name"
+                        [attr.aria-label]="
+                          harm.average +
+                          (harm.dice ? ' ' + harm.dice : '') +
+                          ', daño de ' +
+                          each.feature.name
+                        "
                         (click)="hurt(each)"
                       >
                         {{ harm.average }}

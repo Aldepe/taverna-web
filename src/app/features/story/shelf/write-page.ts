@@ -12,7 +12,7 @@ import { OwnDesk } from './own-desk';
   imports: [OwnDesk],
   template: `
     @if (story.dm()) {
-      <h1>Algo tuyo</h1>
+      <h2>Algo tuyo</h2>
       <app-own-desk [shelf]="shelf()" (saved)="open($event)" (cancelled)="leave()" />
     } @else {
       <p>Esto lo escribe tu DM. En tu ficha también puedes añadir rasgos a mano.</p>
@@ -25,7 +25,7 @@ import { OwnDesk } from './own-desk';
       margin: 0 auto;
     }
 
-    h1 {
+    h2 {
       margin-bottom: 1rem;
       font-size: 1.9rem;
     }

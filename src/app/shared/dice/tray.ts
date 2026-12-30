@@ -5,18 +5,14 @@ import { Story } from '../../core/story/story';
 import { Trying } from '../hero/trying';
 
 /** Each die by its shape, which is how people tell them apart. */
-const DICE: readonly { sides: number; name: string; shape: string }[] = [
-  { sides: 4, name: '4', shape: '50,6 96,86 4,86' },
-  { sides: 6, name: '6', shape: '12,12 88,12 88,88 12,88' },
-  { sides: 8, name: '8', shape: '50,3 93,28 93,72 50,97 7,72 7,28' },
-  { sides: 10, name: '10', shape: '50,4 96,42 80,82 50,96 20,82 4,42' },
-  {
-    sides: 12,
-    name: '12',
-    shape: '50,3 80,13 97,38 97,64 80,88 50,97 20,88 3,64 3,38 20,13',
-  },
-  { sides: 20, name: '20', shape: '50,2 92,26 92,74 50,98 8,74 8,26' },
-  { sides: 100, name: '%', shape: '50,2 98,50 50,98 2,50' },
+const DICE: readonly { sides: number; shape: string }[] = [
+  { sides: 4, shape: '50,6 96,86 4,86' },
+  { sides: 6, shape: '12,12 88,12 88,88 12,88' },
+  { sides: 8, shape: '50,3 93,28 93,72 50,97 7,72 7,28' },
+  { sides: 10, shape: '50,4 96,42 80,82 50,96 20,82 4,42' },
+  { sides: 12, shape: '50,3 80,13 97,38 97,64 80,88 50,97 20,88 3,64 3,38 20,13' },
+  { sides: 20, shape: '50,2 92,26 92,74 50,98 8,74 8,26' },
+  { sides: 100, shape: '50,2 98,50 50,98 2,50' },
 ];
 
 const EDGES: readonly { edge: Edge; name: string }[] = [
@@ -54,14 +50,14 @@ const EDGES: readonly { edge: Edge; name: string }[] = [
       @for (die of dice; track die.sides) {
         <button
           type="button"
-          [attr.aria-label]="'Tirar un d' + die.sides"
-          [title]="'Tirar un d' + die.sides"
+          [attr.aria-label]="'Tirar un dado de ' + die.sides + ' caras'"
+          [title]="'Un d' + die.sides"
           (click)="roll(die.sides)"
         >
           <svg viewBox="0 0 100 100" aria-hidden="true">
             <polygon [attr.points]="die.shape" />
           </svg>
-          <span>{{ die.name }}</span>
+          <span>{{ die.sides }}</span>
         </button>
       }
     </div>
@@ -162,6 +158,10 @@ const EDGES: readonly { edge: Edge; name: string }[] = [
     span {
       position: relative;
       text-shadow: 0 1px 2px #0b1640;
+    }
+
+    .dice button:last-child {
+      font-size: 0.8rem;
     }
 
     // In a triangle, the middle is lower.

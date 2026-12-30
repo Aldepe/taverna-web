@@ -53,6 +53,7 @@ const SHORTER: Partial<Record<SkillKey, string>> = { ARCANA: 'C. arcano' };
         }
       </ul>
     } @else {
+      <h2 class="spoken">Características y habilidades</h2>
       <ol [class.changing]="touching.isChanging()">
         @for (it of abilities(); track it.ability) {
           <li>
@@ -138,7 +139,7 @@ const SHORTER: Partial<Record<SkillKey, string>> = { ARCANA: 'C. arcano' };
       }
     }
 
-    h2 {
+    h2:not(.spoken) {
       @include heading;
     }
 

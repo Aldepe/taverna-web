@@ -34,7 +34,7 @@ export interface Rolled {
             <button
               type="button"
               class="save"
-              [attr.aria-label]="'Tirar salvación de ' + it.name + ', ' + signed(it.save)"
+              [attr.aria-label]="'salv. ' + signed(it.save) + ', salvación de ' + it.name"
               (click)="rolled.emit({ kind: 'SAVE', key: it.key, bonus: it.save })"
             >
               salv. {{ signed(it.save) }}
