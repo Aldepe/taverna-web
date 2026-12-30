@@ -153,6 +153,11 @@ describe('the bestiary', () => {
     expect(web.find('app-tray em').textContent).toBe('×2');
     expect(web.find('app-weight b').textContent).toBe('Dificultad moderada');
 
+    await web.press('Quién hay en el encuentro');
+    expect(web.find('app-tray .brief').textContent).toBe('2 enemigos · Dificultad moderada');
+    expect(web.has('Menos Merrow')).toBe(false);
+    await web.press('Quién hay en el encuentro');
+
     await web.press('Menos Merrow');
     await web.press('Menos Merrow');
     expect(web.all('app-tray .foe')).toHaveLength(0);
