@@ -6,6 +6,7 @@ import { EVERYBODY, Story } from '../../core/story/story';
 import { Icon } from '../codex/icon';
 import { Shield } from '../codex/shield';
 import { Menu } from '../menu';
+import { GUIDE } from './guide';
 
 /**
  * Puts something of the catalogue in front of the players. It stays in their diary, and it can be shown again as many
@@ -41,7 +42,7 @@ import { Menu } from '../menu';
             <app-shield [name]="player.name" [seed]="player.account" /> A {{ player.name }}
           </button>
         }
-        @if (page(); as page) {
+        @if (!guide && page(); as page) {
           <a class="choice" [routerLink]="story.way(page.id)">
             <app-icon name="lore" /> Su página en el diario
           </a>
@@ -84,6 +85,8 @@ export class ShowEntry {
   readonly shown = output<Promise<void>>();
 
   private readonly catalogue = inject(Catalogue);
+  /** At the table, nobody wants a way out of it. */
+  protected readonly guide = inject(GUIDE, { optional: true });
   protected readonly story = inject(Story);
   protected readonly everybody = EVERYBODY;
   protected readonly page = computed(() => this.catalogue.pageOf(this.entry().id));

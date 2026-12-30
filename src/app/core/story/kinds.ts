@@ -111,8 +111,11 @@ const STATUSES: Record<PageStatus, string> = {
 const OF_HIM: Partial<Record<PageStatus, string>> = { READY: 'Listo', DONE: 'Hecho' };
 
 export function statusName({ kind, status }: Pick<CoverView, 'kind' | 'status'>): string {
+  if (!status) {
+    return '';
+  }
   const isHim = kind === 'CHAPTER' || kind === 'ENCOUNTER';
-  return status ? (isHim && OF_HIM[status]) || STATUSES[status] : '';
+  return (isHim ? OF_HIM[status] : undefined) ?? STATUSES[status];
 }
 
 /** The ones that each kind can have. */
