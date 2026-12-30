@@ -255,6 +255,9 @@
     }
   </footer>
 
+  @if (it.kind === 'SESSION') {
+    <app-evening [session]="it.id" />
+  }
   <app-page-notes [page]="it.id" />
 </article>
 

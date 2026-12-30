@@ -56,14 +56,20 @@
             }
           </select>
         </label>
-        <label class="own">
-          <input
-            #own
-            type="checkbox"
-            [checked]="filters().own"
-            (change)="filter({ own: own.checked })"
-          />
-          Solo los tuyos
+      </p>
+    }
+    @case ('HEROES') {
+      <p class="line">
+        <label>
+          <span class="spoken">Qué es</span>
+          <select #kind (change)="filter({ kind: asKind(kind.value) })">
+            <option value="">De todo</option>
+            @for (each of options; track each.kind) {
+              <option [value]="each.kind" [selected]="each.kind === filters().kind">
+                {{ each.many }}
+              </option>
+            }
+          </select>
         </label>
       </p>
     }
@@ -131,6 +137,21 @@
         </label>
       </p>
     }
+  }
+  @if (shelf() !== 'RULES') {
+    <p class="line">
+      <label>
+        <span class="spoken">De qué libros</span>
+        <select #books (change)="filter({ books: asBooks(books.value) })">
+          <option value="">De todos los libros</option>
+          @for (each of this.books(); track each.books) {
+            <option [value]="each.books" [selected]="each.books === filters().books">
+              {{ each.name }}
+            </option>
+          }
+        </select>
+      </label>
+    </p>
   }
   <div class="last">
     <p class="count" role="status">

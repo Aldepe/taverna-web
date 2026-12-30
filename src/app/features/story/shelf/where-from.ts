@@ -13,10 +13,19 @@ import { Story } from '../../../core/story/story';
     @let it = entry();
     <p>
       @if (it.published; as published) {
-        @if (published.source === 'SRD') {
-          SRD {{ published.version }}{{ published.page ? ', página ' + published.page : '' }}.
-        } @else {
-          De la API pública de D&amp;D ({{ published.version }}), que lo tiene en inglés.
+        @switch (published.source) {
+          @case ('OPEN5E') {
+            De <span lang="en">{{ published.version }}</span>, un libro abierto que está en inglés{{
+              published.ruleset === '2014' ? ', con las reglas de 2014' : ''
+            }}.
+          }
+          @case ('PUBLIC_API') {
+            De la API pública de D&amp;D ({{ published.version }}), que lo tiene en inglés.
+          }
+          @default {
+            SRD {{ published.version }}{{ published.page ? ', página ' + published.page : ''
+            }}{{ published.source === 'SRD_2014' ? ', con las reglas de 2014' : '' }}.
+          }
         }
         @if (it.english && it.english !== it.name) {
           En inglés, <span lang="en">{{ it.english }}</span>.

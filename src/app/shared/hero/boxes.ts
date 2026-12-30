@@ -2,7 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 
 /** A box for each time that something can be done. The ones that have been used up have a cross. */
 @Component({
-  selector: 'app-uses',
+  selector: 'app-boxes',
   template: `
     @for (box of boxes(); track $index) {
       <button
@@ -27,7 +27,7 @@ import { Component, computed, input, output } from '@angular/core';
       min-height: 1.15rem;
       padding: 0;
       overflow: visible;
-      border: 2px solid var(--red);
+      border: 2px solid var(--box, var(--red));
       border-radius: 3px;
       outline: 0;
       background: var(--field);
@@ -45,7 +45,8 @@ import { Component, computed, input, output } from '@angular/core';
         inset: 0;
         background:
           linear-gradient(45deg, #0000 43%, var(--field) 43% 57%, #0000 57%),
-          linear-gradient(-45deg, #0000 43%, var(--field) 43% 57%, #0000 57%), var(--red);
+          linear-gradient(-45deg, #0000 43%, var(--field) 43% 57%, #0000 57%),
+          var(--box, var(--red));
         opacity: 0;
         transform: scale(1.8) rotate(-30deg);
         transition:
@@ -66,7 +67,7 @@ import { Component, computed, input, output } from '@angular/core';
   `,
   host: { role: 'group', '[attr.aria-label]': 'what()' },
 })
-export class Uses {
+export class Boxes {
   /** What it is, for whoever listens to the page. */
   readonly what = input.required<string>();
   readonly times = input.required<number>();

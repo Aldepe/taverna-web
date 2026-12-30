@@ -28,7 +28,8 @@ describe('what somebody does in a fight', () => {
       '*Tirada de salvación de Destreza:* CD 21, todas las criaturas en un cono de 18 m. *Fallo:* 59 (17d6) de daño de fuego. *Éxito:* la mitad del daño.';
 
     const { save, hit, damage } = deedOf(breath);
-    expect({ save, hit }).toEqual({ save: { dc: 21, ability: 'Destreza' }, hit: undefined });
+    expect(save).toEqual({ dc: 21, ability: 'Destreza', half: true });
+    expect(hit).toBeUndefined();
     expect(damage[0]).toEqual({ average: '59', dice: '17d6', type: 'fuego' });
   });
 
@@ -36,9 +37,28 @@ describe('what somebody does in a fight', () => {
     const bite = '*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 5 (1d6 + 2) Piercing damage.';
 
     expect(deedOf(bite)).toMatchObject({ hit: '+4', reach: '5 ft' });
-    expect(deedOf(bite).damage).toEqual([{ average: '5', dice: '1d6 + 2', type: 'piercing' }]);
+    expect(deedOf(bite).damage).toEqual([{ average: '5', dice: '1d6 + 2', type: 'perforante' }]);
     expect(deedOf('*Dexterity Saving Throw:* DC 15, each creature nearby.').save).toEqual({
-      ...{ dc: 15, ability: 'Dexterity' },
+      ...{ dc: 15, ability: 'Dexterity', half: false },
+    });
+  });
+
+  it('is understood as the older books say it', () => {
+    const claw =
+      'Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 11 (2d6 + 4) slashing damage plus 7 (2d6) fire damage.';
+    const breath =
+      'Each creature in a 60-foot line must make a DC 18 Dexterity saving throw, taking 54 (12d8) acid damage on a failed save, or half as much damage on a successful one.';
+
+    expect(deedOf(claw)).toEqual({
+      ...{ hit: '+8', save: undefined, reach: '5 ft' },
+      damage: [
+        { average: '11', dice: '2d6 + 4', type: 'cortante' },
+        { average: '7', dice: '2d6', type: 'fuego' },
+      ],
+    });
+    expect(deedOf(breath)).toMatchObject({
+      ...{ hit: undefined, save: { dc: 18, ability: 'Dexterity', half: true } },
+      damage: [{ average: '54', dice: '12d8', type: 'ácido' }],
     });
   });
 

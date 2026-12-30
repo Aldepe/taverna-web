@@ -1,6 +1,10 @@
 import {
+  AddEntryRequest,
   AddMonsterRequest,
+  BookResponse,
+  EditEntryRequest,
   EditMonsterRequest,
+  EntryKind,
   EntryRowView,
   EntryView,
   SourceResponse,
@@ -28,6 +32,18 @@ export class PretendCatalogue {
     },
   ];
 
+  /** The ones with an open licence. Nobody has chosen any yet. */
+  books: BookResponse[] = [
+    {
+      ...{ id: 'toh', title: 'Tome of Tides', publisher: 'A Press', authors: 'Somebody' },
+      ...{ licences: ['OGL-1.0a'], address: 'https://example.com', chosen: false, here: 0 },
+      contents: [
+        { kind: 'SUBCLASS', count: 76 },
+        { kind: 'FEAT', count: 1 },
+      ],
+    },
+  ];
+
   constructor(private readonly dm: boolean) {}
 
   entry(id: string): EntryView | undefined {
@@ -35,7 +51,7 @@ export class PretendCatalogue {
   }
 
   /** What is asked to it, such as "GET /catalogue" and what is being looked for. */
-  answer(method: string, id: string, query: URLSearchParams): Answered {
+  answer(method: string, id: string, query: URLSearchParams, book = ''): Answered {
     if (method === 'POST') {
       this.sources = this.sources.map((source) => ({ ...source, state: 'RUNNING' }));
       return {};
@@ -43,11 +59,57 @@ export class PretendCatalogue {
     if (id === 'sources') {
       return { body: this.sources };
     }
+    if (id === 'books') {
+      return this.answerAboutBooks(method, book);
+    }
     if (id) {
       const entry = this.entry(id);
       return entry && (this.dm || !entry.monster) ? { body: entry } : NOT_FOUND;
     }
     return { body: this.look(query) };
+  }
+
+  /** The first time that somebody looks, it is still on its way. */
+  private answerAboutBooks(method: string, id: string): Answered {
+    if (method === 'GET') {
+      const seen = this.books.filter(({ chosen }) => this.dm || chosen);
+      this.books = this.books.map((book) =>
+        book.state === 'RUNNING' ? { ...book, state: 'DONE', here: 77 } : book,
+      );
+      return { body: seen };
+    }
+    const isChosen = method === 'PUT';
+    this.books = this.books.map((book) =>
+      book.id === id
+        ? { ...book, chosen: isChosen, state: isChosen && !book.here ? 'RUNNING' : book.state }
+        : book,
+    );
+    return {};
+  }
+
+  /** Everything else that the DM writes, or pastes. */
+  answerAboutEntries(method: string, id: string, body: unknown): Answered {
+    if (method === 'POST') {
+      const { id: added, name, sheet } = body as AddEntryRequest;
+      const own = { version: 0 };
+      this.entries.push({ id: added, kind: kindOf(sheet), name, english: '', own, ...sheet });
+      return {};
+    }
+    const at = this.entries.findIndex((entry) => entry.id === id);
+    const entry = this.entries[at];
+    if (!entry?.own) {
+      return NOT_FOUND;
+    }
+    if (method === 'DELETE') {
+      this.entries.splice(at, 1);
+      return {};
+    }
+    const { name, sheet, version } = body as EditEntryRequest;
+    if (version !== entry.own.version) {
+      return { refused: { status: 409, reason: 'ENTRY_CHANGED' } };
+    }
+    this.entries[at] = { ...entry, name, ...sheet, own: { version: version + 1 } };
+    return {};
   }
 
   /** The monsters that the DM writes. */
@@ -112,6 +174,14 @@ export class PretendCatalogue {
       .map(rowOf);
   }
 }
+
+/** Which kind of entry each part of what somebody has written makes. */
+const KINDS: Record<keyof AddEntryRequest['sheet'], EntryKind> = {
+  ...{ subclass: 'SUBCLASS', species: 'SPECIES', background: 'BACKGROUND', feat: 'FEAT' },
+  ...{ spell: 'SPELL', magicItem: 'MAGIC_ITEM', equipment: 'EQUIPMENT' },
+};
+const kindOf = (sheet: AddEntryRequest['sheet']): EntryKind =>
+  KINDS[(Object.keys(KINDS) as (keyof typeof KINDS)[]).find((part) => sheet[part])!];
 
 function rowOf(entry: EntryView): EntryRowView {
   const { id, kind, name, english, monster, spell, equipment, magicItem, rule, own } = entry;

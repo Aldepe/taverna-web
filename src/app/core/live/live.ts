@@ -5,9 +5,13 @@ import { Client, IStompSocket, ReconnectionTimeMode } from '@stomp/stompjs';
 import { Subject } from 'rxjs';
 import {
   AnswerMessage,
+  CharacterGoneMessage,
+  CharacterMessage,
   EncounterMessage,
+  HeroMessage,
   PersonView,
   PresenceMessage,
+  RollMessage,
   StoryMessage,
   TableMessage,
 } from '../api/models';
@@ -17,7 +21,12 @@ import { Session } from '../session/session';
 import { askToSignIn } from '../session/session-ended';
 
 /** What happens in the campaign. Who comes and goes is not here: it is in the list of people. */
-export type LiveMessage = TableMessage | StoryMessage | EncounterMessage;
+export type LiveMessage =
+  TableMessage | StoryMessage | EncounterMessage | HeroMessage | RollMessage;
+/** About somebody who plays, wherever they are. */
+type AboutACharacter = CharacterMessage | CharacterGoneMessage;
+/** About the map that is on the table, or about another one. */
+export type MapMessage = Exclude<TableMessage, AboutACharacter>;
 
 const ABOUT_THE_STORY: readonly string[] = [
   'PAGE',
@@ -27,14 +36,30 @@ const ABOUT_THE_STORY: readonly string[] = [
   'NOTE_GONE',
 ] satisfies StoryMessage['type'][];
 
+const ABOUT_THE_HEROES: readonly string[] = [
+  ...(['HERO', 'HERO_GONE', 'COMPANION_GONE', 'PARTY_LEVEL', 'GIFT'] as const),
+  ...(['REQUEST', 'REQUEST_GONE'] as const),
+] satisfies HeroMessage['type'][];
+
 export const isAboutTheStory = (message: LiveMessage): message is StoryMessage =>
   ABOUT_THE_STORY.includes(message.type);
 
 export const isAboutAnEncounter = (message: LiveMessage): message is EncounterMessage =>
   message.type === 'ENCOUNTER';
 
-export const isAboutTheTable = (message: LiveMessage): message is TableMessage =>
-  !isAboutTheStory(message) && !isAboutAnEncounter(message);
+export const isAboutTheHeroes = (message: LiveMessage): message is HeroMessage =>
+  ABOUT_THE_HEROES.includes(message.type);
+
+export const isARoll = (message: LiveMessage): message is RollMessage =>
+  message.type === 'ROLL' || message.type === 'ROLL_SETTLED';
+
+export const isAboutACharacter = (message: LiveMessage): message is AboutACharacter =>
+  message.type === 'CHARACTER' || message.type === 'CHARACTER_GONE';
+
+export const isAboutTheTable = (message: LiveMessage): message is MapMessage =>
+  ![isAboutTheStory, isAboutAnEncounter, isAboutTheHeroes, isARoll, isAboutACharacter].some((is) =>
+    is(message),
+  );
 
 export type LiveStatus = 'connecting' | 'open' | 'lost';
 

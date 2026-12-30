@@ -5,6 +5,7 @@ import {
   EntryView,
   EquipmentCategory,
   FactsView,
+  FeatCategory,
   FeatureView,
   MagicItemCategory,
   MonsterType,
@@ -256,7 +257,12 @@ export function subtitleOf(entry: EntryView): string {
     const what = `${ITEMS[category]}${only ? ` (${only})` : ''}`;
     return `${what}, ${rarities ?? RARITIES[rarity].toLowerCase()}${attunement ? ` (${attunement})` : ''}`;
   }
-  return rule ? familyOf(rule.family, rule.group) : '';
+  if (rule) {
+    return familyOf(rule.family, rule.group);
+  }
+  return entry.feat
+    ? FEATS[entry.feat.category]
+    : (OPTIONS.find(({ kind }) => kind === entry.kind)?.one ?? '');
 }
 
 /** The group says more than the family: "Estado", "Veneno", "Daño y curación"... */
@@ -270,6 +276,29 @@ export const PATHS: Record<EntryKind, string> = {
   EQUIPMENT: 'equipo',
   MAGIC_ITEM: 'equipo',
   RULE: 'reglas',
+  ...{
+    CLASS: 'clases',
+    SUBCLASS: 'clases',
+    SPECIES: 'clases',
+    BACKGROUND: 'clases',
+    FEAT: 'clases',
+  },
+};
+
+/** What a character is made of, in the order in which somebody chooses it. */
+export const OPTIONS: readonly { kind: EntryKind; one: string; many: string }[] = [
+  { kind: 'CLASS', one: 'Clase', many: 'Clases' },
+  { kind: 'SUBCLASS', one: 'Subclase', many: 'Subclases' },
+  { kind: 'SPECIES', one: 'Especie', many: 'Especies' },
+  { kind: 'BACKGROUND', one: 'Trasfondo', many: 'Trasfondos' },
+  { kind: 'FEAT', one: 'Dote', many: 'Dotes' },
+];
+
+export const FEATS: Record<FeatCategory, string> = {
+  ORIGIN: 'Dote de origen',
+  GENERAL: 'Dote general',
+  FIGHTING_STYLE: 'Estilo de combate',
+  EPIC_BOON: 'Don épico',
 };
 
 /** Its page in a campaign. */

@@ -4,12 +4,23 @@ import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from 
 import { filter, map } from 'rxjs';
 import { Header } from '../../core/layout/header';
 import { Catalogue } from '../../core/catalogue/catalogue';
+import { Following } from '../../core/dice/following';
+import { Rolling } from '../../core/dice/rolling';
+import { Rolls } from '../../core/dice/rolls';
 import { Encounters } from '../../core/encounters/encounters';
+import { Characters } from '../../core/heroes/characters';
+import { Heroes } from '../../core/heroes/heroes';
 import { Live } from '../../core/live/live';
 import { explain } from '../../core/problems/problems';
 import { CampaignInfo } from '../../core/story/campaign-info';
 import { Story } from '../../core/story/story';
+import { RollView } from '../../core/api/models';
 import { Icon } from '../../shared/codex/icon';
+import { Asked } from '../../shared/dice/asked';
+import { ByHand } from '../../shared/dice/by-hand';
+import { DiceOverlay } from '../../shared/dice/dice-overlay';
+import { GiftNotice } from '../../shared/hero/gift-notice';
+import { SAY, Trying } from '../../shared/hero/trying';
 import { Draft } from '../../shared/writing/draft';
 import { Contents } from './contents';
 import { FromTheTable } from './from-the-table';
@@ -20,12 +31,23 @@ import { SearchDialog } from './search-dialog';
 /** A campaign: its index on one side, and one of its pages. It is the same for the DM and for the players. */
 @Component({
   selector: 'app-story-shell',
-  imports: [RouterLink, RouterOutlet, Header, Icon, Contents, SearchDialog],
+  imports: [
+    ...[RouterLink, RouterOutlet, Asked, ByHand, DiceOverlay, GiftNotice],
+    ...[Header, Icon, Contents, SearchDialog],
+  ],
   templateUrl: './story-shell.html',
   styleUrl: './story-shell.scss',
   providers: [
     ...[Live, Story, Catalogue, Encounters],
-    ...[Notes, Notice, CampaignInfo, FromTheTable],
+    ...[Characters, Heroes, Rolls, Rolling, Following],
+    ...[Notes, Notice, CampaignInfo, FromTheTable, Trying],
+    {
+      provide: SAY,
+      useFactory:
+        (notice = inject(Notice)) =>
+        (text: string) =>
+          notice.say(text),
+    },
   ],
   host: {
     '(document:keydown)': 'press($event)',
@@ -36,6 +58,8 @@ import { SearchDialog } from './search-dialog';
 export class StoryShell {
   protected readonly story = inject(Story);
   private readonly live = inject(Live);
+  private readonly following = inject(Following);
+  private readonly trying = inject(Trying);
   private readonly search = viewChild(SearchDialog);
 
   protected readonly notice = inject(Notice).text;
@@ -61,6 +85,10 @@ export class StoryShell {
           .then(() => router.navigateByUrl(url));
       }
     });
+  }
+
+  protected hurt(roll: RollView): void {
+    void this.trying.to(this.following.hurt(roll));
   }
 
   protected readonly save = () => Draft.flushAll();

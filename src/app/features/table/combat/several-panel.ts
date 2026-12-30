@@ -1,29 +1,65 @@
 import { Component, computed, inject, OnDestroy } from '@angular/core';
 import { BlowKind } from '../../../core/api/models';
+import { Heroes } from '../../../core/heroes/heroes';
+import { ABILITY_NAMES } from '../../../core/heroes/words';
+import { Trying } from '../../../shared/hero/trying';
 import { Creatures } from '../creature/creatures';
-import { healthOf } from '../creature/health';
+import { healthOf } from '../../../shared/health/health';
 import { Portrait } from '../../../shared/codex/portrait';
-import { Strike } from '../creature/strike';
+import { Strike } from '../../../shared/health/strike';
 import { Panel } from '../panels/panel';
 import { Table } from '../table';
 import { Tools } from '../tools';
-import { Combat, Share } from './combat';
+import { Blow, Combat, Share } from './combat';
 
 /** One blow for several at once, as with a fireball. They are chosen here, on the map or in the frieze. */
 @Component({
   selector: 'app-several-panel',
   imports: [Panel, Portrait, Strike],
   template: `
-    <app-panel title="Daño a varios">
-      <p class="hint">
-        Tócalos en el mapa, en el friso o aquí. Con otro toque se llevan la mitad, y con otro más,
-        nada.
-      </p>
-      <app-strike
-        who="los elegidos"
-        [temporary]="false"
-        (struck)="strike($event.kind, $event.amount)"
-      />
+    @let blow = combat.blow();
+    <app-panel [title]="blow?.label ?? 'Daño a varios'">
+      @if (blow) {
+        @if (blow.damage; as damage) {
+          <p class="blow">
+            {{ damage.amount }} de {{ damage.type || 'daño'
+            }}{{ damage.half ? ', o la mitad si lo resisten' : '' }}
+          </p>
+        }
+        <p class="hint">Toca en el mapa, en el friso o aquí a quien alcanza.</p>
+        <div class="then">
+          @if (blow.save; as save) {
+            <button
+              type="button"
+              class="small"
+              [disabled]="!combat.targets()?.size"
+              (click)="ask(blow)"
+            >
+              Pedir salvación de {{ abilities[save.key].name }}, CD {{ save.difficulty }}
+            </button>
+          }
+          @if (blow.damage; as damage) {
+            <button
+              type="button"
+              class="quiet"
+              [disabled]="!combat.targets()?.size"
+              (click)="strike('HURT', damage.amount)"
+            >
+              Aplicarlo sin tirar
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="hint">
+          Tócalos en el mapa, en el friso o aquí. Con otro toque se llevan la mitad, y con otro más,
+          nada.
+        </p>
+        <app-strike
+          who="los elegidos"
+          [temporary]="false"
+          (struck)="strike($event.kind, $event.amount)"
+        />
+      }
       <p class="chosen" aria-live="polite">{{ chosen() }}</p>
       <ul>
         @for (token of all(); track token.id) {
@@ -66,6 +102,20 @@ import { Combat, Share } from './combat';
 
     p.chosen {
       font-weight: 700;
+    }
+
+    .blow {
+      font-weight: 700;
+    }
+
+    .then {
+      display: grid;
+      justify-items: start;
+      gap: 0.2rem;
+
+      .small {
+        padding-block: 0.25rem;
+      }
     }
 
     ul {
@@ -138,6 +188,8 @@ export class SeveralPanel implements OnDestroy {
   private readonly table = inject(Table);
   private readonly creatures = inject(Creatures);
   private readonly tools = inject(Tools);
+  private readonly heroes = inject(Heroes);
+  private readonly trying = inject(Trying);
   protected readonly combat = inject(Combat);
 
   protected readonly health = healthOf;
@@ -160,8 +212,28 @@ export class SeveralPanel implements OnDestroy {
     return halves ? `${many}, ${halves} con la mitad.` : `${many}.`;
   });
 
+  protected readonly abilities = ABILITY_NAMES;
+
   constructor() {
     this.combat.aim();
+  }
+
+  /** The monsters roll at once, and each player when they see it. */
+  protected async ask({ label, save, damage }: Blow): Promise<void> {
+    const tokens = [...(this.combat.targets()?.keys() ?? [])].filter((token) =>
+      this.table.tokens().has(token),
+    );
+    if (save && tokens.length) {
+      const { key, difficulty } = save;
+      const question = {
+        ...{ kind: 'SAVE' as const, key, label, difficulty, blind: false },
+        ...{ damage, characters: [], tokens },
+      };
+      if (await this.trying.to(this.heroes.ask(question))) {
+        this.tools.close();
+        this.tools.openMargin('rolls');
+      }
+    }
   }
 
   ngOnDestroy(): void {

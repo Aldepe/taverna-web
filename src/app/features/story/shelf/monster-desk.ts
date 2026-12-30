@@ -45,7 +45,7 @@ import { Draft } from '../../../shared/writing/draft';
 import { Editor } from '../../../shared/writing/editor';
 import { Notice } from '../notice';
 import { Clash } from '../page/clash';
-import { EmblemChooser } from './emblem-chooser';
+import { EmblemChooser } from '../../../shared/medal/emblem-chooser';
 
 /** What it can do, with something to tell one from another while they change. */
 type Row = FeatureView & { key: number };

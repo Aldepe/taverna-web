@@ -14,7 +14,9 @@ app-finder {
 }
 
 .write {
+  display: inline-block;
   min-height: 2rem;
+  font-weight: 700;
   font-size: 1.05rem;
   text-decoration: none;
 

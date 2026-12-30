@@ -63,6 +63,14 @@ button,
   }
 }
 
+// It has no room for the stars.
+button.small {
+  min-height: 2.4rem;
+  padding: 0 1.1rem;
+  background: linear-gradient(#24499f, #173282);
+  font-size: 1.08rem;
+}
+
 // For what is not the main thing to do here.
 button.quiet {
   min-height: 2.75rem;

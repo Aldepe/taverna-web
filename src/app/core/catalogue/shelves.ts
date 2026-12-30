@@ -1,9 +1,19 @@
 import { EntryKind, EntryRowView } from '../api/models';
-import { EQUIPMENT, familyOf, ITEMS, kindOf, levelOf, RARITIES, SCHOOLS } from './words';
+import {
+  EQUIPMENT,
+  familyOf,
+  FEATS,
+  ITEMS,
+  kindOf,
+  levelOf,
+  OPTIONS,
+  RARITIES,
+  SCHOOLS,
+} from './words';
 import { IconName } from '../../shared/codex/icon';
 
 /** Each part of the catalogue has its page, its filters and its list. */
-export type Shelf = 'MONSTERS' | 'SPELLS' | 'THINGS' | 'RULES';
+export type Shelf = 'MONSTERS' | 'HEROES' | 'SPELLS' | 'THINGS' | 'RULES';
 
 interface About {
   name: string;
@@ -24,6 +34,11 @@ export const SHELVES: Record<Shelf, About> = {
     kinds: ['MONSTER'],
     ...{ hint: 'Un nombre, en español o en inglés', one: 'monstruo', many: 'monstruos' },
   },
+  HEROES: {
+    ...{ name: 'Clases y especies', path: 'clases', icon: 'person', colour: '#7a3b16' },
+    kinds: ['CLASS', 'SUBCLASS', 'SPECIES', 'BACKGROUND', 'FEAT'],
+    ...{ hint: 'Paladín, elfo, soldado, alerta…', one: 'opción', many: 'opciones' },
+  },
   SPELLS: {
     ...{ name: 'Conjuros', path: 'conjuros', icon: 'spell', colour: '#1e3f90' },
     kinds: ['SPELL'],
@@ -42,14 +57,17 @@ export const SHELVES: Record<Shelf, About> = {
 };
 
 /** In the order of the index. The first one is only for the DM. */
-export const ALL_SHELVES: readonly Shelf[] = ['MONSTERS', 'SPELLS', 'THINGS', 'RULES'];
+export const ALL_SHELVES: readonly Shelf[] = ['MONSTERS', 'HEROES', 'SPELLS', 'THINGS', 'RULES'];
+
+/** Where a DM can put what is in their own books. The monsters have another way of being written. */
+export const OWN_SHELVES: readonly Shelf[] = ['HEROES', 'SPELLS', 'THINGS'];
 
 export const shelfOf = (kind: EntryKind): Shelf =>
   ALL_SHELVES.find((shelf) => SHELVES[shelf].kinds.includes(kind))!;
 
 /** What is said of an entry under its name in a list. */
 export function detailOf(row: EntryRowView): string {
-  const { monster, spell, equipment, magicItem, rule, own, inEnglish } = row;
+  const { kind, monster, spell, equipment, magicItem, rule, feat, own, ruleset, inEnglish } = row;
   return [
     own && 'Tuyo',
     monster && kindOf(monster),
@@ -61,6 +79,8 @@ export function detailOf(row: EntryRowView): string {
     magicItem && ITEMS[magicItem.category],
     magicItem && RARITIES[magicItem.rarity].toLowerCase(),
     rule && familyOf(rule.family, rule.group),
+    feat ? FEATS[feat.category] : OPTIONS.find((option) => option.kind === kind)?.one,
+    ruleset === '2014' && 'reglas de 2014',
     inEnglish && 'en inglés',
   ]
     .filter(Boolean)

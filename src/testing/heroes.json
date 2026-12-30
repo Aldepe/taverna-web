@@ -1,0 +1,3311 @@
+{
+  "level": 5,
+  "heroes": [
+    {
+      "id": "aldric",
+      "level": 5,
+      "classes": [
+        {
+          "class": "0d350fdc-c645-3e92-81f8-9f207b5079f9",
+          "name": "Paladín",
+          "level": 5,
+          "subclass": "Juramento de entrega"
+        }
+      ],
+      "whole": {
+        "version": 0,
+        "granted": 5,
+        "build": {
+          "species": "6d460182-59b4-33db-af3e-7e01270a304e",
+          "background": "124e07c3-0801-3efe-a916-f8f0d8a41b47",
+          "scores": {
+            "CONSTITUTION": 13,
+            "CHARISMA": 14,
+            "WISDOM": 12,
+            "DEXTERITY": 10,
+            "STRENGTH": 15,
+            "INTELLIGENCE": 8
+          },
+          "levels": [
+            { "class": "0d350fdc-c645-3e92-81f8-9f207b5079f9" },
+            { "class": "0d350fdc-c645-3e92-81f8-9f207b5079f9" },
+            { "class": "0d350fdc-c645-3e92-81f8-9f207b5079f9" },
+            { "class": "0d350fdc-c645-3e92-81f8-9f207b5079f9" },
+            { "class": "0d350fdc-c645-3e92-81f8-9f207b5079f9" }
+          ],
+          "picks": {
+            "0d350fdc-c645-3e92-81f8-9f207b5079f9/maestria-con-armas/eleccion": [
+              "c9bc81ba-81f9-3db3-a377-74f82bb93fc9",
+              "a09da015-618f-3e83-9e94-15f038cb8b8e"
+            ],
+            "6d460182-59b4-33db-af3e-7e01270a304e/size": ["MEDIUM"],
+            "0d350fdc-c645-3e92-81f8-9f207b5079f9/estilo-de-combate/eleccion": [
+              "74c8d47e-8d33-35c7-ad03-30bb1fbcd4c9"
+            ],
+            "character/languages": ["Enano", "Celestial"],
+            "0d350fdc-c645-3e92-81f8-9f207b5079f9/spells": [
+              "f91cca97-b36f-3fa0-9cb7-b7e110144b09",
+              "dd519d27-53cc-3bf9-a499-fdb64ff12fbd",
+              "14b034bf-a58e-3c0a-99ef-f1750e032843",
+              "572e966b-80b4-3948-afd3-0b752c88dda0",
+              "a229d443-b590-3e66-84d0-6fa175e8b827",
+              "45c95fe5-86f8-3786-ac74-528fb8d8618c"
+            ],
+            "0d350fdc-c645-3e92-81f8-9f207b5079f9/skills": ["INSIGHT", "RELIGION"],
+            "0d350fdc-c645-3e92-81f8-9f207b5079f9/mejora-de-caracteristica/eleccion": [
+              "f63969c1-e1e1-302a-927c-d9090e77a2cc"
+            ],
+            "124e07c3-0801-3efe-a916-f8f0d8a41b47/abilities": [
+              "STRENGTH",
+              "STRENGTH",
+              "CONSTITUTION"
+            ],
+            "6d460182-59b4-33db-af3e-7e01270a304e/versatil/eleccion": [
+              "36aad7da-5810-3ae1-bfcd-bcd2b74bc7d1"
+            ],
+            "0d350fdc-c645-3e92-81f8-9f207b5079f9/subclass": [
+              "94f7a629-0091-3f3b-b42f-caf701b33651"
+            ],
+            "0d350fdc-c645-3e92-81f8-9f207b5079f9/mejora-de-caracteristica/eleccion/f63969c1-e1e1-302a-927c-d9090e77a2cc/eleccion": [
+              "STRENGTH",
+              "CHARISMA"
+            ],
+            "6d460182-59b4-33db-af3e-7e01270a304e/diestro/eleccion": ["PERCEPTION"]
+          },
+          "things": [
+            {
+              "id": "d14303bb-1498-408f-8b4a-067c32780d62",
+              "entry": "3c0646ad-2d4b-371f-bcf7-a828917398a5",
+              "name": "Cota de malla",
+              "count": 1,
+              "inUse": true,
+              "attuned": false,
+              "bonus": 0
+            },
+            {
+              "id": "2c009643-2971-457e-bf8b-a868e2e60bfa",
+              "entry": "32069b07-5b6b-3089-a0b7-d5875e56f572",
+              "name": "Escudo",
+              "count": 1,
+              "inUse": true,
+              "attuned": false,
+              "bonus": 0
+            },
+            {
+              "id": "381e8da1-8cd4-4da9-b4a9-a0779b4838a3",
+              "entry": "c9bc81ba-81f9-3db3-a377-74f82bb93fc9",
+              "name": "Espada larga",
+              "count": 1,
+              "inUse": true,
+              "attuned": false,
+              "bonus": 0
+            },
+            {
+              "id": "ddd3e212-ffa1-472c-9605-6671359fc2bf",
+              "entry": "a09da015-618f-3e83-9e94-15f038cb8b8e",
+              "name": "Jabalina",
+              "count": 6,
+              "inUse": false,
+              "attuned": false,
+              "bonus": 0
+            },
+            {
+              "id": "418c4807-4905-4903-ac4c-fc9fe280c006",
+              "entry": "da182c5e-936b-37ff-8988-531c74766212",
+              "name": "Símbolo sagrado",
+              "count": 1,
+              "inUse": true,
+              "attuned": false,
+              "bonus": 0
+            },
+            {
+              "id": "bffbe2da-d535-4936-8887-67c77ff4dd08",
+              "entry": "4c8a0831-915c-3df4-a910-b9b9bc63f783",
+              "name": "Paquete de sacerdote",
+              "count": 1,
+              "inUse": false,
+              "attuned": false,
+              "bonus": 0
+            },
+            {
+              "id": "07319719-328a-42f8-b0ae-d8ffdc2df42a",
+              "entry": "55d80686-bb59-3a2b-a44d-d3f1fc0a09e2",
+              "name": "Pociones de curación",
+              "count": 2,
+              "inUse": false,
+              "attuned": false,
+              "bonus": 0
+            }
+          ],
+          "purse": { "copper": 12, "silver": 6, "electrum": 0, "gold": 48, "platinum": 0 },
+          "traits": [],
+          "adjustments": [],
+          "biography": {
+            "ALIGNMENT": "Legal bueno",
+            "PERSONALITY": "Habla poco y cumple lo que dice.",
+            "BONDS": "Su hermana Elvira, que cuidaba el faro."
+          }
+        },
+        "play": {
+          "used": {},
+          "slots": {},
+          "pactSlots": 0,
+          "hitDice": {},
+          "deathSaves": { "successes": 0, "failures": 0 },
+          "inspired": false
+        },
+        "numbers": {
+          "level": 5,
+          "classes": [
+            {
+              "class": "0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "name": "Paladín",
+              "level": 5,
+              "subclass": "Juramento de entrega"
+            }
+          ],
+          "species": "Humano",
+          "background": "Soldado",
+          "size": "MEDIUM",
+          "proficiency": { "total": 3, "shares": [{ "of": "BASE", "amount": 3 }] },
+          "abilities": [
+            {
+              "ability": "STRENGTH",
+              "score": {
+                "total": 18,
+                "shares": [
+                  { "of": "BASE", "amount": 15 },
+                  { "of": "TRAIT", "name": "Soldado", "amount": 2 },
+                  { "of": "TRAIT", "name": "Mejora de característica", "amount": 1 }
+                ]
+              },
+              "modifier": 4,
+              "check": {
+                "bonus": {
+                  "total": 4,
+                  "shares": [{ "of": "ABILITY", "name": "STRENGTH", "amount": 4 }]
+                },
+                "edge": "NONE"
+              },
+              "save": {
+                "bonus": {
+                  "total": 4,
+                  "shares": [{ "of": "ABILITY", "name": "STRENGTH", "amount": 4 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "ability": "DEXTERITY",
+              "score": { "total": 10, "shares": [{ "of": "BASE", "amount": 10 }] },
+              "modifier": 0,
+              "check": { "bonus": { "total": 0, "shares": [] }, "edge": "NONE" },
+              "save": { "bonus": { "total": 0, "shares": [] }, "edge": "NONE" }
+            },
+            {
+              "ability": "CONSTITUTION",
+              "score": {
+                "total": 14,
+                "shares": [
+                  { "of": "BASE", "amount": 13 },
+                  { "of": "TRAIT", "name": "Soldado", "amount": 1 }
+                ]
+              },
+              "modifier": 2,
+              "check": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [{ "of": "ABILITY", "name": "CONSTITUTION", "amount": 2 }]
+                },
+                "edge": "NONE"
+              },
+              "save": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [{ "of": "ABILITY", "name": "CONSTITUTION", "amount": 2 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "ability": "INTELLIGENCE",
+              "score": { "total": 8, "shares": [{ "of": "BASE", "amount": 8 }] },
+              "modifier": -1,
+              "check": {
+                "bonus": {
+                  "total": -1,
+                  "shares": [{ "of": "ABILITY", "name": "INTELLIGENCE", "amount": -1 }]
+                },
+                "edge": "NONE"
+              },
+              "save": {
+                "bonus": {
+                  "total": -1,
+                  "shares": [{ "of": "ABILITY", "name": "INTELLIGENCE", "amount": -1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "ability": "WISDOM",
+              "score": { "total": 12, "shares": [{ "of": "BASE", "amount": 12 }] },
+              "modifier": 1,
+              "check": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "WISDOM", "amount": 1 }]
+                },
+                "edge": "NONE"
+              },
+              "save": {
+                "bonus": {
+                  "total": 4,
+                  "shares": [
+                    { "of": "ABILITY", "name": "WISDOM", "amount": 1 },
+                    { "of": "PROFICIENCY", "amount": 3 }
+                  ]
+                },
+                "grade": "PROFICIENT",
+                "edge": "NONE"
+              }
+            },
+            {
+              "ability": "CHARISMA",
+              "score": {
+                "total": 15,
+                "shares": [
+                  { "of": "BASE", "amount": 14 },
+                  { "of": "TRAIT", "name": "Mejora de característica", "amount": 1 }
+                ]
+              },
+              "modifier": 2,
+              "check": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [{ "of": "ABILITY", "name": "CHARISMA", "amount": 2 }]
+                },
+                "edge": "NONE"
+              },
+              "save": {
+                "bonus": {
+                  "total": 5,
+                  "shares": [
+                    { "of": "ABILITY", "name": "CHARISMA", "amount": 2 },
+                    { "of": "PROFICIENCY", "amount": 3 }
+                  ]
+                },
+                "grade": "PROFICIENT",
+                "edge": "NONE"
+              }
+            }
+          ],
+          "skills": [
+            {
+              "skill": "ACROBATICS",
+              "ability": "DEXTERITY",
+              "check": { "bonus": { "total": 0, "shares": [] }, "edge": "NONE" }
+            },
+            {
+              "skill": "ANIMAL_HANDLING",
+              "ability": "WISDOM",
+              "check": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "WISDOM", "amount": 1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "ARCANA",
+              "ability": "INTELLIGENCE",
+              "check": {
+                "bonus": {
+                  "total": -1,
+                  "shares": [{ "of": "ABILITY", "name": "INTELLIGENCE", "amount": -1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "ATHLETICS",
+              "ability": "STRENGTH",
+              "check": {
+                "bonus": {
+                  "total": 7,
+                  "shares": [
+                    { "of": "ABILITY", "name": "STRENGTH", "amount": 4 },
+                    { "of": "PROFICIENCY", "amount": 3 }
+                  ]
+                },
+                "grade": "PROFICIENT",
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "DECEPTION",
+              "ability": "CHARISMA",
+              "check": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [{ "of": "ABILITY", "name": "CHARISMA", "amount": 2 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "HISTORY",
+              "ability": "INTELLIGENCE",
+              "check": {
+                "bonus": {
+                  "total": -1,
+                  "shares": [{ "of": "ABILITY", "name": "INTELLIGENCE", "amount": -1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "INSIGHT",
+              "ability": "WISDOM",
+              "check": {
+                "bonus": {
+                  "total": 4,
+                  "shares": [
+                    { "of": "ABILITY", "name": "WISDOM", "amount": 1 },
+                    { "of": "PROFICIENCY", "amount": 3 }
+                  ]
+                },
+                "grade": "PROFICIENT",
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "INTIMIDATION",
+              "ability": "CHARISMA",
+              "check": {
+                "bonus": {
+                  "total": 5,
+                  "shares": [
+                    { "of": "ABILITY", "name": "CHARISMA", "amount": 2 },
+                    { "of": "PROFICIENCY", "amount": 3 }
+                  ]
+                },
+                "grade": "PROFICIENT",
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "INVESTIGATION",
+              "ability": "INTELLIGENCE",
+              "check": {
+                "bonus": {
+                  "total": -1,
+                  "shares": [{ "of": "ABILITY", "name": "INTELLIGENCE", "amount": -1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "MEDICINE",
+              "ability": "WISDOM",
+              "check": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "WISDOM", "amount": 1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "NATURE",
+              "ability": "INTELLIGENCE",
+              "check": {
+                "bonus": {
+                  "total": -1,
+                  "shares": [{ "of": "ABILITY", "name": "INTELLIGENCE", "amount": -1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "PERCEPTION",
+              "ability": "WISDOM",
+              "check": {
+                "bonus": {
+                  "total": 4,
+                  "shares": [
+                    { "of": "ABILITY", "name": "WISDOM", "amount": 1 },
+                    { "of": "PROFICIENCY", "amount": 3 }
+                  ]
+                },
+                "grade": "PROFICIENT",
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "PERFORMANCE",
+              "ability": "CHARISMA",
+              "check": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [{ "of": "ABILITY", "name": "CHARISMA", "amount": 2 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "PERSUASION",
+              "ability": "CHARISMA",
+              "check": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [{ "of": "ABILITY", "name": "CHARISMA", "amount": 2 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "RELIGION",
+              "ability": "INTELLIGENCE",
+              "check": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [
+                    { "of": "ABILITY", "name": "INTELLIGENCE", "amount": -1 },
+                    { "of": "PROFICIENCY", "amount": 3 }
+                  ]
+                },
+                "grade": "PROFICIENT",
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "SLEIGHT_OF_HAND",
+              "ability": "DEXTERITY",
+              "check": { "bonus": { "total": 0, "shares": [] }, "edge": "NONE" }
+            },
+            {
+              "skill": "STEALTH",
+              "ability": "DEXTERITY",
+              "check": { "bonus": { "total": 0, "shares": [] }, "edge": "DISADVANTAGE" }
+            },
+            {
+              "skill": "SURVIVAL",
+              "ability": "WISDOM",
+              "check": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "WISDOM", "amount": 1 }]
+                },
+                "edge": "NONE"
+              }
+            }
+          ],
+          "armorClass": {
+            "total": 19,
+            "shares": [
+              { "of": "THING", "name": "Cota de malla", "amount": 16 },
+              { "of": "THING", "name": "Escudo", "amount": 2 },
+              { "of": "TRAIT", "name": "Defensa", "amount": 1 }
+            ]
+          },
+          "hitPoints": {
+            "total": 44,
+            "shares": [
+              { "of": "CLASS", "name": "Paladín", "amount": 34 },
+              { "of": "ABILITY", "name": "CONSTITUTION", "amount": 10 }
+            ]
+          },
+          "hitDice": [{ "sides": 10, "count": 5 }],
+          "initiative": {
+            "bonus": { "total": 3, "shares": [{ "of": "TRAIT", "name": "Alerta", "amount": 3 }] },
+            "edge": "NONE"
+          },
+          "speed": { "total": 9, "shares": [{ "of": "BASE", "name": "Humano", "amount": 9 }] },
+          "moves": [],
+          "passivePerception": {
+            "total": 14,
+            "shares": [
+              { "of": "BASE", "amount": 10 },
+              { "of": "ABILITY", "name": "WISDOM", "amount": 1 },
+              { "of": "PROFICIENCY", "amount": 3 }
+            ]
+          },
+          "senses": [],
+          "defences": [],
+          "againstDeath": "NONE",
+          "training": {
+            "weapons": ["SIMPLE", "MARTIAL"],
+            "armor": ["LIGHT", "MEDIUM", "HEAVY", "SHIELD"],
+            "tools": [],
+            "languages": ["Enano", "Celestial"]
+          },
+          "times": 2,
+          "criticalFrom": 20,
+          "attacks": [
+            {
+              "key": "381e8da1-8cd4-4da9-b4a9-a0779b4838a3",
+              "name": "Espada larga",
+              "inUse": true,
+              "ranged": false,
+              "properties": ["VERSATILE"],
+              "mastery": "Debilitar",
+              "hit": {
+                "total": 7,
+                "shares": [
+                  { "of": "ABILITY", "name": "STRENGTH", "amount": 4 },
+                  { "of": "PROFICIENCY", "amount": 3 }
+                ]
+              },
+              "dice": "1d8",
+              "withTwoHands": "1d10",
+              "damage": {
+                "total": 4,
+                "shares": [{ "of": "ABILITY", "name": "STRENGTH", "amount": 4 }]
+              },
+              "type": "cortante"
+            },
+            {
+              "key": "ddd3e212-ffa1-472c-9605-6671359fc2bf",
+              "name": "Jabalina",
+              "inUse": false,
+              "ranged": false,
+              "range": "9/36",
+              "properties": ["THROWN"],
+              "mastery": "Ralentizar",
+              "hit": {
+                "total": 7,
+                "shares": [
+                  { "of": "ABILITY", "name": "STRENGTH", "amount": 4 },
+                  { "of": "PROFICIENCY", "amount": 3 }
+                ]
+              },
+              "dice": "1d6",
+              "damage": {
+                "total": 4,
+                "shares": [{ "of": "ABILITY", "name": "STRENGTH", "amount": 4 }]
+              },
+              "type": "perforante"
+            },
+            {
+              "key": "hands",
+              "inUse": true,
+              "ranged": false,
+              "properties": [],
+              "hit": {
+                "total": 7,
+                "shares": [
+                  { "of": "ABILITY", "name": "STRENGTH", "amount": 4 },
+                  { "of": "PROFICIENCY", "amount": 3 }
+                ]
+              },
+              "dice": "1",
+              "damage": {
+                "total": 4,
+                "shares": [{ "of": "ABILITY", "name": "STRENGTH", "amount": 4 }]
+              },
+              "type": "contundente"
+            }
+          ],
+          "extras": [],
+          "resources": [
+            {
+              "key": "Imponer las manos",
+              "name": "Imponer las manos",
+              "most": 25,
+              "comeback": "LONG",
+              "pool": true
+            },
+            {
+              "key": "Canalizar divinidad",
+              "name": "Canalizar divinidad",
+              "most": 2,
+              "comeback": "LONG",
+              "shortly": 1,
+              "pool": false
+            },
+            {
+              "key": "e16a6b51-dda3-39f9-b8cc-76699ff357fe@0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "name": "Castigo divino",
+              "most": 1,
+              "comeback": "LONG",
+              "pool": false,
+              "spell": "e16a6b51-dda3-39f9-b8cc-76699ff357fe"
+            },
+            {
+              "key": "b64e6870-62a2-3ed5-88c5-bc7c2d83e478@0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "name": "Hallar corcel",
+              "most": 1,
+              "comeback": "LONG",
+              "pool": false,
+              "spell": "b64e6870-62a2-3ed5-88c5-bc7c2d83e478"
+            }
+          ],
+          "casters": [
+            {
+              "key": "0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "name": "Paladín",
+              "ability": "CHARISMA",
+              "difficulty": {
+                "total": 13,
+                "shares": [
+                  { "of": "BASE", "amount": 8 },
+                  { "of": "ABILITY", "name": "CHARISMA", "amount": 2 },
+                  { "of": "PROFICIENCY", "amount": 3 }
+                ]
+              },
+              "attack": {
+                "total": 5,
+                "shares": [
+                  { "of": "ABILITY", "name": "CHARISMA", "amount": 2 },
+                  { "of": "PROFICIENCY", "amount": 3 }
+                ]
+              }
+            }
+          ],
+          "slots": [4, 2],
+          "spells": [
+            {
+              "key": "f91cca97-b36f-3fa0-9cb7-b7e110144b09@0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "entry": "f91cca97-b36f-3fa0-9cb7-b7e110144b09",
+              "name": "Bendición",
+              "level": 1,
+              "ritual": false,
+              "concentration": true,
+              "castingTime": "Acción",
+              "range": "9 m",
+              "from": "Paladín",
+              "readiness": "PREPARED",
+              "ability": "CHARISMA",
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "e16a6b51-dda3-39f9-b8cc-76699ff357fe@0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "entry": "e16a6b51-dda3-39f9-b8cc-76699ff357fe",
+              "name": "Castigo divino",
+              "level": 1,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción adicional, que realizas de inmediato tras acertar a un objetivo con un arma cuerpo a cuerpo o un ataque sin armas",
+              "range": "Lanzador",
+              "from": "Paladín",
+              "readiness": "ALWAYS",
+              "ability": "CHARISMA",
+              "dice": [{ "formula": "2d8", "type": "radiante", "as": "DAMAGE" }],
+              "free": "e16a6b51-dda3-39f9-b8cc-76699ff357fe@0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "atWill": false
+            },
+            {
+              "key": "dd519d27-53cc-3bf9-a499-fdb64ff12fbd@0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "entry": "dd519d27-53cc-3bf9-a499-fdb64ff12fbd",
+              "name": "Curar heridas",
+              "level": 1,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción",
+              "range": "Toque",
+              "from": "Paladín",
+              "readiness": "PREPARED",
+              "ability": "CHARISMA",
+              "dice": [{ "formula": "2d8+2", "as": "HEAL" }],
+              "atWill": false
+            },
+            {
+              "key": "572e966b-80b4-3948-afd3-0b752c88dda0@0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "entry": "572e966b-80b4-3948-afd3-0b752c88dda0",
+              "name": "Escudo de fe",
+              "level": 1,
+              "ritual": false,
+              "concentration": true,
+              "castingTime": "Acción adicional",
+              "range": "18 m",
+              "from": "Juramento de entrega",
+              "readiness": "ALWAYS",
+              "ability": "CHARISMA",
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "14b034bf-a58e-3c0a-99ef-f1750e032843@0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "entry": "14b034bf-a58e-3c0a-99ef-f1750e032843",
+              "name": "Orden imperiosa",
+              "level": 1,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción",
+              "range": "18 m",
+              "from": "Paladín",
+              "readiness": "PREPARED",
+              "ability": "CHARISMA",
+              "save": "WISDOM",
+              "difficulty": 13,
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "88b15f1c-955b-341d-9080-7853d5d88491@0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "entry": "88b15f1c-955b-341d-9080-7853d5d88491",
+              "name": "Protección contra el bien y el mal",
+              "level": 1,
+              "ritual": false,
+              "concentration": true,
+              "castingTime": "Acción",
+              "range": "Toque",
+              "from": "Juramento de entrega",
+              "readiness": "ALWAYS",
+              "ability": "CHARISMA",
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "45c95fe5-86f8-3786-ac74-528fb8d8618c@0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "entry": "45c95fe5-86f8-3786-ac74-528fb8d8618c",
+              "name": "Arma mágica",
+              "level": 2,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción adicional",
+              "range": "Toque",
+              "from": "Paladín",
+              "readiness": "PREPARED",
+              "ability": "CHARISMA",
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "a229d443-b590-3e66-84d0-6fa175e8b827@0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "entry": "a229d443-b590-3e66-84d0-6fa175e8b827",
+              "name": "Auxilio",
+              "level": 2,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción",
+              "range": "9 m",
+              "from": "Juramento de entrega",
+              "readiness": "ALWAYS",
+              "ability": "CHARISMA",
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "b64e6870-62a2-3ed5-88c5-bc7c2d83e478@0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "entry": "b64e6870-62a2-3ed5-88c5-bc7c2d83e478",
+              "name": "Hallar corcel",
+              "level": 2,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción",
+              "range": "9 m",
+              "from": "Paladín",
+              "readiness": "ALWAYS",
+              "ability": "CHARISMA",
+              "dice": [],
+              "free": "b64e6870-62a2-3ed5-88c5-bc7c2d83e478@0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "atWill": false
+            },
+            {
+              "key": "fa9f5794-be96-3818-9aca-09929681bffc@0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "entry": "fa9f5794-be96-3818-9aca-09929681bffc",
+              "name": "Zona de la verdad",
+              "level": 2,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción",
+              "range": "18 m",
+              "from": "Juramento de entrega",
+              "readiness": "ALWAYS",
+              "ability": "CHARISMA",
+              "save": "CHARISMA",
+              "difficulty": 13,
+              "dice": [],
+              "atWill": false
+            }
+          ],
+          "features": [
+            {
+              "source": "Humano",
+              "kind": "SPECIES",
+              "entry": "6d460182-59b4-33db-af3e-7e01270a304e",
+              "key": "diestro",
+              "name": "Diestro",
+              "level": 1
+            },
+            {
+              "source": "Humano",
+              "kind": "SPECIES",
+              "entry": "6d460182-59b4-33db-af3e-7e01270a304e",
+              "key": "ingenioso",
+              "name": "Ingenioso",
+              "level": 1
+            },
+            {
+              "source": "Humano",
+              "kind": "SPECIES",
+              "entry": "6d460182-59b4-33db-af3e-7e01270a304e",
+              "key": "versatil",
+              "name": "Versátil",
+              "level": 1
+            },
+            {
+              "source": "Alerta",
+              "kind": "FEAT",
+              "entry": "36aad7da-5810-3ae1-bfcd-bcd2b74bc7d1",
+              "name": "Alerta",
+              "level": 1
+            },
+            {
+              "source": "Atacante salvaje",
+              "kind": "FEAT",
+              "entry": "d0308bf7-930b-3948-82f4-d68abc8c9ab7",
+              "name": "Atacante salvaje",
+              "level": 1
+            },
+            {
+              "source": "Paladín",
+              "kind": "CLASS",
+              "entry": "0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "key": "imponer-las-manos",
+              "name": "Imponer las manos",
+              "level": 1
+            },
+            {
+              "source": "Paladín",
+              "kind": "CLASS",
+              "entry": "0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "key": "lanzamiento-de-conjuros",
+              "name": "Lanzamiento de conjuros",
+              "level": 1
+            },
+            {
+              "source": "Paladín",
+              "kind": "CLASS",
+              "entry": "0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "key": "maestria-con-armas",
+              "name": "Maestría con armas",
+              "level": 1
+            },
+            {
+              "source": "Paladín",
+              "kind": "CLASS",
+              "entry": "0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "key": "castigo-de-paladin",
+              "name": "Castigo de paladín",
+              "level": 2
+            },
+            {
+              "source": "Paladín",
+              "kind": "CLASS",
+              "entry": "0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "key": "estilo-de-combate",
+              "name": "Estilo de combate",
+              "level": 2
+            },
+            {
+              "source": "Defensa",
+              "kind": "FEAT",
+              "entry": "74c8d47e-8d33-35c7-ad03-30bb1fbcd4c9",
+              "name": "Defensa",
+              "level": 1
+            },
+            {
+              "source": "Paladín",
+              "kind": "CLASS",
+              "entry": "0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "key": "canalizar-divinidad",
+              "name": "Canalizar divinidad",
+              "level": 3
+            },
+            {
+              "source": "Paladín",
+              "kind": "CLASS",
+              "entry": "0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "key": "mejora-de-caracteristica",
+              "name": "Mejora de característica",
+              "level": 4
+            },
+            {
+              "source": "Mejora de característica",
+              "kind": "FEAT",
+              "entry": "f63969c1-e1e1-302a-927c-d9090e77a2cc",
+              "name": "Mejora de característica",
+              "level": 1
+            },
+            {
+              "source": "Paladín",
+              "kind": "CLASS",
+              "entry": "0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "key": "ataque-adicional",
+              "name": "Ataque adicional",
+              "level": 5
+            },
+            {
+              "source": "Paladín",
+              "kind": "CLASS",
+              "entry": "0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "key": "corcel-fiel",
+              "name": "Corcel fiel",
+              "level": 5
+            },
+            {
+              "source": "Juramento de entrega",
+              "kind": "SUBCLASS",
+              "entry": "94f7a629-0091-3f3b-b42f-caf701b33651",
+              "key": "arma-sagrada",
+              "name": "Arma sagrada",
+              "level": 3
+            },
+            {
+              "source": "Juramento de entrega",
+              "kind": "SUBCLASS",
+              "entry": "94f7a629-0091-3f3b-b42f-caf701b33651",
+              "key": "conjuros-del-juramento-de-entrega",
+              "name": "Conjuros del juramento de entrega",
+              "level": 3
+            }
+          ],
+          "decisions": [
+            {
+              "path": "6d460182-59b4-33db-af3e-7e01270a304e/size",
+              "source": "Humano",
+              "kind": "SPECIES",
+              "entry": "6d460182-59b4-33db-af3e-7e01270a304e",
+              "of": "SIZE",
+              "amount": 1,
+              "which": ["MEDIUM", "SMALL"],
+              "options": [],
+              "picked": ["MEDIUM"]
+            },
+            {
+              "path": "6d460182-59b4-33db-af3e-7e01270a304e/diestro/eleccion",
+              "source": "Humano",
+              "kind": "SPECIES",
+              "entry": "6d460182-59b4-33db-af3e-7e01270a304e",
+              "trait": "Diestro",
+              "of": "SKILL",
+              "amount": 1,
+              "which": [],
+              "options": [],
+              "picked": ["PERCEPTION"]
+            },
+            {
+              "path": "6d460182-59b4-33db-af3e-7e01270a304e/versatil/eleccion",
+              "source": "Humano",
+              "kind": "SPECIES",
+              "entry": "6d460182-59b4-33db-af3e-7e01270a304e",
+              "trait": "Versátil",
+              "of": "FEAT",
+              "amount": 1,
+              "which": [],
+              "category": "ORIGIN",
+              "options": [],
+              "picked": ["36aad7da-5810-3ae1-bfcd-bcd2b74bc7d1"]
+            },
+            {
+              "path": "character/languages",
+              "source": "Humano",
+              "kind": "SPECIES",
+              "entry": "6d460182-59b4-33db-af3e-7e01270a304e",
+              "of": "LANGUAGE",
+              "amount": 2,
+              "which": [],
+              "options": [],
+              "picked": ["Enano", "Celestial"]
+            },
+            {
+              "path": "124e07c3-0801-3efe-a916-f8f0d8a41b47/tools",
+              "source": "Soldado",
+              "kind": "BACKGROUND",
+              "entry": "124e07c3-0801-3efe-a916-f8f0d8a41b47",
+              "of": "TOOL",
+              "amount": 1,
+              "which": ["GAME"],
+              "options": [],
+              "picked": []
+            },
+            {
+              "path": "124e07c3-0801-3efe-a916-f8f0d8a41b47/abilities",
+              "source": "Soldado",
+              "kind": "BACKGROUND",
+              "entry": "124e07c3-0801-3efe-a916-f8f0d8a41b47",
+              "of": "INCREASE",
+              "amount": 3,
+              "which": ["STRENGTH", "DEXTERITY", "CONSTITUTION"],
+              "most": 20,
+              "options": [],
+              "picked": ["STRENGTH", "STRENGTH", "CONSTITUTION"]
+            },
+            {
+              "path": "0d350fdc-c645-3e92-81f8-9f207b5079f9/skills",
+              "source": "Paladín",
+              "kind": "CLASS",
+              "entry": "0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "of": "SKILL",
+              "amount": 2,
+              "which": [
+                "ATHLETICS",
+                "INTIMIDATION",
+                "MEDICINE",
+                "INSIGHT",
+                "PERSUASION",
+                "RELIGION"
+              ],
+              "options": [],
+              "picked": ["INSIGHT", "RELIGION"]
+            },
+            {
+              "path": "0d350fdc-c645-3e92-81f8-9f207b5079f9/maestria-con-armas/eleccion",
+              "source": "Paladín",
+              "kind": "CLASS",
+              "entry": "0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "trait": "Maestría con armas",
+              "of": "MASTERY",
+              "amount": 2,
+              "which": [],
+              "options": [],
+              "picked": [
+                "c9bc81ba-81f9-3db3-a377-74f82bb93fc9",
+                "a09da015-618f-3e83-9e94-15f038cb8b8e"
+              ]
+            },
+            {
+              "path": "0d350fdc-c645-3e92-81f8-9f207b5079f9/estilo-de-combate/eleccion",
+              "source": "Paladín",
+              "kind": "CLASS",
+              "entry": "0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "trait": "Estilo de combate",
+              "of": "FEAT",
+              "amount": 1,
+              "which": [],
+              "category": "FIGHTING_STYLE",
+              "options": [{ "key": "guerrero-bendito", "name": "Guerrero bendito" }],
+              "picked": ["74c8d47e-8d33-35c7-ad03-30bb1fbcd4c9"]
+            },
+            {
+              "path": "0d350fdc-c645-3e92-81f8-9f207b5079f9/mejora-de-caracteristica/eleccion",
+              "source": "Paladín",
+              "kind": "CLASS",
+              "entry": "0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "trait": "Mejora de característica",
+              "of": "FEAT",
+              "amount": 1,
+              "which": [],
+              "category": "GENERAL",
+              "options": [],
+              "picked": ["f63969c1-e1e1-302a-927c-d9090e77a2cc"]
+            },
+            {
+              "path": "0d350fdc-c645-3e92-81f8-9f207b5079f9/mejora-de-caracteristica/eleccion/f63969c1-e1e1-302a-927c-d9090e77a2cc/eleccion",
+              "source": "Mejora de característica",
+              "kind": "FEAT",
+              "entry": "f63969c1-e1e1-302a-927c-d9090e77a2cc",
+              "trait": "Mejora de característica",
+              "of": "INCREASE",
+              "amount": 2,
+              "which": [],
+              "most": 20,
+              "options": [],
+              "picked": ["STRENGTH", "CHARISMA"]
+            },
+            {
+              "path": "0d350fdc-c645-3e92-81f8-9f207b5079f9/spells",
+              "source": "Paladín",
+              "kind": "CLASS",
+              "entry": "0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "of": "SPELL",
+              "amount": 6,
+              "which": [],
+              "spells": { "lists": ["PALADIN"], "from": 1, "to": 2, "ritual": false },
+              "options": [],
+              "picked": [
+                "f91cca97-b36f-3fa0-9cb7-b7e110144b09",
+                "dd519d27-53cc-3bf9-a499-fdb64ff12fbd",
+                "14b034bf-a58e-3c0a-99ef-f1750e032843",
+                "572e966b-80b4-3948-afd3-0b752c88dda0",
+                "a229d443-b590-3e66-84d0-6fa175e8b827",
+                "45c95fe5-86f8-3786-ac74-528fb8d8618c"
+              ]
+            },
+            {
+              "path": "0d350fdc-c645-3e92-81f8-9f207b5079f9/subclass",
+              "source": "Paladín",
+              "kind": "CLASS",
+              "entry": "0d350fdc-c645-3e92-81f8-9f207b5079f9",
+              "of": "SUBCLASS",
+              "amount": 1,
+              "which": [],
+              "options": [],
+              "picked": ["94f7a629-0091-3f3b-b42f-caf701b33651"]
+            }
+          ],
+          "load": { "carried": 53.16, "most": 135, "attuned": 0 }
+        },
+        "companions": []
+      }
+    },
+    {
+      "id": "lia",
+      "level": 5,
+      "classes": [{ "class": "b6a295df-d3c8-3b07-b17b-7f187fa83035", "name": "Mago", "level": 5 }],
+      "whole": {
+        "version": 0,
+        "granted": 5,
+        "build": {
+          "species": "a2ff1344-4610-3b55-a205-d9af7cf56fec",
+          "background": "c608e879-d10c-3c8b-b80f-84d3e6ccf994",
+          "scores": {
+            "CONSTITUTION": 13,
+            "CHARISMA": 10,
+            "WISDOM": 12,
+            "DEXTERITY": 14,
+            "STRENGTH": 8,
+            "INTELLIGENCE": 15
+          },
+          "levels": [
+            { "class": "b6a295df-d3c8-3b07-b17b-7f187fa83035" },
+            { "class": "b6a295df-d3c8-3b07-b17b-7f187fa83035" },
+            { "class": "b6a295df-d3c8-3b07-b17b-7f187fa83035" },
+            { "class": "b6a295df-d3c8-3b07-b17b-7f187fa83035" },
+            { "class": "b6a295df-d3c8-3b07-b17b-7f187fa83035" }
+          ],
+          "picks": {
+            "b6a295df-d3c8-3b07-b17b-7f187fa83035/book": [
+              "cdbd14bb-8b22-3fe1-b1df-fac6fe932306",
+              "b5642153-8f36-3dd7-924b-fc375dfdc2a6",
+              "f9c6f31d-c3ef-36e1-acf5-46be9555faa3",
+              "ffc5ddc5-102c-3471-82dc-1303cf3ef02f",
+              "fe262481-206e-3610-99fe-9efaf609bc58",
+              "aaa23290-593e-36cb-a97e-805e998f855d",
+              "81b9b9e5-54b5-3445-824e-b073ad784f90",
+              "8f93099a-2149-3c02-b97d-fc19b9263171",
+              "4d592f74-19b1-3221-bfb1-f37c8331a7f0",
+              "020d90b8-90dc-3473-ba13-4a91865d9168",
+              "2ccccfd3-689f-3bdf-a0ac-ced7cf9f315c",
+              "9047123a-e7e7-3d8e-aa22-06e7af494a19",
+              "fdcb3362-433d-3fb2-84b9-27708325e906",
+              "d64833cc-8759-3df4-bea3-2e0681df00ba"
+            ],
+            "c608e879-d10c-3c8b-b80f-84d3e6ccf994/abilities": [
+              "INTELLIGENCE",
+              "INTELLIGENCE",
+              "CONSTITUTION"
+            ],
+            "b6a295df-d3c8-3b07-b17b-7f187fa83035/cantrips": [
+              "0ac653f6-3d5e-3e96-ba78-57f64fcc8e28",
+              "3d0e4444-4c74-31e9-b556-7bb4b73b4911",
+              "ebf1bfb3-1910-350e-ab0e-27ec5e997747",
+              "7119585a-e2ef-3dbc-8b3f-109c02a40ca5"
+            ],
+            "b6a295df-d3c8-3b07-b17b-7f187fa83035/spells": [
+              "cdbd14bb-8b22-3fe1-b1df-fac6fe932306",
+              "b5642153-8f36-3dd7-924b-fc375dfdc2a6",
+              "f9c6f31d-c3ef-36e1-acf5-46be9555faa3",
+              "fe262481-206e-3610-99fe-9efaf609bc58",
+              "81b9b9e5-54b5-3445-824e-b073ad784f90",
+              "4d592f74-19b1-3221-bfb1-f37c8331a7f0",
+              "2ccccfd3-689f-3bdf-a0ac-ced7cf9f315c",
+              "9047123a-e7e7-3d8e-aa22-06e7af494a19",
+              "fdcb3362-433d-3fb2-84b9-27708325e906"
+            ],
+            "b6a295df-d3c8-3b07-b17b-7f187fa83035/skills": ["ARCANA", "INVESTIGATION"]
+          },
+          "things": [
+            {
+              "id": "53a58392-7b73-4dd6-8216-914416d78299",
+              "entry": "73c65ec7-b33e-3af2-8b0c-75a5ac246238",
+              "name": "Bastón",
+              "count": 1,
+              "inUse": true,
+              "attuned": false,
+              "bonus": 0
+            },
+            {
+              "id": "5e56fa7d-533f-4e8c-ab10-3a3f19495cb8",
+              "entry": "34380a5c-a7bc-3a67-aacb-3d5b57ad8a07",
+              "name": "Daga",
+              "count": 2,
+              "inUse": false,
+              "attuned": false,
+              "bonus": 0
+            },
+            {
+              "id": "4c9c78c5-30f3-4806-977a-305c5dae3acc",
+              "entry": "c2d1529c-66e6-3041-a9db-b130baf6215e",
+              "name": "Paquete de erudito",
+              "count": 1,
+              "inUse": false,
+              "attuned": false,
+              "bonus": 0
+            }
+          ],
+          "purse": { "copper": 0, "silver": 4, "electrum": 0, "gold": 23, "platinum": 0 },
+          "traits": [],
+          "adjustments": [],
+          "biography": { "ALIGNMENT": "Neutral buena" }
+        },
+        "play": {
+          "used": {},
+          "slots": {},
+          "pactSlots": 0,
+          "hitDice": {},
+          "deathSaves": { "successes": 0, "failures": 0 },
+          "inspired": false
+        },
+        "numbers": {
+          "level": 5,
+          "classes": [
+            { "class": "b6a295df-d3c8-3b07-b17b-7f187fa83035", "name": "Mago", "level": 5 }
+          ],
+          "species": "Elfo",
+          "background": "Erudito",
+          "size": "MEDIUM",
+          "proficiency": { "total": 3, "shares": [{ "of": "BASE", "amount": 3 }] },
+          "abilities": [
+            {
+              "ability": "STRENGTH",
+              "score": { "total": 8, "shares": [{ "of": "BASE", "amount": 8 }] },
+              "modifier": -1,
+              "check": {
+                "bonus": {
+                  "total": -1,
+                  "shares": [{ "of": "ABILITY", "name": "STRENGTH", "amount": -1 }]
+                },
+                "edge": "NONE"
+              },
+              "save": {
+                "bonus": {
+                  "total": -1,
+                  "shares": [{ "of": "ABILITY", "name": "STRENGTH", "amount": -1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "ability": "DEXTERITY",
+              "score": { "total": 14, "shares": [{ "of": "BASE", "amount": 14 }] },
+              "modifier": 2,
+              "check": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [{ "of": "ABILITY", "name": "DEXTERITY", "amount": 2 }]
+                },
+                "edge": "NONE"
+              },
+              "save": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [{ "of": "ABILITY", "name": "DEXTERITY", "amount": 2 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "ability": "CONSTITUTION",
+              "score": {
+                "total": 14,
+                "shares": [
+                  { "of": "BASE", "amount": 13 },
+                  { "of": "TRAIT", "name": "Erudito", "amount": 1 }
+                ]
+              },
+              "modifier": 2,
+              "check": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [{ "of": "ABILITY", "name": "CONSTITUTION", "amount": 2 }]
+                },
+                "edge": "NONE"
+              },
+              "save": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [{ "of": "ABILITY", "name": "CONSTITUTION", "amount": 2 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "ability": "INTELLIGENCE",
+              "score": {
+                "total": 17,
+                "shares": [
+                  { "of": "BASE", "amount": 15 },
+                  { "of": "TRAIT", "name": "Erudito", "amount": 2 }
+                ]
+              },
+              "modifier": 3,
+              "check": {
+                "bonus": {
+                  "total": 3,
+                  "shares": [{ "of": "ABILITY", "name": "INTELLIGENCE", "amount": 3 }]
+                },
+                "edge": "NONE"
+              },
+              "save": {
+                "bonus": {
+                  "total": 6,
+                  "shares": [
+                    { "of": "ABILITY", "name": "INTELLIGENCE", "amount": 3 },
+                    { "of": "PROFICIENCY", "amount": 3 }
+                  ]
+                },
+                "grade": "PROFICIENT",
+                "edge": "NONE"
+              }
+            },
+            {
+              "ability": "WISDOM",
+              "score": { "total": 12, "shares": [{ "of": "BASE", "amount": 12 }] },
+              "modifier": 1,
+              "check": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "WISDOM", "amount": 1 }]
+                },
+                "edge": "NONE"
+              },
+              "save": {
+                "bonus": {
+                  "total": 4,
+                  "shares": [
+                    { "of": "ABILITY", "name": "WISDOM", "amount": 1 },
+                    { "of": "PROFICIENCY", "amount": 3 }
+                  ]
+                },
+                "grade": "PROFICIENT",
+                "edge": "NONE"
+              }
+            },
+            {
+              "ability": "CHARISMA",
+              "score": { "total": 10, "shares": [{ "of": "BASE", "amount": 10 }] },
+              "modifier": 0,
+              "check": { "bonus": { "total": 0, "shares": [] }, "edge": "NONE" },
+              "save": { "bonus": { "total": 0, "shares": [] }, "edge": "NONE" }
+            }
+          ],
+          "skills": [
+            {
+              "skill": "ACROBATICS",
+              "ability": "DEXTERITY",
+              "check": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [{ "of": "ABILITY", "name": "DEXTERITY", "amount": 2 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "ANIMAL_HANDLING",
+              "ability": "WISDOM",
+              "check": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "WISDOM", "amount": 1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "ARCANA",
+              "ability": "INTELLIGENCE",
+              "check": {
+                "bonus": {
+                  "total": 6,
+                  "shares": [
+                    { "of": "ABILITY", "name": "INTELLIGENCE", "amount": 3 },
+                    { "of": "PROFICIENCY", "amount": 3 }
+                  ]
+                },
+                "grade": "PROFICIENT",
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "ATHLETICS",
+              "ability": "STRENGTH",
+              "check": {
+                "bonus": {
+                  "total": -1,
+                  "shares": [{ "of": "ABILITY", "name": "STRENGTH", "amount": -1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "DECEPTION",
+              "ability": "CHARISMA",
+              "check": { "bonus": { "total": 0, "shares": [] }, "edge": "NONE" }
+            },
+            {
+              "skill": "HISTORY",
+              "ability": "INTELLIGENCE",
+              "check": {
+                "bonus": {
+                  "total": 6,
+                  "shares": [
+                    { "of": "ABILITY", "name": "INTELLIGENCE", "amount": 3 },
+                    { "of": "PROFICIENCY", "amount": 3 }
+                  ]
+                },
+                "grade": "PROFICIENT",
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "INSIGHT",
+              "ability": "WISDOM",
+              "check": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "WISDOM", "amount": 1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "INTIMIDATION",
+              "ability": "CHARISMA",
+              "check": { "bonus": { "total": 0, "shares": [] }, "edge": "NONE" }
+            },
+            {
+              "skill": "INVESTIGATION",
+              "ability": "INTELLIGENCE",
+              "check": {
+                "bonus": {
+                  "total": 6,
+                  "shares": [
+                    { "of": "ABILITY", "name": "INTELLIGENCE", "amount": 3 },
+                    { "of": "PROFICIENCY", "amount": 3 }
+                  ]
+                },
+                "grade": "PROFICIENT",
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "MEDICINE",
+              "ability": "WISDOM",
+              "check": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "WISDOM", "amount": 1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "NATURE",
+              "ability": "INTELLIGENCE",
+              "check": {
+                "bonus": {
+                  "total": 3,
+                  "shares": [{ "of": "ABILITY", "name": "INTELLIGENCE", "amount": 3 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "PERCEPTION",
+              "ability": "WISDOM",
+              "check": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "WISDOM", "amount": 1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "PERFORMANCE",
+              "ability": "CHARISMA",
+              "check": { "bonus": { "total": 0, "shares": [] }, "edge": "NONE" }
+            },
+            {
+              "skill": "PERSUASION",
+              "ability": "CHARISMA",
+              "check": { "bonus": { "total": 0, "shares": [] }, "edge": "NONE" }
+            },
+            {
+              "skill": "RELIGION",
+              "ability": "INTELLIGENCE",
+              "check": {
+                "bonus": {
+                  "total": 3,
+                  "shares": [{ "of": "ABILITY", "name": "INTELLIGENCE", "amount": 3 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "SLEIGHT_OF_HAND",
+              "ability": "DEXTERITY",
+              "check": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [{ "of": "ABILITY", "name": "DEXTERITY", "amount": 2 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "STEALTH",
+              "ability": "DEXTERITY",
+              "check": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [{ "of": "ABILITY", "name": "DEXTERITY", "amount": 2 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "SURVIVAL",
+              "ability": "WISDOM",
+              "check": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "WISDOM", "amount": 1 }]
+                },
+                "edge": "NONE"
+              }
+            }
+          ],
+          "armorClass": {
+            "total": 12,
+            "shares": [
+              { "of": "BASE", "amount": 10 },
+              { "of": "ABILITY", "name": "DEXTERITY", "amount": 2 }
+            ]
+          },
+          "hitPoints": {
+            "total": 32,
+            "shares": [
+              { "of": "CLASS", "name": "Mago", "amount": 22 },
+              { "of": "ABILITY", "name": "CONSTITUTION", "amount": 10 }
+            ]
+          },
+          "hitDice": [{ "sides": 6, "count": 5 }],
+          "initiative": {
+            "bonus": {
+              "total": 2,
+              "shares": [{ "of": "ABILITY", "name": "DEXTERITY", "amount": 2 }]
+            },
+            "edge": "NONE"
+          },
+          "speed": { "total": 9, "shares": [{ "of": "BASE", "name": "Elfo", "amount": 9 }] },
+          "moves": [],
+          "passivePerception": {
+            "total": 11,
+            "shares": [
+              { "of": "BASE", "amount": 10 },
+              { "of": "ABILITY", "name": "WISDOM", "amount": 1 }
+            ]
+          },
+          "senses": [{ "sense": "DARKVISION", "metres": 18 }],
+          "defences": [],
+          "againstDeath": "NONE",
+          "training": {
+            "weapons": ["SIMPLE"],
+            "armor": [],
+            "tools": ["Suministros de calígrafo"],
+            "languages": []
+          },
+          "times": 1,
+          "criticalFrom": 20,
+          "attacks": [
+            {
+              "key": "53a58392-7b73-4dd6-8216-914416d78299",
+              "name": "Bastón",
+              "inUse": true,
+              "ranged": false,
+              "properties": ["VERSATILE"],
+              "hit": {
+                "total": 2,
+                "shares": [
+                  { "of": "ABILITY", "name": "STRENGTH", "amount": -1 },
+                  { "of": "PROFICIENCY", "amount": 3 }
+                ]
+              },
+              "dice": "1d6",
+              "withTwoHands": "1d8",
+              "damage": {
+                "total": -1,
+                "shares": [{ "of": "ABILITY", "name": "STRENGTH", "amount": -1 }]
+              },
+              "type": "contundente"
+            },
+            {
+              "key": "5e56fa7d-533f-4e8c-ab10-3a3f19495cb8",
+              "name": "Daga",
+              "inUse": false,
+              "ranged": false,
+              "range": "6/18",
+              "properties": ["FINESSE", "LIGHT", "THROWN"],
+              "hit": {
+                "total": 5,
+                "shares": [
+                  { "of": "ABILITY", "name": "DEXTERITY", "amount": 2 },
+                  { "of": "PROFICIENCY", "amount": 3 }
+                ]
+              },
+              "dice": "1d4",
+              "damage": {
+                "total": 2,
+                "shares": [{ "of": "ABILITY", "name": "DEXTERITY", "amount": 2 }]
+              },
+              "type": "perforante"
+            },
+            {
+              "key": "hands",
+              "inUse": true,
+              "ranged": false,
+              "properties": [],
+              "hit": {
+                "total": 2,
+                "shares": [
+                  { "of": "ABILITY", "name": "STRENGTH", "amount": -1 },
+                  { "of": "PROFICIENCY", "amount": 3 }
+                ]
+              },
+              "dice": "1",
+              "damage": {
+                "total": -1,
+                "shares": [{ "of": "ABILITY", "name": "STRENGTH", "amount": -1 }]
+              },
+              "type": "contundente"
+            }
+          ],
+          "extras": [],
+          "resources": [
+            {
+              "key": "Recuperación arcana",
+              "name": "Recuperación arcana",
+              "most": 1,
+              "comeback": "LONG",
+              "pool": false
+            }
+          ],
+          "casters": [
+            {
+              "key": "b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "name": "Mago",
+              "ability": "INTELLIGENCE",
+              "difficulty": {
+                "total": 14,
+                "shares": [
+                  { "of": "BASE", "amount": 8 },
+                  { "of": "ABILITY", "name": "INTELLIGENCE", "amount": 3 },
+                  { "of": "PROFICIENCY", "amount": 3 }
+                ]
+              },
+              "attack": {
+                "total": 6,
+                "shares": [
+                  { "of": "ABILITY", "name": "INTELLIGENCE", "amount": 3 },
+                  { "of": "PROFICIENCY", "amount": 3 }
+                ]
+              }
+            }
+          ],
+          "slots": [4, 3, 2],
+          "spells": [
+            {
+              "key": "0ac653f6-3d5e-3e96-ba78-57f64fcc8e28@b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "entry": "0ac653f6-3d5e-3e96-ba78-57f64fcc8e28",
+              "name": "Descarga de fuego",
+              "level": 0,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción",
+              "range": "36 m",
+              "from": "Mago",
+              "readiness": "CANTRIP",
+              "ability": "INTELLIGENCE",
+              "attack": 6,
+              "dice": [{ "formula": "2d10", "type": "fuego", "as": "DAMAGE" }],
+              "atWill": false
+            },
+            {
+              "key": "3d0e4444-4c74-31e9-b556-7bb4b73b4911@b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "entry": "3d0e4444-4c74-31e9-b556-7bb4b73b4911",
+              "name": "Luz",
+              "level": 0,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción",
+              "range": "Toque",
+              "from": "Mago",
+              "readiness": "CANTRIP",
+              "ability": "INTELLIGENCE",
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "ebf1bfb3-1910-350e-ab0e-27ec5e997747@b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "entry": "ebf1bfb3-1910-350e-ab0e-27ec5e997747",
+              "name": "Mano de mago",
+              "level": 0,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción",
+              "range": "9 m",
+              "from": "Mago",
+              "readiness": "CANTRIP",
+              "ability": "INTELLIGENCE",
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "7119585a-e2ef-3dbc-8b3f-109c02a40ca5@b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "entry": "7119585a-e2ef-3dbc-8b3f-109c02a40ca5",
+              "name": "Rayo de escarcha",
+              "level": 0,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción",
+              "range": "18 m",
+              "from": "Mago",
+              "readiness": "CANTRIP",
+              "ability": "INTELLIGENCE",
+              "attack": 6,
+              "dice": [{ "formula": "2d8", "type": "frío", "as": "DAMAGE" }],
+              "atWill": false
+            },
+            {
+              "key": "f9c6f31d-c3ef-36e1-acf5-46be9555faa3@b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "entry": "f9c6f31d-c3ef-36e1-acf5-46be9555faa3",
+              "name": "Armadura de mago",
+              "level": 1,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción",
+              "range": "Toque",
+              "from": "Mago",
+              "readiness": "PREPARED",
+              "ability": "INTELLIGENCE",
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "fe262481-206e-3610-99fe-9efaf609bc58@b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "entry": "fe262481-206e-3610-99fe-9efaf609bc58",
+              "name": "Detectar magia",
+              "level": 1,
+              "ritual": true,
+              "concentration": true,
+              "castingTime": "Acción o ritual",
+              "range": "Lanzador",
+              "from": "Mago",
+              "readiness": "PREPARED",
+              "ability": "INTELLIGENCE",
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "ffc5ddc5-102c-3471-82dc-1303cf3ef02f@b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "entry": "ffc5ddc5-102c-3471-82dc-1303cf3ef02f",
+              "name": "Dormir",
+              "level": 1,
+              "ritual": false,
+              "concentration": true,
+              "castingTime": "Acción",
+              "range": "18 m",
+              "from": "Mago",
+              "readiness": "BOOK",
+              "ability": "INTELLIGENCE",
+              "save": "WISDOM",
+              "difficulty": 14,
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "b5642153-8f36-3dd7-924b-fc375dfdc2a6@b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "entry": "b5642153-8f36-3dd7-924b-fc375dfdc2a6",
+              "name": "Escudo",
+              "level": 1,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Reacción, que llevas a cabo cuando te acierta una tirada de ataque o eres el objetivo del conjuro proyectil mágico",
+              "range": "Lanzador",
+              "from": "Mago",
+              "readiness": "PREPARED",
+              "ability": "INTELLIGENCE",
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "aaa23290-593e-36cb-a97e-805e998f855d@b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "entry": "aaa23290-593e-36cb-a97e-805e998f855d",
+              "name": "Ola atronadora",
+              "level": 1,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción",
+              "range": "Lanzador",
+              "from": "Mago",
+              "readiness": "BOOK",
+              "ability": "INTELLIGENCE",
+              "save": "CONSTITUTION",
+              "difficulty": 14,
+              "dice": [{ "formula": "2d8", "type": "trueno", "as": "DAMAGE" }],
+              "atWill": false
+            },
+            {
+              "key": "cdbd14bb-8b22-3fe1-b1df-fac6fe932306@b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "entry": "cdbd14bb-8b22-3fe1-b1df-fac6fe932306",
+              "name": "Proyectil mágico",
+              "level": 1,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción",
+              "range": "36 m",
+              "from": "Mago",
+              "readiness": "PREPARED",
+              "ability": "INTELLIGENCE",
+              "dice": [{ "formula": "1d4+1", "type": "fuerza", "as": "DAMAGE" }],
+              "atWill": false
+            },
+            {
+              "key": "8f93099a-2149-3c02-b97d-fc19b9263171@b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "entry": "8f93099a-2149-3c02-b97d-fc19b9263171",
+              "name": "Imagen múltiple",
+              "level": 2,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción",
+              "range": "Lanzador",
+              "from": "Mago",
+              "readiness": "BOOK",
+              "ability": "INTELLIGENCE",
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "81b9b9e5-54b5-3445-824e-b073ad784f90@b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "entry": "81b9b9e5-54b5-3445-824e-b073ad784f90",
+              "name": "Paso brumoso",
+              "level": 2,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción adicional",
+              "range": "Lanzador",
+              "from": "Mago",
+              "readiness": "PREPARED",
+              "ability": "INTELLIGENCE",
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "4d592f74-19b1-3221-bfb1-f37c8331a7f0@b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "entry": "4d592f74-19b1-3221-bfb1-f37c8331a7f0",
+              "name": "Rayo abrasador",
+              "level": 2,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción",
+              "range": "36 m",
+              "from": "Mago",
+              "readiness": "PREPARED",
+              "ability": "INTELLIGENCE",
+              "attack": 6,
+              "dice": [{ "formula": "2d6", "type": "fuego", "as": "DAMAGE" }],
+              "atWill": false
+            },
+            {
+              "key": "020d90b8-90dc-3473-ba13-4a91865d9168@b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "entry": "020d90b8-90dc-3473-ba13-4a91865d9168",
+              "name": "Telaraña",
+              "level": 2,
+              "ritual": false,
+              "concentration": true,
+              "castingTime": "Acción",
+              "range": "18 m",
+              "from": "Mago",
+              "readiness": "BOOK",
+              "ability": "INTELLIGENCE",
+              "save": "DEXTERITY",
+              "difficulty": 14,
+              "dice": [{ "formula": "2d4", "type": "fuego", "as": "DAMAGE" }],
+              "atWill": false
+            },
+            {
+              "key": "2ccccfd3-689f-3bdf-a0ac-ced7cf9f315c@b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "entry": "2ccccfd3-689f-3bdf-a0ac-ced7cf9f315c",
+              "name": "Bola de fuego",
+              "level": 3,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción",
+              "range": "45 m",
+              "from": "Mago",
+              "readiness": "PREPARED",
+              "ability": "INTELLIGENCE",
+              "save": "DEXTERITY",
+              "difficulty": 14,
+              "dice": [{ "formula": "8d6", "type": "fuego", "as": "DAMAGE" }],
+              "atWill": false
+            },
+            {
+              "key": "9047123a-e7e7-3d8e-aa22-06e7af494a19@b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "entry": "9047123a-e7e7-3d8e-aa22-06e7af494a19",
+              "name": "Contrahechizo",
+              "level": 3,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Reacción, que llevas a cabo cuando una criatura que puedas ver a 18 m o menos de ti lance un conjuro usando componentes verbales, somáticos o materiales",
+              "range": "18 m",
+              "from": "Mago",
+              "readiness": "PREPARED",
+              "ability": "INTELLIGENCE",
+              "save": "CONSTITUTION",
+              "difficulty": 14,
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "d64833cc-8759-3df4-bea3-2e0681df00ba@b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "entry": "d64833cc-8759-3df4-bea3-2e0681df00ba",
+              "name": "Relámpago",
+              "level": 3,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción",
+              "range": "Lanzador",
+              "from": "Mago",
+              "readiness": "BOOK",
+              "ability": "INTELLIGENCE",
+              "save": "DEXTERITY",
+              "difficulty": 14,
+              "dice": [{ "formula": "8d6", "type": "relámpago", "as": "DAMAGE" }],
+              "atWill": false
+            },
+            {
+              "key": "fdcb3362-433d-3fb2-84b9-27708325e906@b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "entry": "fdcb3362-433d-3fb2-84b9-27708325e906",
+              "name": "Volar",
+              "level": 3,
+              "ritual": false,
+              "concentration": true,
+              "castingTime": "Acción",
+              "range": "Toque",
+              "from": "Mago",
+              "readiness": "PREPARED",
+              "ability": "INTELLIGENCE",
+              "dice": [],
+              "atWill": false
+            }
+          ],
+          "features": [
+            {
+              "source": "Elfo",
+              "kind": "SPECIES",
+              "entry": "a2ff1344-4610-3b55-a205-d9af7cf56fec",
+              "key": "linaje-elfico",
+              "name": "Linaje élfico",
+              "level": 1
+            },
+            {
+              "source": "Elfo",
+              "kind": "SPECIES",
+              "entry": "a2ff1344-4610-3b55-a205-d9af7cf56fec",
+              "key": "linaje-feerico",
+              "name": "Linaje feérico",
+              "level": 1
+            },
+            {
+              "source": "Elfo",
+              "kind": "SPECIES",
+              "entry": "a2ff1344-4610-3b55-a205-d9af7cf56fec",
+              "key": "sentidos-agudos",
+              "name": "Sentidos agudos",
+              "level": 1
+            },
+            {
+              "source": "Elfo",
+              "kind": "SPECIES",
+              "entry": "a2ff1344-4610-3b55-a205-d9af7cf56fec",
+              "key": "trance",
+              "name": "Trance",
+              "level": 1
+            },
+            {
+              "source": "Elfo",
+              "kind": "SPECIES",
+              "entry": "a2ff1344-4610-3b55-a205-d9af7cf56fec",
+              "key": "vision-en-la-oscuridad",
+              "name": "Visión en la oscuridad",
+              "level": 1
+            },
+            {
+              "source": "Iniciado en la magia",
+              "kind": "FEAT",
+              "entry": "3e5f1354-45ea-3b08-b0af-95d1ad179c26",
+              "name": "Iniciado en la magia",
+              "level": 1
+            },
+            {
+              "source": "Mago",
+              "kind": "CLASS",
+              "entry": "b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "key": "lanzamiento-de-conjuros",
+              "name": "Lanzamiento de conjuros",
+              "level": 1
+            },
+            {
+              "source": "Mago",
+              "kind": "CLASS",
+              "entry": "b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "key": "adepto-en-rituales",
+              "name": "Adepto en rituales",
+              "level": 1
+            },
+            {
+              "source": "Mago",
+              "kind": "CLASS",
+              "entry": "b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "key": "recuperacion-arcana",
+              "name": "Recuperación arcana",
+              "level": 1
+            },
+            {
+              "source": "Mago",
+              "kind": "CLASS",
+              "entry": "b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "key": "academico",
+              "name": "Académico",
+              "level": 2
+            },
+            {
+              "source": "Mago",
+              "kind": "CLASS",
+              "entry": "b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "key": "mejora-de-caracteristica",
+              "name": "Mejora de característica",
+              "level": 4
+            },
+            {
+              "source": "Mago",
+              "kind": "CLASS",
+              "entry": "b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "key": "memorizar-conjuro",
+              "name": "Memorizar conjuro",
+              "level": 5
+            }
+          ],
+          "decisions": [
+            {
+              "path": "a2ff1344-4610-3b55-a205-d9af7cf56fec/linaje-elfico/eleccion",
+              "source": "Elfo",
+              "kind": "SPECIES",
+              "entry": "a2ff1344-4610-3b55-a205-d9af7cf56fec",
+              "trait": "Linaje élfico",
+              "of": "OPTION",
+              "amount": 1,
+              "which": [],
+              "options": [
+                { "key": "alto-elfo", "name": "Alto elfo" },
+                { "key": "drow", "name": "Drow" },
+                { "key": "elfo-de-los-bosques", "name": "Elfo de los bosques" }
+              ],
+              "picked": []
+            },
+            {
+              "path": "a2ff1344-4610-3b55-a205-d9af7cf56fec/linaje-elfico/aptitud",
+              "source": "Elfo",
+              "kind": "SPECIES",
+              "entry": "a2ff1344-4610-3b55-a205-d9af7cf56fec",
+              "trait": "Linaje élfico",
+              "of": "ABILITY",
+              "amount": 1,
+              "which": ["INTELLIGENCE", "WISDOM", "CHARISMA"],
+              "options": [],
+              "picked": []
+            },
+            {
+              "path": "a2ff1344-4610-3b55-a205-d9af7cf56fec/sentidos-agudos/eleccion",
+              "source": "Elfo",
+              "kind": "SPECIES",
+              "entry": "a2ff1344-4610-3b55-a205-d9af7cf56fec",
+              "trait": "Sentidos agudos",
+              "of": "SKILL",
+              "amount": 1,
+              "which": ["INSIGHT", "PERCEPTION", "SURVIVAL"],
+              "options": [],
+              "picked": []
+            },
+            {
+              "path": "character/languages",
+              "source": "Elfo",
+              "kind": "SPECIES",
+              "entry": "a2ff1344-4610-3b55-a205-d9af7cf56fec",
+              "of": "LANGUAGE",
+              "amount": 2,
+              "which": [],
+              "options": [],
+              "picked": []
+            },
+            {
+              "path": "c608e879-d10c-3c8b-b80f-84d3e6ccf994/abilities",
+              "source": "Erudito",
+              "kind": "BACKGROUND",
+              "entry": "c608e879-d10c-3c8b-b80f-84d3e6ccf994",
+              "of": "INCREASE",
+              "amount": 3,
+              "which": ["CONSTITUTION", "INTELLIGENCE", "WISDOM"],
+              "most": 20,
+              "options": [],
+              "picked": ["INTELLIGENCE", "INTELLIGENCE", "CONSTITUTION"]
+            },
+            {
+              "path": "c608e879-d10c-3c8b-b80f-84d3e6ccf994/feat/3e5f1354-45ea-3b08-b0af-95d1ad179c26/lista/mago/trucos",
+              "source": "Iniciado en la magia",
+              "kind": "FEAT",
+              "entry": "3e5f1354-45ea-3b08-b0af-95d1ad179c26",
+              "trait": "Mago",
+              "of": "SPELL",
+              "amount": 2,
+              "which": [],
+              "spells": { "lists": ["WIZARD"], "from": 0, "to": 0, "ritual": false },
+              "options": [],
+              "picked": []
+            },
+            {
+              "path": "c608e879-d10c-3c8b-b80f-84d3e6ccf994/feat/3e5f1354-45ea-3b08-b0af-95d1ad179c26/lista/mago/conjuro",
+              "source": "Iniciado en la magia",
+              "kind": "FEAT",
+              "entry": "3e5f1354-45ea-3b08-b0af-95d1ad179c26",
+              "trait": "Mago",
+              "of": "SPELL",
+              "amount": 1,
+              "which": [],
+              "spells": { "lists": ["WIZARD"], "from": 1, "to": 1, "ritual": false },
+              "options": [],
+              "picked": []
+            },
+            {
+              "path": "c608e879-d10c-3c8b-b80f-84d3e6ccf994/feat/3e5f1354-45ea-3b08-b0af-95d1ad179c26/aptitud",
+              "source": "Iniciado en la magia",
+              "kind": "FEAT",
+              "entry": "3e5f1354-45ea-3b08-b0af-95d1ad179c26",
+              "trait": "Iniciado en la magia",
+              "of": "ABILITY",
+              "amount": 1,
+              "which": ["INTELLIGENCE", "WISDOM", "CHARISMA"],
+              "options": [],
+              "picked": []
+            },
+            {
+              "path": "b6a295df-d3c8-3b07-b17b-7f187fa83035/skills",
+              "source": "Mago",
+              "kind": "CLASS",
+              "entry": "b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "of": "SKILL",
+              "amount": 2,
+              "which": [
+                "ARCANA",
+                "HISTORY",
+                "INVESTIGATION",
+                "MEDICINE",
+                "NATURE",
+                "INSIGHT",
+                "RELIGION"
+              ],
+              "options": [],
+              "picked": ["ARCANA", "INVESTIGATION"]
+            },
+            {
+              "path": "b6a295df-d3c8-3b07-b17b-7f187fa83035/academico/eleccion",
+              "source": "Mago",
+              "kind": "CLASS",
+              "entry": "b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "trait": "Académico",
+              "of": "EXPERTISE",
+              "amount": 1,
+              "which": ["ARCANA", "HISTORY", "INVESTIGATION", "MEDICINE", "NATURE", "RELIGION"],
+              "options": [],
+              "picked": []
+            },
+            {
+              "path": "b6a295df-d3c8-3b07-b17b-7f187fa83035/mejora-de-caracteristica/eleccion",
+              "source": "Mago",
+              "kind": "CLASS",
+              "entry": "b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "trait": "Mejora de característica",
+              "of": "FEAT",
+              "amount": 1,
+              "which": [],
+              "category": "GENERAL",
+              "options": [],
+              "picked": []
+            },
+            {
+              "path": "b6a295df-d3c8-3b07-b17b-7f187fa83035/cantrips",
+              "source": "Mago",
+              "kind": "CLASS",
+              "entry": "b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "of": "SPELL",
+              "amount": 4,
+              "which": [],
+              "spells": { "lists": ["WIZARD"], "from": 0, "to": 0, "ritual": false },
+              "options": [],
+              "picked": [
+                "0ac653f6-3d5e-3e96-ba78-57f64fcc8e28",
+                "3d0e4444-4c74-31e9-b556-7bb4b73b4911",
+                "ebf1bfb3-1910-350e-ab0e-27ec5e997747",
+                "7119585a-e2ef-3dbc-8b3f-109c02a40ca5"
+              ]
+            },
+            {
+              "path": "b6a295df-d3c8-3b07-b17b-7f187fa83035/book",
+              "source": "Mago",
+              "kind": "CLASS",
+              "entry": "b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "of": "SPELL",
+              "amount": 14,
+              "which": [],
+              "spells": { "lists": ["WIZARD"], "from": 1, "to": 3, "ritual": false },
+              "options": [],
+              "picked": [
+                "cdbd14bb-8b22-3fe1-b1df-fac6fe932306",
+                "b5642153-8f36-3dd7-924b-fc375dfdc2a6",
+                "f9c6f31d-c3ef-36e1-acf5-46be9555faa3",
+                "ffc5ddc5-102c-3471-82dc-1303cf3ef02f",
+                "fe262481-206e-3610-99fe-9efaf609bc58",
+                "aaa23290-593e-36cb-a97e-805e998f855d",
+                "81b9b9e5-54b5-3445-824e-b073ad784f90",
+                "8f93099a-2149-3c02-b97d-fc19b9263171",
+                "4d592f74-19b1-3221-bfb1-f37c8331a7f0",
+                "020d90b8-90dc-3473-ba13-4a91865d9168",
+                "2ccccfd3-689f-3bdf-a0ac-ced7cf9f315c",
+                "9047123a-e7e7-3d8e-aa22-06e7af494a19",
+                "fdcb3362-433d-3fb2-84b9-27708325e906",
+                "d64833cc-8759-3df4-bea3-2e0681df00ba"
+              ]
+            },
+            {
+              "path": "b6a295df-d3c8-3b07-b17b-7f187fa83035/spells",
+              "source": "Mago",
+              "kind": "CLASS",
+              "entry": "b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "of": "SPELL",
+              "amount": 9,
+              "which": [],
+              "spells": { "lists": ["WIZARD"], "from": 1, "to": 3, "ritual": false },
+              "options": [],
+              "picked": [
+                "cdbd14bb-8b22-3fe1-b1df-fac6fe932306",
+                "b5642153-8f36-3dd7-924b-fc375dfdc2a6",
+                "f9c6f31d-c3ef-36e1-acf5-46be9555faa3",
+                "fe262481-206e-3610-99fe-9efaf609bc58",
+                "81b9b9e5-54b5-3445-824e-b073ad784f90",
+                "4d592f74-19b1-3221-bfb1-f37c8331a7f0",
+                "2ccccfd3-689f-3bdf-a0ac-ced7cf9f315c",
+                "9047123a-e7e7-3d8e-aa22-06e7af494a19",
+                "fdcb3362-433d-3fb2-84b9-27708325e906"
+              ]
+            },
+            {
+              "path": "b6a295df-d3c8-3b07-b17b-7f187fa83035/subclass",
+              "source": "Mago",
+              "kind": "CLASS",
+              "entry": "b6a295df-d3c8-3b07-b17b-7f187fa83035",
+              "of": "SUBCLASS",
+              "amount": 1,
+              "which": [],
+              "options": [],
+              "picked": []
+            }
+          ],
+          "load": { "carried": 14.27, "most": 60, "attuned": 0 }
+        },
+        "companions": []
+      }
+    },
+    {
+      "id": "tea",
+      "level": 5,
+      "classes": [
+        { "class": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6", "name": "Druida", "level": 5 }
+      ],
+      "whole": {
+        "version": 0,
+        "granted": 5,
+        "build": {
+          "species": "d3001bf7-2cdb-3364-9eec-60e0373a1e88",
+          "background": "e412d08b-f562-3fe6-a25f-743170873db0",
+          "scores": {
+            "CONSTITUTION": 14,
+            "CHARISMA": 13,
+            "WISDOM": 15,
+            "DEXTERITY": 12,
+            "STRENGTH": 8,
+            "INTELLIGENCE": 10
+          },
+          "levels": [
+            { "class": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6" },
+            { "class": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6" },
+            { "class": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6" },
+            { "class": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6" },
+            { "class": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6" }
+          ],
+          "picks": {
+            "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6/cantrips": [
+              "e1d13e04-5d5a-30e6-b052-1e17f0391067",
+              "18f6526e-c93c-3939-99c6-003a0bd2f88d",
+              "e081e5d8-58c6-3a65-9d6c-a29253238ec9"
+            ],
+            "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6/spells": [
+              "dd519d27-53cc-3bf9-a499-fdb64ff12fbd",
+              "04653091-2795-373b-97b5-0d019d760dde",
+              "92cf7141-1d82-3f96-85b5-330af9f30d4d",
+              "e86603d6-1d65-3b77-a0d8-901b7fcae6ce"
+            ],
+            "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6/skills": ["NATURE", "SURVIVAL"]
+          },
+          "things": [
+            {
+              "id": "44b425b5-960c-4e3e-8fc4-d054b9442da4",
+              "entry": "3e49539b-e01f-3ec5-89db-aa9d48c622b1",
+              "name": "Armadura de cuero",
+              "count": 1,
+              "inUse": true,
+              "attuned": false,
+              "bonus": 0
+            },
+            {
+              "id": "67895e96-bb3d-4c01-8f9a-7077f13d3ef2",
+              "entry": "32069b07-5b6b-3089-a0b7-d5875e56f572",
+              "name": "Escudo",
+              "count": 1,
+              "inUse": true,
+              "attuned": false,
+              "bonus": 0
+            },
+            {
+              "id": "74383135-0e29-4e59-95fb-03ea76ec62c2",
+              "entry": "dcc86e37-a65a-39db-886b-bc55f58c35f1",
+              "name": "Hoz",
+              "count": 1,
+              "inUse": true,
+              "attuned": false,
+              "bonus": 0
+            }
+          ],
+          "purse": { "copper": 0, "silver": 0, "electrum": 0, "gold": 9, "platinum": 0 },
+          "traits": [],
+          "adjustments": [],
+          "biography": {}
+        },
+        "play": {
+          "used": {},
+          "slots": {},
+          "pactSlots": 0,
+          "hitDice": {},
+          "deathSaves": { "successes": 0, "failures": 0 },
+          "inspired": false
+        },
+        "numbers": {
+          "level": 5,
+          "classes": [
+            { "class": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6", "name": "Druida", "level": 5 }
+          ],
+          "species": "Mediano",
+          "background": "Acólito",
+          "size": "SMALL",
+          "proficiency": { "total": 3, "shares": [{ "of": "BASE", "amount": 3 }] },
+          "abilities": [
+            {
+              "ability": "STRENGTH",
+              "score": { "total": 8, "shares": [{ "of": "BASE", "amount": 8 }] },
+              "modifier": -1,
+              "check": {
+                "bonus": {
+                  "total": -1,
+                  "shares": [{ "of": "ABILITY", "name": "STRENGTH", "amount": -1 }]
+                },
+                "edge": "NONE"
+              },
+              "save": {
+                "bonus": {
+                  "total": -1,
+                  "shares": [{ "of": "ABILITY", "name": "STRENGTH", "amount": -1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "ability": "DEXTERITY",
+              "score": { "total": 12, "shares": [{ "of": "BASE", "amount": 12 }] },
+              "modifier": 1,
+              "check": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "DEXTERITY", "amount": 1 }]
+                },
+                "edge": "NONE"
+              },
+              "save": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "DEXTERITY", "amount": 1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "ability": "CONSTITUTION",
+              "score": { "total": 14, "shares": [{ "of": "BASE", "amount": 14 }] },
+              "modifier": 2,
+              "check": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [{ "of": "ABILITY", "name": "CONSTITUTION", "amount": 2 }]
+                },
+                "edge": "NONE"
+              },
+              "save": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [{ "of": "ABILITY", "name": "CONSTITUTION", "amount": 2 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "ability": "INTELLIGENCE",
+              "score": { "total": 10, "shares": [{ "of": "BASE", "amount": 10 }] },
+              "modifier": 0,
+              "check": { "bonus": { "total": 0, "shares": [] }, "edge": "NONE" },
+              "save": {
+                "bonus": { "total": 3, "shares": [{ "of": "PROFICIENCY", "amount": 3 }] },
+                "grade": "PROFICIENT",
+                "edge": "NONE"
+              }
+            },
+            {
+              "ability": "WISDOM",
+              "score": { "total": 15, "shares": [{ "of": "BASE", "amount": 15 }] },
+              "modifier": 2,
+              "check": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [{ "of": "ABILITY", "name": "WISDOM", "amount": 2 }]
+                },
+                "edge": "NONE"
+              },
+              "save": {
+                "bonus": {
+                  "total": 5,
+                  "shares": [
+                    { "of": "ABILITY", "name": "WISDOM", "amount": 2 },
+                    { "of": "PROFICIENCY", "amount": 3 }
+                  ]
+                },
+                "grade": "PROFICIENT",
+                "edge": "NONE"
+              }
+            },
+            {
+              "ability": "CHARISMA",
+              "score": { "total": 13, "shares": [{ "of": "BASE", "amount": 13 }] },
+              "modifier": 1,
+              "check": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "CHARISMA", "amount": 1 }]
+                },
+                "edge": "NONE"
+              },
+              "save": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "CHARISMA", "amount": 1 }]
+                },
+                "edge": "NONE"
+              }
+            }
+          ],
+          "skills": [
+            {
+              "skill": "ACROBATICS",
+              "ability": "DEXTERITY",
+              "check": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "DEXTERITY", "amount": 1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "ANIMAL_HANDLING",
+              "ability": "WISDOM",
+              "check": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [{ "of": "ABILITY", "name": "WISDOM", "amount": 2 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "ARCANA",
+              "ability": "INTELLIGENCE",
+              "check": { "bonus": { "total": 0, "shares": [] }, "edge": "NONE" }
+            },
+            {
+              "skill": "ATHLETICS",
+              "ability": "STRENGTH",
+              "check": {
+                "bonus": {
+                  "total": -1,
+                  "shares": [{ "of": "ABILITY", "name": "STRENGTH", "amount": -1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "DECEPTION",
+              "ability": "CHARISMA",
+              "check": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "CHARISMA", "amount": 1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "HISTORY",
+              "ability": "INTELLIGENCE",
+              "check": { "bonus": { "total": 0, "shares": [] }, "edge": "NONE" }
+            },
+            {
+              "skill": "INSIGHT",
+              "ability": "WISDOM",
+              "check": {
+                "bonus": {
+                  "total": 5,
+                  "shares": [
+                    { "of": "ABILITY", "name": "WISDOM", "amount": 2 },
+                    { "of": "PROFICIENCY", "amount": 3 }
+                  ]
+                },
+                "grade": "PROFICIENT",
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "INTIMIDATION",
+              "ability": "CHARISMA",
+              "check": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "CHARISMA", "amount": 1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "INVESTIGATION",
+              "ability": "INTELLIGENCE",
+              "check": { "bonus": { "total": 0, "shares": [] }, "edge": "NONE" }
+            },
+            {
+              "skill": "MEDICINE",
+              "ability": "WISDOM",
+              "check": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [{ "of": "ABILITY", "name": "WISDOM", "amount": 2 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "NATURE",
+              "ability": "INTELLIGENCE",
+              "check": {
+                "bonus": { "total": 3, "shares": [{ "of": "PROFICIENCY", "amount": 3 }] },
+                "grade": "PROFICIENT",
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "PERCEPTION",
+              "ability": "WISDOM",
+              "check": {
+                "bonus": {
+                  "total": 2,
+                  "shares": [{ "of": "ABILITY", "name": "WISDOM", "amount": 2 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "PERFORMANCE",
+              "ability": "CHARISMA",
+              "check": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "CHARISMA", "amount": 1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "PERSUASION",
+              "ability": "CHARISMA",
+              "check": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "CHARISMA", "amount": 1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "RELIGION",
+              "ability": "INTELLIGENCE",
+              "check": {
+                "bonus": { "total": 3, "shares": [{ "of": "PROFICIENCY", "amount": 3 }] },
+                "grade": "PROFICIENT",
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "SLEIGHT_OF_HAND",
+              "ability": "DEXTERITY",
+              "check": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "DEXTERITY", "amount": 1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "STEALTH",
+              "ability": "DEXTERITY",
+              "check": {
+                "bonus": {
+                  "total": 1,
+                  "shares": [{ "of": "ABILITY", "name": "DEXTERITY", "amount": 1 }]
+                },
+                "edge": "NONE"
+              }
+            },
+            {
+              "skill": "SURVIVAL",
+              "ability": "WISDOM",
+              "check": {
+                "bonus": {
+                  "total": 5,
+                  "shares": [
+                    { "of": "ABILITY", "name": "WISDOM", "amount": 2 },
+                    { "of": "PROFICIENCY", "amount": 3 }
+                  ]
+                },
+                "grade": "PROFICIENT",
+                "edge": "NONE"
+              }
+            }
+          ],
+          "armorClass": {
+            "total": 14,
+            "shares": [
+              { "of": "THING", "name": "Armadura de cuero", "amount": 11 },
+              { "of": "ABILITY", "name": "DEXTERITY", "amount": 1 },
+              { "of": "THING", "name": "Escudo", "amount": 2 }
+            ]
+          },
+          "hitPoints": {
+            "total": 38,
+            "shares": [
+              { "of": "CLASS", "name": "Druida", "amount": 28 },
+              { "of": "ABILITY", "name": "CONSTITUTION", "amount": 10 }
+            ]
+          },
+          "hitDice": [{ "sides": 8, "count": 5 }],
+          "initiative": {
+            "bonus": {
+              "total": 1,
+              "shares": [{ "of": "ABILITY", "name": "DEXTERITY", "amount": 1 }]
+            },
+            "edge": "NONE"
+          },
+          "speed": { "total": 9, "shares": [{ "of": "BASE", "name": "Mediano", "amount": 9 }] },
+          "moves": [],
+          "passivePerception": {
+            "total": 12,
+            "shares": [
+              { "of": "BASE", "amount": 10 },
+              { "of": "ABILITY", "name": "WISDOM", "amount": 2 }
+            ]
+          },
+          "senses": [],
+          "defences": [],
+          "againstDeath": "NONE",
+          "training": {
+            "weapons": ["SIMPLE"],
+            "armor": ["LIGHT", "SHIELD"],
+            "tools": ["Suministros de calígrafo", "Útiles de herborista"],
+            "languages": ["Druídico"]
+          },
+          "times": 1,
+          "criticalFrom": 20,
+          "attacks": [
+            {
+              "key": "74383135-0e29-4e59-95fb-03ea76ec62c2",
+              "name": "Hoz",
+              "inUse": true,
+              "ranged": false,
+              "properties": ["LIGHT"],
+              "hit": {
+                "total": 2,
+                "shares": [
+                  { "of": "ABILITY", "name": "STRENGTH", "amount": -1 },
+                  { "of": "PROFICIENCY", "amount": 3 }
+                ]
+              },
+              "dice": "1d4",
+              "damage": {
+                "total": -1,
+                "shares": [{ "of": "ABILITY", "name": "STRENGTH", "amount": -1 }]
+              },
+              "type": "cortante"
+            },
+            {
+              "key": "hands",
+              "inUse": true,
+              "ranged": false,
+              "properties": [],
+              "hit": {
+                "total": 2,
+                "shares": [
+                  { "of": "ABILITY", "name": "STRENGTH", "amount": -1 },
+                  { "of": "PROFICIENCY", "amount": 3 }
+                ]
+              },
+              "dice": "1",
+              "damage": {
+                "total": -1,
+                "shares": [{ "of": "ABILITY", "name": "STRENGTH", "amount": -1 }]
+              },
+              "type": "contundente"
+            }
+          ],
+          "extras": [],
+          "resources": [
+            {
+              "key": "Forma salvaje",
+              "name": "Forma salvaje",
+              "most": 2,
+              "comeback": "LONG",
+              "shortly": 1,
+              "pool": false
+            },
+            {
+              "key": "Resurgimiento salvaje",
+              "name": "Resurgimiento salvaje",
+              "most": 1,
+              "comeback": "LONG",
+              "pool": false
+            }
+          ],
+          "casters": [
+            {
+              "key": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "name": "Druida",
+              "ability": "WISDOM",
+              "difficulty": {
+                "total": 13,
+                "shares": [
+                  { "of": "BASE", "amount": 8 },
+                  { "of": "ABILITY", "name": "WISDOM", "amount": 2 },
+                  { "of": "PROFICIENCY", "amount": 3 }
+                ]
+              },
+              "attack": {
+                "total": 5,
+                "shares": [
+                  { "of": "ABILITY", "name": "WISDOM", "amount": 2 },
+                  { "of": "PROFICIENCY", "amount": 3 }
+                ]
+              }
+            }
+          ],
+          "slots": [4, 3, 2],
+          "spells": [
+            {
+              "key": "18f6526e-c93c-3939-99c6-003a0bd2f88d@6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "entry": "18f6526e-c93c-3939-99c6-003a0bd2f88d",
+              "name": "Guía",
+              "level": 0,
+              "ritual": false,
+              "concentration": true,
+              "castingTime": "Acción",
+              "range": "Toque",
+              "from": "Druida",
+              "readiness": "CANTRIP",
+              "ability": "WISDOM",
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "e081e5d8-58c6-3a65-9d6c-a29253238ec9@6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "entry": "e081e5d8-58c6-3a65-9d6c-a29253238ec9",
+              "name": "Llama sagrada",
+              "level": 0,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción",
+              "range": "18 m",
+              "from": "Druida",
+              "readiness": "CANTRIP",
+              "ability": "WISDOM",
+              "save": "DEXTERITY",
+              "difficulty": 13,
+              "dice": [{ "formula": "2d8", "type": "radiante", "as": "DAMAGE" }],
+              "atWill": false
+            },
+            {
+              "key": "e1d13e04-5d5a-30e6-b052-1e17f0391067@6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "entry": "e1d13e04-5d5a-30e6-b052-1e17f0391067",
+              "name": "Shillelagh",
+              "level": 0,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción adicional",
+              "range": "Lanzador",
+              "from": "Druida",
+              "readiness": "CANTRIP",
+              "ability": "WISDOM",
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "dd519d27-53cc-3bf9-a499-fdb64ff12fbd@6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "entry": "dd519d27-53cc-3bf9-a499-fdb64ff12fbd",
+              "name": "Curar heridas",
+              "level": 1,
+              "ritual": false,
+              "concentration": false,
+              "castingTime": "Acción",
+              "range": "Toque",
+              "from": "Druida",
+              "readiness": "PREPARED",
+              "ability": "WISDOM",
+              "dice": [{ "formula": "2d8+2", "as": "HEAL" }],
+              "atWill": false
+            },
+            {
+              "key": "a2f60654-33eb-3044-b677-85f5d60294f4@6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "entry": "a2f60654-33eb-3044-b677-85f5d60294f4",
+              "name": "Encontrar familiar",
+              "level": 1,
+              "ritual": true,
+              "concentration": false,
+              "castingTime": "1 hora o un ritual",
+              "range": "3 m",
+              "from": "Druida",
+              "readiness": "ALWAYS",
+              "ability": "WISDOM",
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "04653091-2795-373b-97b5-0d019d760dde@6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "entry": "04653091-2795-373b-97b5-0d019d760dde",
+              "name": "Enmarañar",
+              "level": 1,
+              "ritual": false,
+              "concentration": true,
+              "castingTime": "Acción",
+              "range": "27 m",
+              "from": "Druida",
+              "readiness": "PREPARED",
+              "ability": "WISDOM",
+              "save": "STRENGTH",
+              "difficulty": 13,
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "ee901afd-0e9b-3df4-b4c6-c16e48433f4f@6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "entry": "ee901afd-0e9b-3df4-b4c6-c16e48433f4f",
+              "name": "Hablar con los animales",
+              "level": 1,
+              "ritual": true,
+              "concentration": false,
+              "castingTime": "Acción o ritual",
+              "range": "Lanzador",
+              "from": "Druida",
+              "readiness": "ALWAYS",
+              "ability": "WISDOM",
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "e86603d6-1d65-3b77-a0d8-901b7fcae6ce@6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "entry": "e86603d6-1d65-3b77-a0d8-901b7fcae6ce",
+              "name": "Pasar sin rastro",
+              "level": 2,
+              "ritual": false,
+              "concentration": true,
+              "castingTime": "Acción",
+              "range": "Lanzador",
+              "from": "Druida",
+              "readiness": "PREPARED",
+              "ability": "WISDOM",
+              "dice": [],
+              "atWill": false
+            },
+            {
+              "key": "92cf7141-1d82-3f96-85b5-330af9f30d4d@6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "entry": "92cf7141-1d82-3f96-85b5-330af9f30d4d",
+              "name": "Rayo de luna",
+              "level": 2,
+              "ritual": false,
+              "concentration": true,
+              "castingTime": "Acción",
+              "range": "36 m",
+              "from": "Druida",
+              "readiness": "PREPARED",
+              "ability": "WISDOM",
+              "save": "CONSTITUTION",
+              "difficulty": 13,
+              "dice": [{ "formula": "2d10", "type": "radiante", "as": "DAMAGE" }],
+              "atWill": false
+            }
+          ],
+          "features": [
+            {
+              "source": "Mediano",
+              "kind": "SPECIES",
+              "entry": "d3001bf7-2cdb-3364-9eec-60e0373a1e88",
+              "key": "agilidad-de-mediano",
+              "name": "Agilidad de mediano",
+              "level": 1
+            },
+            {
+              "source": "Mediano",
+              "kind": "SPECIES",
+              "entry": "d3001bf7-2cdb-3364-9eec-60e0373a1e88",
+              "key": "fortuna",
+              "name": "Fortuna",
+              "level": 1
+            },
+            {
+              "source": "Mediano",
+              "kind": "SPECIES",
+              "entry": "d3001bf7-2cdb-3364-9eec-60e0373a1e88",
+              "key": "sigiloso-por-naturaleza",
+              "name": "Sigiloso por naturaleza",
+              "level": 1
+            },
+            {
+              "source": "Mediano",
+              "kind": "SPECIES",
+              "entry": "d3001bf7-2cdb-3364-9eec-60e0373a1e88",
+              "key": "valiente",
+              "name": "Valiente",
+              "level": 1
+            },
+            {
+              "source": "Iniciado en la magia",
+              "kind": "FEAT",
+              "entry": "3e5f1354-45ea-3b08-b0af-95d1ad179c26",
+              "name": "Iniciado en la magia",
+              "level": 1
+            },
+            {
+              "source": "Druida",
+              "kind": "CLASS",
+              "entry": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "key": "druidico",
+              "name": "Druídico",
+              "level": 1
+            },
+            {
+              "source": "Druida",
+              "kind": "CLASS",
+              "entry": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "key": "lanzamiento-de-conjuros",
+              "name": "Lanzamiento de conjuros",
+              "level": 1
+            },
+            {
+              "source": "Druida",
+              "kind": "CLASS",
+              "entry": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "key": "orden-primigenia",
+              "name": "Orden primigenia",
+              "level": 1
+            },
+            {
+              "source": "Druida",
+              "kind": "CLASS",
+              "entry": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "key": "companero-salvaje",
+              "name": "Compañero salvaje",
+              "level": 2
+            },
+            {
+              "source": "Druida",
+              "kind": "CLASS",
+              "entry": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "key": "forma-salvaje",
+              "name": "Forma salvaje",
+              "level": 2
+            },
+            {
+              "source": "Druida",
+              "kind": "CLASS",
+              "entry": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "key": "mejora-de-caracteristica",
+              "name": "Mejora de característica",
+              "level": 4
+            },
+            {
+              "source": "Druida",
+              "kind": "CLASS",
+              "entry": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "key": "resurgimiento-salvaje",
+              "name": "Resurgimiento salvaje",
+              "level": 5
+            }
+          ],
+          "decisions": [
+            {
+              "path": "character/languages",
+              "source": "Mediano",
+              "kind": "SPECIES",
+              "entry": "d3001bf7-2cdb-3364-9eec-60e0373a1e88",
+              "of": "LANGUAGE",
+              "amount": 2,
+              "which": [],
+              "options": [],
+              "picked": []
+            },
+            {
+              "path": "e412d08b-f562-3fe6-a25f-743170873db0/abilities",
+              "source": "Acólito",
+              "kind": "BACKGROUND",
+              "entry": "e412d08b-f562-3fe6-a25f-743170873db0",
+              "of": "INCREASE",
+              "amount": 3,
+              "which": ["INTELLIGENCE", "WISDOM", "CHARISMA"],
+              "most": 20,
+              "options": [],
+              "picked": []
+            },
+            {
+              "path": "e412d08b-f562-3fe6-a25f-743170873db0/feat/3e5f1354-45ea-3b08-b0af-95d1ad179c26/lista/clerigo/trucos",
+              "source": "Iniciado en la magia",
+              "kind": "FEAT",
+              "entry": "3e5f1354-45ea-3b08-b0af-95d1ad179c26",
+              "trait": "Clérigo",
+              "of": "SPELL",
+              "amount": 2,
+              "which": [],
+              "spells": { "lists": ["CLERIC"], "from": 0, "to": 0, "ritual": false },
+              "options": [],
+              "picked": []
+            },
+            {
+              "path": "e412d08b-f562-3fe6-a25f-743170873db0/feat/3e5f1354-45ea-3b08-b0af-95d1ad179c26/lista/clerigo/conjuro",
+              "source": "Iniciado en la magia",
+              "kind": "FEAT",
+              "entry": "3e5f1354-45ea-3b08-b0af-95d1ad179c26",
+              "trait": "Clérigo",
+              "of": "SPELL",
+              "amount": 1,
+              "which": [],
+              "spells": { "lists": ["CLERIC"], "from": 1, "to": 1, "ritual": false },
+              "options": [],
+              "picked": []
+            },
+            {
+              "path": "e412d08b-f562-3fe6-a25f-743170873db0/feat/3e5f1354-45ea-3b08-b0af-95d1ad179c26/aptitud",
+              "source": "Iniciado en la magia",
+              "kind": "FEAT",
+              "entry": "3e5f1354-45ea-3b08-b0af-95d1ad179c26",
+              "trait": "Iniciado en la magia",
+              "of": "ABILITY",
+              "amount": 1,
+              "which": ["INTELLIGENCE", "WISDOM", "CHARISMA"],
+              "options": [],
+              "picked": []
+            },
+            {
+              "path": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6/skills",
+              "source": "Druida",
+              "kind": "CLASS",
+              "entry": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "of": "SKILL",
+              "amount": 2,
+              "which": [
+                "ARCANA",
+                "MEDICINE",
+                "NATURE",
+                "PERCEPTION",
+                "INSIGHT",
+                "RELIGION",
+                "SURVIVAL",
+                "ANIMAL_HANDLING"
+              ],
+              "options": [],
+              "picked": ["NATURE", "SURVIVAL"]
+            },
+            {
+              "path": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6/orden-primigenia/eleccion",
+              "source": "Druida",
+              "kind": "CLASS",
+              "entry": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "trait": "Orden primigenia",
+              "of": "OPTION",
+              "amount": 1,
+              "which": [],
+              "options": [
+                { "key": "guardian", "name": "Guardián" },
+                { "key": "naturalista", "name": "Naturalista" }
+              ],
+              "picked": []
+            },
+            {
+              "path": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6/forma-salvaje/formas",
+              "source": "Druida",
+              "kind": "CLASS",
+              "entry": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "trait": "Forma salvaje",
+              "of": "BEAST",
+              "amount": 6,
+              "which": [],
+              "upTo": 0.5,
+              "options": [],
+              "picked": []
+            },
+            {
+              "path": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6/mejora-de-caracteristica/eleccion",
+              "source": "Druida",
+              "kind": "CLASS",
+              "entry": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "trait": "Mejora de característica",
+              "of": "FEAT",
+              "amount": 1,
+              "which": [],
+              "category": "GENERAL",
+              "options": [],
+              "picked": []
+            },
+            {
+              "path": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6/cantrips",
+              "source": "Druida",
+              "kind": "CLASS",
+              "entry": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "of": "SPELL",
+              "amount": 3,
+              "which": [],
+              "spells": { "lists": ["DRUID"], "from": 0, "to": 0, "ritual": false },
+              "options": [],
+              "picked": [
+                "e1d13e04-5d5a-30e6-b052-1e17f0391067",
+                "18f6526e-c93c-3939-99c6-003a0bd2f88d",
+                "e081e5d8-58c6-3a65-9d6c-a29253238ec9"
+              ]
+            },
+            {
+              "path": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6/spells",
+              "source": "Druida",
+              "kind": "CLASS",
+              "entry": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "of": "SPELL",
+              "amount": 9,
+              "which": [],
+              "spells": { "lists": ["DRUID"], "from": 1, "to": 3, "ritual": false },
+              "options": [],
+              "picked": [
+                "dd519d27-53cc-3bf9-a499-fdb64ff12fbd",
+                "04653091-2795-373b-97b5-0d019d760dde",
+                "92cf7141-1d82-3f96-85b5-330af9f30d4d",
+                "e86603d6-1d65-3b77-a0d8-901b7fcae6ce"
+              ]
+            },
+            {
+              "path": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6/subclass",
+              "source": "Druida",
+              "kind": "CLASS",
+              "entry": "6215ca2a-97d5-3cdf-b9d9-a2091085eaf6",
+              "of": "SUBCLASS",
+              "amount": 1,
+              "which": [],
+              "options": [],
+              "picked": []
+            }
+          ],
+          "load": { "carried": 9.09, "most": 60, "attuned": 0 },
+          "shapeshifting": { "resource": "Forma salvaje", "upTo": 0.5, "known": [] }
+        },
+        "companions": []
+      }
+    }
+  ],
+  "characters": [
+    {
+      "id": "lia",
+      "name": "Lía",
+      "emblem": { "drawing": "spell-book", "enamel": "SKY" },
+      "size": 1,
+      "owner": "lucia",
+      "health": { "type": "NUMBERS", "max": 32, "current": 32, "temporary": 0 },
+      "fallen": false,
+      "hasSheet": true,
+      "states": [],
+      "sheet": {
+        "version": 0,
+        "armorClass": 12,
+        "initiativeBonus": 2,
+        "speed": "9 m",
+        "secrets": { "notes": "" }
+      }
+    },
+    {
+      "id": "aldric",
+      "name": "Sir Aldric",
+      "emblem": { "drawing": "winged-sword", "enamel": "RED" },
+      "size": 1,
+      "owner": "jon",
+      "health": { "type": "NUMBERS", "max": 44, "current": 44, "temporary": 0 },
+      "fallen": false,
+      "hasSheet": true,
+      "states": [],
+      "sheet": {
+        "version": 0,
+        "armorClass": 19,
+        "initiativeBonus": 3,
+        "speed": "9 m",
+        "secrets": { "notes": "" }
+      }
+    },
+    {
+      "id": "tea",
+      "name": "Téa",
+      "emblem": { "drawing": "oak-leaf", "enamel": "GREEN" },
+      "size": 1,
+      "health": { "type": "NUMBERS", "max": 38, "current": 38, "temporary": 0 },
+      "fallen": false,
+      "hasSheet": true,
+      "states": [],
+      "sheet": {
+        "version": 0,
+        "armorClass": 14,
+        "initiativeBonus": 1,
+        "speed": "9 m",
+        "secrets": { "notes": "" }
+      }
+    }
+  ]
+}

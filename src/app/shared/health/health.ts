@@ -1,4 +1,4 @@
-import { CreatureView, HealthShown, Wounds } from '../../../core/api/models';
+import { CreatureView, HealthShown, Wounds } from '../../core/api/models';
 
 const WOUNDS: Record<Wounds, string> = {
   UNHURT: 'Ileso',

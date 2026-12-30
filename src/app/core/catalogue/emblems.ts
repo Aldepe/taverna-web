@@ -61,12 +61,23 @@ interface Entry {
   equipment?: { category: EquipmentCategory };
   magicItem?: { category: MagicItemCategory };
   rule?: { family: RuleFamily };
+  heroClass?: { emblem: EmblemView };
+  species?: { emblem: EmblemView };
+  background?: { emblem: EmblemView };
+  feat?: { emblem: EmblemView };
+  subclass?: object;
 }
 
+/** A subclass has the one of its class, for whoever knows which one it is. */
+const SUBCLASS: EmblemView = { drawing: 'laurel-crown', enamel: 'WINE' };
+
 /** What an entry has on its medal. A monster has its own, and the others have the one of their kind. */
-export function emblemOf({ monster, spell, equipment, magicItem, rule }: Entry): EmblemView {
+export function emblemOf(entry: Entry): EmblemView {
+  const { monster, spell, equipment, magicItem, rule } = entry;
+  const option = entry.heroClass ?? entry.species ?? entry.background ?? entry.feat;
   return (
-    monster?.emblem ??
+    (monster ?? option)?.emblem ??
+    (entry.subclass && SUBCLASS) ??
     (spell && SCHOOLS[spell.school]) ??
     (equipment && EQUIPMENT[equipment.category]) ??
     (magicItem && MAGIC_ITEMS[magicItem.category]) ??

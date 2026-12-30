@@ -1,7 +1,15 @@
-import { Component, computed, effect, inject, linkedSignal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  linkedSignal,
+  output,
+  untracked,
+} from '@angular/core';
 import { FeatureView, PowerView, TokenView } from '../../../core/api/models';
 import { Catalogue } from '../../../core/catalogue/catalogue';
-import { deedOf, isADeed } from '../../../core/catalogue/deeds';
+import { Deed, deedOf, isADeed } from '../../../core/catalogue/deeds';
 import {
   descriptionOf,
   DETAILS,
@@ -11,25 +19,38 @@ import {
   signed,
   usesOf,
 } from '../../../core/catalogue/words';
+import { Heroes } from '../../../core/heroes/heroes';
+import { abilityCalled } from '../../../core/heroes/words';
 import { Challenge } from '../../../shared/catalogue/challenge';
 import { RulesText } from '../../../shared/catalogue/rules-text';
-import { Scores } from '../../../shared/catalogue/scores';
+import { Rolled, Scores } from '../../../shared/catalogue/scores';
 import { Portrait } from '../../../shared/codex/portrait';
-import { Combat } from '../combat/combat';
-import { CONDITIONS } from '../creature/conditions';
+import { Trying } from '../../../shared/hero/trying';
+import { Blow, Combat } from '../combat/combat';
+import { CONDITIONS } from '../../../shared/health/conditions';
 import { Creatures } from '../creature/creatures';
-import { healthOf, partOf } from '../creature/health';
-import { Life } from '../creature/life';
-import { Seal } from '../creature/seal';
-import { Strike } from '../creature/strike';
+import { MonsterDice } from '../creature/monster-dice';
+import { healthOf, partOf } from '../../../shared/health/health';
+import { Life } from '../../../shared/health/life';
+import { Seal } from '../../../shared/health/seal';
+import { Strike } from '../../../shared/health/strike';
 import { Table } from '../table';
 import { Tools } from '../tools';
+import { Aiming } from './aiming';
+import { DeedChips } from './deed-chips';
+import { HeroMargin } from './hero-margin';
 import { Medals } from './medals';
-import { Uses } from './uses';
+import { Boxes } from '../../../shared/hero/boxes';
 
 /** Something that is counted, and its place in the list of the server. */
 interface Counted extends PowerView {
   index: number;
+}
+
+/** Something that it can do, with its numbers apart. */
+interface Doing {
+  feature: FeatureView;
+  deed: Deed;
 }
 
 /** What is needed in a hurry goes first. */
@@ -43,12 +64,15 @@ const ORDER: readonly Section[] = [
 const NAMES = new Map(SECTIONS);
 
 /**
- * The sheet of the monster that plays, or of the one that the DM has touched. It changes by itself with the turn. What
- * it can only do a few times is counted here.
+ * The sheet of whoever plays, or of the one that the DM has touched. It changes by itself with the turn. What a monster
+ * can only do a few times is counted here, and touching one of its numbers rolls it.
  */
 @Component({
   selector: 'app-fighting',
-  imports: [Challenge, Life, Medals, Portrait, RulesText, Scores, Seal, Strike, Uses],
+  imports: [
+    ...[Aiming, Boxes, Challenge, DeedChips, HeroMargin, Life, Medals, Portrait, RulesText],
+    ...[Scores, Seal, Strike],
+  ],
   templateUrl: './fighting.html',
   styleUrl: './fighting.scss',
 })
@@ -58,6 +82,11 @@ export class Fighting {
   protected readonly creatures = inject(Creatures);
   private readonly tools = inject(Tools);
   private readonly catalogue = inject(Catalogue);
+  private readonly heroes = inject(Heroes);
+  private readonly dice = inject(MonsterDice);
+  private readonly trying = inject(Trying);
+  /** Several have to resist something that is not in any roll. */
+  readonly saves = output<Blow>();
 
   protected readonly signed = signed;
   protected readonly usesOf = usesOf;
@@ -70,7 +99,7 @@ export class Fighting {
       : [...this.table.tokens().values()].sort((one, other) =>
           one.creature.name.localeCompare(other.creature.name, 'es', { numeric: true }),
         );
-    return tokens.filter((token) => !!natureOf(token));
+    return tokens.filter((token) => this.hasSheet(token));
   });
 
   /** Whoever begins to play, or whoever the DM touches: the last thing that has happened. */
@@ -82,14 +111,16 @@ export class Fighting {
     computation: ({ playing, touched }, before) => {
       const isTouch = touched !== before?.source.touched;
       const next = isTouch ? touched : playing !== before?.source.playing ? playing : undefined;
-      const has = untracked(() => natureOf(this.table.tokens().get(next ?? '')));
+      const has = untracked(() => this.hasSheet(this.table.tokens().get(next ?? '')));
       return has ? next : before?.value;
     },
   });
   protected readonly token = computed(() => {
     const token = this.table.tokens().get(this.chosen() ?? '');
-    return token && natureOf(token) ? token : this.all()[0];
+    return token && this.hasSheet(token) ? token : this.all()[0];
   });
+  /** If it is a character, their sheet is another one. */
+  protected readonly hero = computed(() => this.heroes.whole(this.token()?.creature.id ?? ''));
   private readonly nature = computed(() => natureOf(this.token()));
   protected readonly monster = computed(
     () => this.catalogue.entry(this.nature()?.monster ?? '')?.monster,
@@ -144,6 +175,30 @@ export class Fighting {
 
   constructor() {
     effect(() => this.catalogue.bring(this.nature()?.monster));
+  }
+
+  private hasSheet(token?: TokenView): boolean {
+    return !!token && (!!natureOf(token) || !!this.heroes.whole(token.creature.id));
+  }
+
+  protected attack({ feature, deed }: Doing): void {
+    void this.trying.to(this.dice.attack(this.token(), feature.name, deed));
+  }
+
+  protected hurt({ feature, deed }: Doing): void {
+    void this.trying.to(this.dice.hurt(this.token(), feature.name, deed));
+  }
+
+  protected check({ kind, key, bonus }: Rolled): void {
+    void this.trying.to(this.dice.check(this.token(), kind, key, bonus));
+  }
+
+  /** Whatever hurts is rolled first, and then they resist it. The rest is only resisted. */
+  protected resist({ feature, deed: { save } }: Doing): void {
+    const key = save && abilityCalled(save.ability);
+    if (key) {
+      this.saves.emit({ label: feature.name, save: { key, difficulty: save.dc } });
+    }
   }
 
   /** Its reaction and its legendary actions are counted for all of them together. */

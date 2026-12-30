@@ -1,5 +1,6 @@
 import { expect, Page } from '@playwright/test';
 import { entryOf } from '../src/testing/pretend-catalogue';
+import { ALDRIC, LIA, TEA } from '../src/testing/pretend-party';
 import { everybody, piece, PretendStory } from '../src/testing/pretend-story';
 import { connect, PretendCable } from './pretend-live';
 import { Answers, campaign, nerea, pretend } from './pretend-taverna';
@@ -116,6 +117,16 @@ export interface OpenCampaign {
   live: PretendCable;
 }
 
+/** The same campaign, when everybody has their character: Jon plays with Sir Aldric and Oier with Lía. */
+export function withHeroes(story: PretendStory): PretendStory {
+  story.party.with(ALDRIC, jon.id).with(LIA, people[2].account).with(TEA);
+  story.party.evenings = [
+    { account: jon.id, rolls: 14, twenties: 2, ones: 1, average: 11.4 },
+    { account: nerea.id, rolls: 1, twenties: 0, ones: 0, average: 7 },
+  ];
+  return story;
+}
+
 /** Opens a page of the campaign, as its DM unless the test says otherwise. */
 export async function openCampaign(
   page: Page,
@@ -137,6 +148,7 @@ export async function openCampaign(
       ...{ tokens: [], drawings: [], stamp: 1 },
     },
     [`GET ${here}/token-images`]: [{ id: '3', name: 'Dragón' }],
+    'GET /account/dice': { enamel: 'RED' },
     [`GET ${here}/secrets`]: [
       {
         id: 'dead',

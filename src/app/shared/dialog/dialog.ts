@@ -36,7 +36,7 @@ let dialogs = 0;
     }
 
     dialog {
-      width: min(34rem, calc(100vw - 2rem));
+      width: min(var(--dialog, 34rem), calc(100vw - 2rem));
       max-height: calc(100dvh - 2rem);
       color: inherit;
       overflow: auto;

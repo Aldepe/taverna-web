@@ -1,10 +1,10 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { TokenView } from '../../../core/api/models';
+import { Rolling } from '../../../core/dice/rolling';
+import { Heroes } from '../../../core/heroes/heroes';
 import { Icon } from '../../../shared/codex/icon';
+import { Trying } from '../../../shared/hero/trying';
 import { Combat } from './combat';
-
-/** How long the die rolls, in milliseconds. */
-const ROLLING = 700;
 
 /** A combat begins, and this person has not said yet what they have rolled. */
 @Component({
@@ -70,7 +70,7 @@ const ROLLING = 700;
     }
 
     .rolling {
-      animation: roll 0.7s cubic-bezier(0.3, 0, 0.3, 1);
+      animation: roll 0.7s infinite cubic-bezier(0.3, 0, 0.3, 1);
     }
 
     .plain {
@@ -113,6 +113,9 @@ const ROLLING = 700;
 })
 export class Initiative {
   private readonly combat = inject(Combat);
+  private readonly heroes = inject(Heroes);
+  private readonly dice = inject(Rolling);
+  private readonly trying = inject(Trying);
   readonly token = input.required<TokenView>();
   protected readonly rolling = signal(false);
 
@@ -123,10 +126,16 @@ export class Initiative {
     }
   }
 
+  /** Whoever has a sheet rolls with it, because some of them have advantage. */
   protected async roll(): Promise<void> {
+    const { id, creature } = this.token();
     this.rolling.set(true);
-    await new Promise((stopped) => setTimeout(stopped, ROLLING));
-    await this.combat.roll(this.token().id);
+    if (this.heroes.whole(creature.id)) {
+      const roll = { kind: 'INITIATIVE', key: '' } as const;
+      await this.trying.to(this.dice.roll(creature.id, roll, 'Iniciativa'));
+    } else {
+      await this.combat.roll(id);
+    }
     this.rolling.set(false);
   }
 }

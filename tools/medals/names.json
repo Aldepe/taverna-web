@@ -278,5 +278,25 @@
     "wolf-trap",
     "magic-swirl",
     "two-coins"
+  ],
+  "heroes": [
+    "bad-gnome",
+    "barefoot",
+    "battle-axe",
+    "cloak-dagger",
+    "dwarf-face",
+    "fist",
+    "footprint",
+    "holy-symbol",
+    "horned-skull",
+    "laurel-crown",
+    "lyre",
+    "person",
+    "pocket-bow",
+    "prayer",
+    "quill-ink",
+    "robber-mask",
+    "spell-book",
+    "warlock-eye"
   ]
 }

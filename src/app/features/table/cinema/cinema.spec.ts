@@ -217,8 +217,10 @@ describe('the script', () => {
   it('is only for the DM', async () => {
     const web = await sit('jon', (story) => story.present('door'));
 
+    await web.press('Margen');
     expect(web.find('app-script')).toBeNull();
-    expect(web.has('Margen')).toBe(false);
+    expect(web.has('Tiradas')).toBe(true);
+    expect(web.has('Guion')).toBe(false);
   });
 
   it('begins at the next scene of the session, and nobody knows where the DM is', async () => {
