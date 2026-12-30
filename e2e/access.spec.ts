@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectForEveryone } from './for-everyone';
 import { nerea, pretend, Refusal } from './pretend-taverna';
 
 test('somebody signs in and comes back to the page they wanted', async ({ page }) => {
@@ -25,7 +26,7 @@ test('somebody signs in and comes back to the page they wanted', async ({ page }
 });
 
 test('the first person of all opens the first account', async ({ page }) => {
-  await pretend(page, { 'GET /session': { firstAccount: true }, 'POST /sign-ups': null });
+  await pretend(page, { 'GET /session': { firstAccount: true }, 'POST /sign-ups': {} });
   await page.goto('/');
 
   await expect(page.getByRole('heading', { name: 'La primera cuenta' })).toBeVisible();
@@ -33,6 +34,29 @@ test('the first person of all opens the first account', async ({ page }) => {
   await page.getByRole('button', { name: 'Enviarme el enlace' }).click();
 
   await expect(page.getByRole('status')).toContainText('Hemos escrito a nerea@example.com');
+});
+
+test('without a mail account, nobody waits for any message', async ({ page }) => {
+  await pretend(page, {
+    'GET /session': { firstAccount: true, sendsMail: false },
+    'POST /sign-ups': { secret: 'secreto' },
+    'POST /email-links/check': { purpose: 'CREATE_ACCOUNT', email: nerea.email },
+    'POST /accounts': nerea,
+    'GET /campaigns': [],
+  });
+  await page.goto('/contrasena');
+  await expect(page.getByText('recover.bat')).toBeVisible();
+  await expectForEveryone(page);
+
+  await page.goto('/');
+  await page.getByLabel('Correo electrónico').fill(nerea.email);
+  await page.getByRole('button', { name: 'Seguir' }).click();
+  await page.getByLabel('Tu nombre').fill('Nerea');
+  await expectForEveryone(page);
+  await page.getByLabel('Contraseña', { exact: true }).fill('un mimic en el desván');
+  await page.getByRole('button', { name: 'Crear la cuenta' }).click();
+
+  await expect(page).toHaveURL('/campanas');
 });
 
 test('the link of a message works in a browser that has never been here', async ({ page }) => {

@@ -91,6 +91,38 @@ describe('a new account', () => {
     expect(web.has('Crear la cuenta')).toBe(false);
   });
 
+  describe('when Taverna does not send messages', () => {
+    const withoutMail = (firstAccount: boolean) =>
+      server()
+        .on('GET /api/v1/session', { firstAccount, sendsMail: false })
+        .on('POST /api/v1/invitations/preview', { campaign: 'La sombra del faro', dm: 'Nerea' })
+        .on('POST /api/v1/sign-ups', { secret: 'secreto' });
+
+    it.each([
+      [true, '/cuenta-nueva', '/cuenta-nueva#secreto'],
+      [false, '/unirse#invitacion', '/cuenta-nueva#secreto.invitacion'],
+    ])('goes on at once (the first one: %s)', async (first, from, to) => {
+      const web = await open(withoutMail(first), from);
+      expect(web.text()).not.toContain('te mandamos un enlace');
+      web.write('Correo electrónico', lucia.email);
+
+      await web.press('Seguir');
+
+      expect(web.address()).toBe(to);
+      expect(web.has('Crear la cuenta')).toBe(true);
+    });
+
+    it('says that the address already has an account', async () => {
+      const taken = withoutMail(true).on('POST /api/v1/sign-ups', refuses(409, 'EMAIL_TAKEN'));
+      const web = await open(taken, '/cuenta-nueva');
+      web.write('Correo electrónico', lucia.email);
+
+      await web.press('Seguir');
+
+      expect(web.text()).toContain('Ya hay una cuenta con este correo.');
+    });
+  });
+
   it('needs an invitation, except the first one', async () => {
     const web = await open(server(), '/cuenta-nueva');
 
@@ -113,6 +145,16 @@ describe('a lost password', () => {
     expect(pretend.received('POST /api/v1/password-resets')).toEqual([
       { email: 'lucia@example.com' },
     ]);
+  });
+
+  it('is a matter for whoever has the PC when Taverna does not send messages', async () => {
+    const pretend = new PretendServer().on('GET /api/v1/session', {
+      ...{ firstAccount: false, sendsMail: false },
+    });
+    const web = await open(pretend, '/contrasena');
+
+    expect(web.text()).toContain('recover.bat');
+    expect(web.has('Enviarme el enlace')).toBe(false);
   });
 
   it('is changed with the link, and then one signs in as always', async () => {

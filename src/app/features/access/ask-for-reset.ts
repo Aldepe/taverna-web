@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { email, FormField, FormRoot, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { WORDS } from '../../core/problems/problems';
+import { Session } from '../../core/session/session';
 import { Access } from '../../shared/access/access';
 import { LookAtYourMail } from '../../shared/access/look-at-your-mail';
 import { FormProblem } from '../../shared/forms/form-problem';
@@ -14,7 +15,12 @@ import { TextField } from '../../shared/forms/text-field';
   host: { class: 'flow' },
   template: `
     <h1>Recuperar la contraseña</h1>
-    @if (sentTo(); as address) {
+    @if (!sendsMail()) {
+      <p>
+        Esta Taverna no envía correos. Pide a quien la tiene en su PC un enlace para poner otra: lo
+        saca abriendo <b>recover.bat</b>.
+      </p>
+    } @else if (sentTo(); as address) {
       <!-- The server does not say whether the account exists, so neither do we. -->
       <app-look-at-your-mail (again)="sentTo.set('')">
         Si hay una cuenta con el correo <strong>{{ address }}</strong>, le hemos mandado un enlace
@@ -38,6 +44,7 @@ import { TextField } from '../../shared/forms/text-field';
 })
 export class AskForReset {
   private readonly access = inject(Access);
+  protected readonly sendsMail = inject(Session).sendsMail;
   protected readonly sentTo = signal('');
 
   protected readonly form = sendingForm(

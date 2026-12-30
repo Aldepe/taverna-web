@@ -12,8 +12,12 @@ import { RequestLink } from '../../shared/access/request-link';
     @if (firstAccount()) {
       <h1>La primera cuenta</h1>
       <p>
-        Aquí todavía no ha entrado nadie. Escribe tu correo y te mandamos un enlace para poner tu
-        nombre y tu contraseña.
+        Aquí todavía no ha entrado nadie.
+        @if (sendsMail()) {
+          Escribe tu correo y te mandamos un enlace para poner tu nombre y tu contraseña.
+        } @else {
+          Escribe tu correo, que es con lo que entrarás. Después, tu nombre y tu contraseña.
+        }
       </p>
       <app-request-link />
     } @else {
@@ -24,5 +28,7 @@ import { RequestLink } from '../../shared/access/request-link';
   `,
 })
 export class AskForLink {
-  protected readonly firstAccount = inject(Session).firstAccount;
+  private readonly session = inject(Session);
+  protected readonly firstAccount = this.session.firstAccount;
+  protected readonly sendsMail = this.session.sendsMail;
 }
