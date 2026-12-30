@@ -11,6 +11,8 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   forbidOnly: !!process.env['CI'],
+  // The longest ones look at the whole page four times, and the PC may be busy with something else.
+  timeout: 60_000,
   // The machines of the CI have no graphics card, and there the processor draws the map.
   expect: { timeout: process.env['CI'] ? 20_000 : 5_000 },
   reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',

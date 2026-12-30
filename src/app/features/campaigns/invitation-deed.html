@@ -14,10 +14,11 @@
         <button type="button" (click)="copy()">{{ copied() ? 'Copiado' : 'Copiar' }}</button>
       </div>
       <span class="spoken" role="status">{{ copied() ? 'Enlace copiado.' : '' }}</span>
-      @if (onlyHere()) {
+      @if (reach() !== 'anywhere') {
         <p class="warning">
-          Este enlace solo se abre en este PC. Para que entren otros dispositivos, permite la red
-          local en los ajustes de Taverna y copia el enlace otra vez.
+          Este enlace solo se abre {{ reach() === 'pc' ? 'en este PC' : 'en la red de tu casa' }}.
+          Para jugar por internet, abre <b>internet.bat</b> en la carpeta de Taverna y copia el
+          enlace otra vez.
         </p>
       }
       <div class="about">

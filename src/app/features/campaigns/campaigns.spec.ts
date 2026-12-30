@@ -103,8 +103,12 @@ describe('the players of a campaign', () => {
     expect(web.text()).toContain('Usada 1 de 5 veces.');
   });
 
-  it('warns about a link that only works in this PC', async () => {
-    const link = 'http://localhost:8100/unirse#secreto';
+  it.each([
+    ['http://localhost:8100', 'Este enlace solo se abre en este PC.'],
+    ['http://192.168.1.20:8100', 'Este enlace solo se abre en la red de tu casa.'],
+    ['https://taverna.example.ts.net', ''],
+  ])('says how far %s gets', async (address, warning) => {
+    const link = `${address}/unirse#secreto`;
     const web = await open(
       signedIn().on('GET /api/v1/campaigns/7', {
         ...campaign,
@@ -113,7 +117,8 @@ describe('the players of a campaign', () => {
       '/campanas/7/jugadores',
     );
 
-    expect(web.text()).toContain('Este enlace solo se abre en este PC.');
+    expect(web.text().includes('Para jugar por internet')).toBe(!!warning);
+    expect(web.text()).toContain(warning);
   });
 });
 

@@ -7,6 +7,13 @@ import { FormProblem } from '../../shared/forms/form-problem';
 import { sendingForm } from '../../shared/forms/sending-form';
 import { OpenCampaign } from './open-campaign';
 
+const THIS_PC = /^https?:\/\/(localhost|127\.|\[::1\])/;
+/** The addresses that every home network uses, and that mean another thing in each of them. */
+const THIS_HOUSE = /^https?:\/\/(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/;
+
+const reachOf = (link: string) =>
+  THIS_PC.test(link) ? 'pc' : THIS_HOUSE.test(link) ? 'house' : 'anywhere';
+
 /** The link that the DM sends to the players. There is only one for each campaign. */
 @Component({
   selector: 'app-invitation-deed',
@@ -22,10 +29,8 @@ export class InvitationDeed {
 
   protected readonly copied = signal(false);
   protected readonly problem = signal('');
-  /** Such a link opens the PC of whoever taps on it, and not this one. */
-  protected readonly onlyHere = computed(() =>
-    /^https?:\/\/(localhost|127\.|\[::1\])/.test(this.invitation()?.link ?? ''),
-  );
+  /** Some links do not take anybody here from their house, and whoever sends them should know. */
+  protected readonly reach = computed(() => reachOf(this.invitation()?.link ?? ''));
 
   protected readonly people = Array.from({ length: 20 }, (_, index) => index + 1);
   protected readonly days = [1, 3, 7, 14, 30];
