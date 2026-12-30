@@ -8,6 +8,7 @@ import { GUIDE } from '../../shared/catalogue/guide';
 import { Asked } from '../../shared/dice/asked';
 import { ByHand } from '../../shared/dice/by-hand';
 import { DiceOverlay } from '../../shared/dice/dice-overlay';
+import { GiftNotice } from '../../shared/hero/gift-notice';
 import { SAY, Trying } from '../../shared/hero/trying';
 import { Heading } from './around/heading';
 import { People } from './around/people';
@@ -64,7 +65,7 @@ const ROOMY = '(min-width: 64rem) and (min-height: 36rem)';
     ...[InkPanel, EraserPanel, BagPanel, MapsPanel, GridPanel, CreatureSheet],
     ...[Frieze, YourTurn, CombatPanel, SeveralPanel],
     ...[Cinema, HeldUp, Margin, BringEncounter],
-    ...[Asked, ByHand, DiceOverlay],
+    ...[Asked, ByHand, DiceOverlay, GiftNotice],
   ],
   templateUrl: './table-page.html',
   styleUrl: './table-page.scss',

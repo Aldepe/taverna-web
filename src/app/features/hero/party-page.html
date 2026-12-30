@@ -1,0 +1,147 @@
+<header>
+  <h1>El grupo</h1>
+  @if (story.dm()) {
+    <div class="level" role="group" aria-label="El nivel del grupo">
+      <button
+        type="button"
+        class="small"
+        aria-label="Un nivel menos"
+        [disabled]="heroes.level() <= 1"
+        (click)="grant(heroes.level() - 1)"
+      >
+        −
+      </button>
+      <p>
+        Nivel <strong>{{ heroes.level() }}</strong>
+      </p>
+      <button
+        type="button"
+        class="small"
+        [disabled]="heroes.level() >= highest"
+        (click)="grant(heroes.level() + 1)"
+      >
+        Subirlos al {{ heroes.level() + 1 }}
+      </button>
+    </div>
+  }
+</header>
+
+@if (all().length) {
+  <ul class="party">
+    @for (it of all(); track it.id) {
+      <li>
+        <div class="who">
+          <app-portrait [of]="it.creature" />
+          <div>
+            <h2>
+              @if (it.whole) {
+                <a [routerLink]="['/campanas', story.campaign, 'personaje', it.id]">{{
+                  it.creature.name
+                }}</a>
+              } @else {
+                {{ it.creature.name }}
+              }
+            </h2>
+            <p>{{ it.classes }}{{ it.player ? ' · ' + it.player : '' }}</p>
+          </div>
+        </div>
+        <div class="life">
+          @if (part(it.creature); as left) {
+            <app-life [part]="left" />
+          }
+          <b>{{ health(it.creature) }}</b>
+          @for (state of it.creature.states; track state.condition) {
+            <app-seal
+              [of]="state.condition"
+              [level]="state.level"
+              [title]="conditions[state.condition].name"
+            />
+          }
+        </div>
+        @if (story.dm() && it.whole; as whole) {
+          @let numbers = whole.whole.numbers;
+          <dl class="facts">
+            <div>
+              <dt>CA</dt>
+              <dd>{{ numbers.armorClass.total }}</dd>
+            </div>
+            <div>
+              <dt>Perc. pasiva</dt>
+              <dd>{{ numbers.passivePerception.total }}</dd>
+            </div>
+            <div>
+              <dt>Iniciativa</dt>
+              <dd>{{ signed(numbers.initiative.bonus.total) }}</dd>
+            </div>
+            <div>
+              <dt>Velocidad</dt>
+              <dd>{{ metres(numbers.speed.total) }}</dd>
+            </div>
+            @if (numbers.casters[0]; as caster) {
+              <div>
+                <dt>CD</dt>
+                <dd>{{ caster.difficulty.total }}</dd>
+              </div>
+            }
+          </dl>
+          <dl class="saves" aria-label="Salvaciones">
+            @for (each of numbers.abilities; track each.ability) {
+              <div
+                [class.good]="each.save.grade"
+                [title]="'Salvación de ' + names[each.ability].name"
+              >
+                <dt>{{ names[each.ability].short }}</dt>
+                <dd>{{ signed(each.save.bonus.total) }}</dd>
+              </div>
+            }
+          </dl>
+          <app-inspiration [hero]="whole" />
+          <div class="more">
+            @for (line of it.about; track line) {
+              <p>{{ line }}</p>
+            }
+            <p class="granted">
+              @if (whole.whole.granted > whole.whole.build.levels.length) {
+                <strong>Puede subir al {{ whole.whole.granted }}.</strong>
+              } @else if (whole.whole.granted < highest) {
+                <button
+                  type="button"
+                  class="quiet"
+                  (click)="grantTo(it.id, whole.whole.granted + 1)"
+                >
+                  <app-icon name="up" /> Que suba solo al {{ whole.whole.granted + 1 }}
+                </button>
+              }
+            </p>
+          </div>
+        }
+      </li>
+    }
+  </ul>
+} @else if (heroes.ready()) {
+  <p class="none">
+    Todavía nadie ha creado su personaje.
+    {{
+      story.dm() ? 'Cada jugador lo hace desde su índice, y tú también puedes crear alguno.' : ''
+    }}
+  </p>
+}
+@if (story.dm() || (heroes.ready() && !heroes.mine().length)) {
+  <a class="button" [routerLink]="['/campanas', story.campaign, 'personaje-nuevo']">
+    {{ story.dm() ? 'Crear un personaje' : 'Crear el tuyo' }}
+  </a>
+}
+
+<div class="parts">
+  <section aria-labelledby="rolls-title">
+    <h2 id="rolls-title">Tiradas</h2>
+    <app-rolls-log tabindex="0" />
+    <app-dice-tray />
+  </section>
+  @if (story.dm() && all().length) {
+    <section aria-labelledby="loot-title">
+      <h2 id="loot-title">Repartir el botín</h2>
+      <app-gift-form />
+    </section>
+  }
+</div>

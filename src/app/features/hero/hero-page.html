@@ -90,8 +90,10 @@
 
       <div class="columns">
         <div>
+          <app-hero-form [hero]="it" />
           <app-hero-attacks [hero]="it" />
           <app-hero-resources [hero]="it" />
+          <app-hero-companions [hero]="it" />
         </div>
         <div>
           <app-hero-spells [hero]="it" (opened)="read($event)" />

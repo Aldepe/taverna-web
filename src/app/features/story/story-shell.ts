@@ -16,8 +16,10 @@ import { CampaignInfo } from '../../core/story/campaign-info';
 import { Story } from '../../core/story/story';
 import { RollView } from '../../core/api/models';
 import { Icon } from '../../shared/codex/icon';
+import { Asked } from '../../shared/dice/asked';
 import { ByHand } from '../../shared/dice/by-hand';
 import { DiceOverlay } from '../../shared/dice/dice-overlay';
+import { GiftNotice } from '../../shared/hero/gift-notice';
 import { SAY, Trying } from '../../shared/hero/trying';
 import { Draft } from '../../shared/writing/draft';
 import { Contents } from './contents';
@@ -29,7 +31,10 @@ import { SearchDialog } from './search-dialog';
 /** A campaign: its index on one side, and one of its pages. It is the same for the DM and for the players. */
 @Component({
   selector: 'app-story-shell',
-  imports: [RouterLink, RouterOutlet, ByHand, DiceOverlay, Header, Icon, Contents, SearchDialog],
+  imports: [
+    ...[RouterLink, RouterOutlet, Asked, ByHand, DiceOverlay, GiftNotice],
+    ...[Header, Icon, Contents, SearchDialog],
+  ],
   templateUrl: './story-shell.html',
   styleUrl: './story-shell.scss',
   providers: [

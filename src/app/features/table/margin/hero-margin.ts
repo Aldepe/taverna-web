@@ -8,8 +8,10 @@ import { Portrait } from '../../../shared/codex/portrait';
 import { Dialog } from '../../../shared/dialog/dialog';
 import { HeroAbilities } from '../../../shared/hero/hero-abilities';
 import { HeroAttacks } from '../../../shared/hero/hero-attacks';
+import { HeroCompanions } from '../../../shared/hero/hero-companions';
 import { HeroFacts } from '../../../shared/hero/hero-facts';
 import { HeroFeatures } from '../../../shared/hero/hero-features';
+import { HeroForm } from '../../../shared/hero/hero-form';
 import { HeroResources } from '../../../shared/hero/hero-resources';
 import { HeroSpells } from '../../../shared/hero/hero-spells';
 import { HeroStates } from '../../../shared/hero/hero-states';
@@ -25,7 +27,8 @@ import { Aiming } from './aiming';
   selector: 'app-hero-margin',
   imports: [
     ...[Aiming, Dialog, HeroAbilities, HeroAttacks, HeroFacts, HeroFeatures, HeroResources],
-    ...[HeroSpells, HeroStates, Inspiration, NumberCard, Portrait, RouterLink, SpellCard],
+    ...[HeroCompanions, HeroForm, HeroSpells, HeroStates, Inspiration, NumberCard],
+    ...[Portrait, RouterLink, SpellCard],
   ],
   template: `
     @let it = hero();
@@ -41,10 +44,12 @@ import { Aiming } from './aiming';
           <app-inspiration [hero]="it" />
         </header>
         <app-hero-facts [hero]="it" [creature]="creature" [small]="true" />
+        <app-hero-form [hero]="it" />
         <app-aiming [of]="it.id" />
         <app-hero-attacks [hero]="it" />
         <app-hero-spells [hero]="it" (opened)="read($event)" />
         <app-hero-resources [hero]="it" />
+        <app-hero-companions [hero]="it" [canBring]="false" />
         <app-hero-abilities [hero]="it" [small]="true" />
         <app-hero-features [hero]="it" />
         <a [routerLink]="['/campanas', table.campaign, 'personaje', it.id]">Ver su hoja entera</a>

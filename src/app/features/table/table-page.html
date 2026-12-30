@@ -90,6 +90,7 @@
 }
 <app-dice-overlay (followed)="follow($event)" (asked)="resist($event)" />
 <app-by-hand />
+<app-gift-notice />
 <app-bring-encounter #ambushes (brought)="ambush($event)" />
 @if (showing.held(); as held) {
   <app-held [it]="held" (put)="showing.put()" />

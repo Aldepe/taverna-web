@@ -15,8 +15,10 @@ import { Line } from '../../shared/forms/line';
 import { Decision } from '../../shared/hero/decision/decision';
 import { HeroAbilities } from '../../shared/hero/hero-abilities';
 import { HeroAttacks } from '../../shared/hero/hero-attacks';
+import { HeroCompanions } from '../../shared/hero/hero-companions';
 import { HeroFacts } from '../../shared/hero/hero-facts';
 import { HeroFeatures } from '../../shared/hero/hero-features';
+import { HeroForm } from '../../shared/hero/hero-form';
 import { HeroResources } from '../../shared/hero/hero-resources';
 import { HeroSpells } from '../../shared/hero/hero-spells';
 import { HeroStates } from '../../shared/hero/hero-states';
@@ -37,7 +39,8 @@ import { OwnTraits } from './own-traits';
   imports: [
     ...[Confirmation, Decision, Dialog, EmblemChooser, Icon, LevelUp, Line, NumberCard, Portrait],
     ...[HeroAbilities, HeroAttacks, HeroFacts, HeroFeatures, HeroResources, HeroSpells],
-    ...[HeroStates, HeroThings, Inspiration, OwnTraits, Resting, SpellCard],
+    ...[HeroCompanions, HeroForm, HeroStates, HeroThings, Inspiration, OwnTraits],
+    ...[Resting, SpellCard],
   ],
   templateUrl: './hero-page.html',
   styleUrl: './hero-page.scss',

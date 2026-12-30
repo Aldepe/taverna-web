@@ -10,6 +10,7 @@ import { Touching } from './touching';
 import { Trying } from './trying';
 
 const HANDS: EmblemView = { drawing: 'fist', enamel: 'BROWN' };
+const TEETH: EmblemView = { drawing: 'saber-toothed-cat-head', enamel: 'GREEN' };
 const NEAR: EmblemView = { drawing: 'crossed-swords', enamel: 'RED' };
 const FAR: EmblemView = { drawing: 'high-shot', enamel: 'RED' };
 
@@ -221,7 +222,7 @@ export class HeroAttacks {
   }
 
   protected emblemOf({ key, ranged }: AttackView): EmblemView {
-    return key === 'hands' ? HANDS : ranged ? FAR : NEAR;
+    return key === 'hands' ? HANDS : key.startsWith('beast/') ? TEETH : ranged ? FAR : NEAR;
   }
 
   protected detail({ type, properties, range, mastery, withTwoHands }: AttackView): string {

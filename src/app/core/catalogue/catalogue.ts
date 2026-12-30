@@ -2,9 +2,12 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Api } from '../api/api';
 import {
   addMonster,
+  chooseBook,
   deleteMonster,
   editMonster,
   getEntry,
+  leaveBook,
+  listBooks,
   listSources,
   lookInCatalogue,
   LookInCatalogue$Params,
@@ -14,6 +17,7 @@ import {
   updateCatalogue,
 } from '../api/functions';
 import {
+  BookResponse,
   EntryKind,
   EntryRowView,
   EntryView,
@@ -204,5 +208,27 @@ export class Catalogue {
 
   update(): Promise<void> {
     return this.api.invoke(updateCatalogue, { campaign: this.campaign });
+  }
+
+  /** The ones with an open licence. A player only gets the ones that their DM uses. */
+  books(): Promise<BookResponse[]> {
+    return this.api.invoke(listBooks, { campaign: this.campaign });
+  }
+
+  /** If it is not in the server yet, it begins to come. Asking for it again tries again. */
+  async choose(book: string): Promise<void> {
+    await this.api.invoke(chooseBook, { campaign: this.campaign, book });
+    this.hasMore();
+  }
+
+  async leave(book: string): Promise<void> {
+    await this.api.invoke(leaveBook, { campaign: this.campaign, book });
+    this.hasMore();
+  }
+
+  /** Something has come or has gone, so the lists have to look again, and the names too. */
+  hasMore(): void {
+    this.askedForNames = false;
+    this.changes.update((many) => many + 1);
   }
 }
