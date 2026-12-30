@@ -45,6 +45,23 @@ import { Making } from './making';
         </select>
       </p>
     }
+    @if (making.atTheTable().length) {
+      <div class="same" role="group" aria-labelledby="same">
+        <p id="same">¿Ya estaba en la mesa?</p>
+        @for (it of making.atTheTable(); track it.id) {
+          <button
+            type="button"
+            [attr.aria-pressed]="making.same()?.id === it.id"
+            (click)="making.be(it)"
+          >
+            <app-portrait [of]="it" aria-hidden="true" /> Es {{ it.name }}
+          </button>
+        }
+        @if (making.same()) {
+          <p class="hint">Sigue donde está, y desde ahora con su ficha.</p>
+        }
+      </div>
+    }
     <details>
       <summary>Contar algo más</summary>
       <div class="lines">
@@ -86,6 +103,8 @@ import { Making } from './making';
     </app-dialog>
   `,
   styles: `
+    @use '../../shared/hero/hero' as *;
+
     :host {
       display: grid;
       gap: 1rem;
@@ -147,6 +166,42 @@ import { Making } from './making';
       align-items: center;
       gap: 0.8rem;
       font-weight: 600;
+    }
+
+    .same {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem 0.8rem;
+
+      > :first-child {
+        font-weight: 600;
+      }
+
+      button {
+        @include bare;
+
+        gap: 0.6rem;
+        min-height: 2.75rem;
+        padding: 0.2rem 0.9rem 0.2rem 0.4rem;
+        border: 1.5px solid var(--line);
+        background: color-mix(in srgb, var(--field) 85%, transparent);
+
+        &[aria-pressed='true'],
+        &[aria-pressed='true']:hover {
+          background: color-mix(in srgb, var(--gold) 34%, var(--field));
+          box-shadow: 0 0 0 3px #e3b448;
+        }
+      }
+
+      app-portrait {
+        flex: none;
+        width: 2.2rem;
+      }
+
+      .hint {
+        flex-basis: 100%;
+      }
     }
 
     summary {

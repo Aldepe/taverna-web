@@ -81,6 +81,27 @@ describe('a new character', () => {
     expect(wordsOf(web.find('app-forming'))).toContain('19 CA');
   });
 
+  it('can be somebody who was already at the table, and nobody is there twice', async () => {
+    const at = { size: 1, fallen: false, states: [] };
+    const web = await openIn('/personaje-nuevo', {
+      prepare: ({ catalogue, party }) => {
+        catalogue.entries.push(...OPTIONS);
+        party.characters.set('old', { id: 'old', name: 'Tomás', owner: 'jon', ...at });
+        party.characters.set('hers', { id: 'hers', name: 'Elvira', owner: 'lucia', ...at });
+      },
+    });
+    await web.press('Paladín');
+    await web.press('Elegir paladín');
+    await web.click(web.all('nav button').at(-1)!);
+    expect(web.all('.same button')).toHaveLength(1);
+
+    await web.click('.same button');
+    await web.press('Terminar');
+
+    expect(web.sent('PUT /heroes/old')).toMatchObject([{ name: 'Tomás', version: 0 }]);
+    expect([...web.party.heroes.keys()]).toEqual(['old']);
+  });
+
   it('is still there when somebody leaves it half done', async () => {
     const first = await make();
     await first.press('Paladín');

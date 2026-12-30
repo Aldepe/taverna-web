@@ -2,6 +2,7 @@ import { computed, effect, inject, Injectable, resource, signal, untracked } fro
 import {
   BelongingView,
   BuildView,
+  CreatureView,
   EmblemView,
   EntryRowView,
   EntryView,
@@ -11,10 +12,12 @@ import {
 } from '../../core/api/models';
 import { Catalogue } from '../../core/catalogue/catalogue';
 import { emblemOf } from '../../core/catalogue/emblems';
+import { Characters } from '../../core/heroes/characters';
 import { byWeight } from '../../core/heroes/features';
 import { Heroes, NO_EMBLEM } from '../../core/heroes/heroes';
 import { ABILITY_KEYS, AbilityKey, EMPTY_PURSE } from '../../core/heroes/words';
 import { newId } from '../../core/new-id';
+import { Session } from '../../core/session/session';
 import { Story } from '../../core/story/story';
 
 export type Step =
@@ -31,6 +34,8 @@ interface Draft {
   name: string;
   emblem?: EmblemView;
   owner?: string;
+  /** Somebody who was already at the table, but without a sheet. */
+  creature?: string;
   method: Method;
   build: BuildView;
   /** Which kit of the class and which one of the background. */
@@ -58,6 +63,8 @@ export class Making {
   private readonly heroes = inject(Heroes);
   private readonly catalogue = inject(Catalogue);
   private readonly story = inject(Story);
+  private readonly characters = inject(Characters);
+  private readonly me = inject(Session).account;
   private readonly memory = `hero-${this.story.campaign}`;
 
   private readonly draft = signal<Draft>(remembered(this.memory));
@@ -67,6 +74,18 @@ export class Making {
   readonly method = computed(() => this.draft().method);
   readonly build = computed(() => this.draft().build);
   readonly kits = computed(() => this.draft().kits);
+  /** The ones of this person who are already at the table, and nobody has written their sheet yet. */
+  readonly atTheTable = computed(() => {
+    const owner = this.story.dm() ? this.owner() : this.me()?.id;
+    const companions = new Set(
+      this.heroes.all().flatMap(({ whole }) => whole?.companions.map(({ id }) => id) ?? []),
+    );
+    return [...this.characters.all().values()].filter(
+      (each) => owner && each.owner === owner && !each.hasSheet && !companions.has(each.id),
+    );
+  });
+  /** Which one of them it is. Otherwise it is somebody new. */
+  readonly same = computed(() => this.atTheTable().find(({ id }) => id === this.draft().creature));
 
   private readonly answer = resource({
     params: () => this.build(),
@@ -284,6 +303,11 @@ export class Making {
     this.write({ owner });
   }
 
+  /** So that nobody is twice at the table. A second time, it is somebody new again. */
+  be({ id, name }: CreatureView): void {
+    this.write(this.same()?.id === id ? { creature: undefined } : { creature: id, name });
+  }
+
   tell(line: string, text: string): void {
     const others = Object.entries(this.build().biography).filter(([each]) => each !== line);
     const lines = text.trim() ? [...others, [line, text]] : others;
@@ -293,7 +317,8 @@ export class Making {
   /** From now on it is in the campaign, for everybody. */
   async finish(): Promise<string> {
     const { name, owner, build } = this.draft();
-    const id = await this.heroes.create({ name: name.trim(), emblem: this.emblem(), owner, build });
+    const hero = { name: name.trim(), emblem: this.emblem(), owner, build };
+    const id = await this.heroes.create(hero, this.same()?.id);
     this.forget();
     return id;
   }
