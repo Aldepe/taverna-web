@@ -71,22 +71,17 @@
     } @else {
       <h2>Guion</h2>
     }
-    @if (!story.stage().scene) {
-      <button
-        type="button"
-        class="quiet close"
-        aria-label="Guardar el guion"
-        title="Guardar el guion"
-        (click)="tools.openScript(false)"
-      >
-        <app-icon name="close" />
-      </button>
-    }
   </header>
 
   <div class="pieces" tabindex="0" role="region" aria-label="Lo que hay en la escena">
     @for (piece of pieces(); track piece.id) {
-      <app-script-piece [piece]="piece" [page]="at()!" [class]="piece.kind" />
+      <app-script-piece
+        [piece]="piece"
+        [page]="at()!"
+        [class]="piece.kind"
+        (summoned)="summoned.emit($event)"
+        (ambushed)="ambushed.emit($event)"
+      />
     } @empty {
       <p class="empty">
         @if (scene()) {

@@ -82,7 +82,7 @@ export class CreatureSheet {
     return owner === this.table.me() ? 'Es tuya.' : `La lleva ${this.table.nameOf(owner)}.`;
   }
 
-  protected look<K extends keyof Look>(
+  protected look<K extends keyof Omit<Look, 'emblem'>>(
     { id }: TokenView,
     what: K,
     value: Look[K],

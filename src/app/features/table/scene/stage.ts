@@ -16,7 +16,7 @@ import { Place } from '../../../shared/geometry/grid';
 import { OpenMap } from '../table-state';
 import { Effort } from './effort';
 import { Eye, Margins, Measures } from './eye';
-import { Faces } from './faces';
+import { Faces, isSameFace } from './faces';
 import { TALL, Workshop } from './figure';
 import { Inks } from './inks';
 import { Marks } from './marks';
@@ -34,6 +34,8 @@ import { type Vital, Vitals } from './vitals';
 export interface Images {
   map: (image: string, biggest: number) => Promise<Texture>;
   face: (image: string) => Promise<Texture>;
+  /** Of the drawing of a monster, if there is one with that name. */
+  outline: (drawing: string) => Promise<string | undefined>;
 }
 
 /** What cannot be seen in a token: the colour of whose it is, and how it is. */
@@ -119,7 +121,7 @@ export class Stage {
     this.renderer.setClearColor(0, 0);
     this.sheet = new Sheet(this.mood, parchment(this.renderer));
     this.ribbon = new Ribbon(this.mood);
-    this.faces = new Faces((image) => images.face(image));
+    this.faces = new Faces(images.face, images.outline);
     this.workshop = new Workshop(this.mood);
     this.inks = new Inks(this.mood, (place) => this.eye.toWorld(place));
     this.vitals = new Vitals(this.mood);
@@ -251,9 +253,10 @@ export class Stage {
     }
     for (const [id, token] of tokens) {
       const look = this.look(token, dress.colour(token));
-      const { name, image } = token.creature;
-      const face = this.faces.of(name, image, (arrived) => {
-        if (this.tokens.get(id)?.creature.image === image) {
+      const { creature } = token;
+      const face = this.faces.of(creature, (arrived) => {
+        const now = this.tokens.get(id);
+        if (now && isSameFace(now.creature, creature)) {
           this.pieces.get(id)?.setFace(arrived);
           this.wake();
         }
@@ -470,7 +473,7 @@ export class Stage {
       [false, true],
       [true, true],
     ]) {
-      const letter = this.faces.of(' ', undefined, () => undefined);
+      const letter = this.faces.of({ name: ' ' }, () => undefined);
       const piece = new Piece({ ...SAMPLE, hidden, fallen }, letter, mood, workshop, steps);
       if (this.room) {
         piece.advance({ seconds: 0, standing: 1, floating: false, still: true, shadows: true });

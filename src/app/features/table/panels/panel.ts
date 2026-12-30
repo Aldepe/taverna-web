@@ -76,7 +76,7 @@ let panels = 0;
 
     :host(.tilted) {
       top: calc(0.9rem + var(--over));
-      left: 6.4rem;
+      left: calc(6.4rem + var(--margin, 0rem));
       max-height: calc(100dvh - 1.8rem - var(--over));
     }
 

@@ -18,7 +18,7 @@ interface Person {
 const healthShown = { enemies: 'WORD', companions: 'WORD' };
 const COLUMNS = 24;
 const ROWS = 15;
-const coast = '55555555-0000-4000-8000-000000000001';
+export const coast = '55555555-0000-4000-8000-000000000001';
 const cave = '55555555-0000-4000-8000-000000000002';
 
 /** In the middle of a square, counting them from 1. */
@@ -76,6 +76,7 @@ export class PretendTable {
   }
 
   async open(): Promise<void> {
+    this.story.encounters.arrive = (_map, tokens) => tokens.forEach((each) => this.change(each));
     await pretend(this.page, this.answers, this.story);
     await showPictures(this.page);
     this.live = await connect(this.page, people, (command, address) => this.obey(command, address));

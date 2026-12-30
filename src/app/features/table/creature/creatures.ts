@@ -11,7 +11,7 @@ import { newId } from '../../../core/new-id';
 import { Table } from '../table';
 
 /** What the DM can change of how somebody looks. */
-export type Look = Partial<Pick<CreatureView, 'name' | 'image' | 'size' | 'owner'>>;
+export type Look = Partial<Pick<CreatureView, 'name' | 'image' | 'emblem' | 'size' | 'owner'>>;
 
 /** What whoever plays with somebody can change too. Without a maximum, nobody counts their points. */
 export interface Numbers {
@@ -37,11 +37,14 @@ export class Creatures {
     if (!before) {
       return Promise.resolve(false);
     }
-    const { name, image, size, owner } = { ...before, ...changes };
+    const { name, image, emblem, size, owner } = { ...before, ...changes };
     return this.change(
       token,
       (creature) => ({ ...creature, ...changes }),
-      (version) => ({ type: 'EDIT_CREATURE', token, name, image, size, owner, version }),
+      (version) => ({
+        ...{ type: 'EDIT_CREATURE', token, version },
+        ...{ name, image, emblem, size, owner },
+      }),
     );
   }
 
@@ -81,6 +84,14 @@ export class Creatures {
       (now) => ({ ...now, hidden }),
       ({ token: version }) => ({ type: 'HIDE_TOKEN', token, hidden, version }),
     );
+  }
+
+  /** All the times that it has done something that it can only do a few times. Nobody else gets to know. */
+  use(token: string, power: number, used: number): Promise<void> {
+    const before = this.of(token)?.sheet?.secrets?.nature?.powers[power]?.used ?? 0;
+    const say = (times: number) => () =>
+      this.table.fight({ type: 'USE_POWER', token, power, used: times }, token);
+    return this.table.deed(say(used), say(before));
   }
 
   strike(kind: BlowKind, amount: number, targets: readonly Target[]): Promise<void> {

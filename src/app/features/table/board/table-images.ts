@@ -3,7 +3,7 @@ import { address } from '../../../shared/images/address';
 import { Images } from '../scene/stage';
 
 /** The images of the table, straight from the server. The browser keeps them, because they never change. */
-export const tableImages: Images = {
+export const tableImages: Omit<Images, 'outline'> = {
   map: (image, biggest) => load(address(image), biggest),
   face: (image) => load(address(image)),
 };

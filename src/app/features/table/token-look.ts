@@ -47,10 +47,16 @@ export const newCreature = (name: string, image?: string): CreatureView => ({
 
 /** Another one of its kind, that has not been in any fight yet. */
 export function twinOf(creature: CreatureView, name: string): CreatureView {
-  const { health } = creature;
+  const { health, sheet } = creature;
+  const nature = sheet?.secrets?.nature;
+  const rested = nature && {
+    ...nature,
+    powers: nature.powers.map((power) => ({ ...power, used: 0, rolled: undefined })),
+  };
   return {
     ...creature,
     ...{ id: newId(), name, fallen: false, states: [] },
     health: health?.type === 'NUMBERS' ? { ...health, current: health.max, temporary: 0 } : health,
+    sheet: rested ? { ...sheet, secrets: { ...sheet.secrets!, nature: rested } } : sheet,
   };
 }

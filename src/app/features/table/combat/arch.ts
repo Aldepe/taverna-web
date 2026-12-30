@@ -11,6 +11,9 @@ import { Fighter, Share } from './combat';
 import { HEALED, LANDED, move, SPLASH, STRUCK } from './moves';
 import { MovesWith } from './moves-with';
 
+/** The letters that fit in one line of an arch. */
+const SHORT = 11;
+
 /** The place of somebody in the frieze: who they are, how they are and when they play. */
 @Component({
   selector: 'app-arch',
@@ -80,6 +83,7 @@ import { MovesWith } from './moves-with';
     '[class.secret]': 'of().token.hidden',
     '[class.foe]': '!creature().owner',
     '[class.open]': 'open()',
+    '[class.long]': 'isLong()',
   },
 })
 export class Arch {
@@ -103,6 +107,10 @@ export class Arch {
   /** The number at the end is what tells one goblin from another, so it is never cut. */
   protected readonly family = computed(() => familyOf(this.creature().name));
   protected readonly number = computed(() => this.creature().name.slice(this.family().length));
+  /** With one word there is nowhere to break it. */
+  protected readonly isLong = computed(
+    () => this.creature().name.length > SHORT && this.family().includes(' '),
+  );
   protected readonly part = computed(() => partOf(this.creature()));
   protected readonly health = computed(() => healthOf(this.creature()));
   protected readonly numbers = computed(() => {

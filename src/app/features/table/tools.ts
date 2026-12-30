@@ -8,7 +8,11 @@ export type Panel = 'ink' | 'eraser' | 'bag' | 'maps' | 'grid' | 'combat' | 'sev
 
 const TILTED = 'table-tilted';
 const QUIET = 'table-quiet';
-const SCRIPT = 'table-script';
+const MARGIN = 'table-margin';
+
+/** What there can be next to the map. The players only have the rules. */
+export type MarginPart = 'script' | 'sheet' | 'rules';
+const PARTS: readonly MarginPart[] = ['script', 'sheet', 'rules'];
 
 /** What this person is using. The server does not need to know any of it. */
 @Injectable()
@@ -51,8 +55,10 @@ export class Tools {
   readonly tilted = signal(isRemembered(TILTED));
   /** Whether nothing sounds when it is their turn. */
   readonly quiet = signal(isRemembered(QUIET));
-  /** Whether the DM has the script next to the map. */
-  readonly script = signal(isRemembered(SCRIPT));
+  /** What is open in the margin, next to the map. */
+  readonly margin = signal(rememberedPart());
+  /** What was open in it the last time, to go back to it. */
+  private lastPart: MarginPart = this.margin() ?? 'script';
 
   use(tool: Tool): void {
     if (tool === 'draw' && !this.table.canDraw()) {
@@ -86,9 +92,23 @@ export class Tools {
     remember(TILTED, this.tilted());
   }
 
-  openScript(open: boolean): void {
-    this.script.set(open);
-    remember(SCRIPT, open);
+  openMargin(part: MarginPart): void {
+    this.lastPart = part;
+    this.margin.set(part);
+    rememberPart(part);
+  }
+
+  closeMargin(): void {
+    this.margin.set(undefined);
+    rememberPart();
+  }
+
+  toggleMargin(): void {
+    if (this.margin()) {
+      this.closeMargin();
+    } else {
+      this.openMargin(this.lastPart);
+    }
   }
 
   hush(): void {
@@ -102,6 +122,26 @@ function isRemembered(what: string): boolean {
     return localStorage.getItem(what) !== null;
   } catch {
     return false;
+  }
+}
+
+function rememberedPart(): MarginPart | undefined {
+  try {
+    return PARTS.find((part) => part === localStorage.getItem(MARGIN));
+  } catch {
+    return undefined;
+  }
+}
+
+function rememberPart(part?: MarginPart): void {
+  try {
+    if (part) {
+      localStorage.setItem(MARGIN, part);
+    } else {
+      localStorage.removeItem(MARGIN);
+    }
+  } catch {
+    // It lasts until the page is closed.
   }
 }
 
