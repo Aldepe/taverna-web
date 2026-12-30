@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import { StateView, TokenView } from '../../../core/api/models';
+import { AbilityKey } from '../../../core/heroes/words';
 import { Table } from '../table';
 import { without } from '../table-state';
 
@@ -17,6 +18,14 @@ export interface Fighter {
 
 /** Whether somebody gets all of a blow or half of it. */
 export type Share = 'whole' | 'half';
+
+/** What a spell or a monster does to several at once, and what they need to resist it. */
+export interface Blow {
+  label: string;
+  save?: { key: AbilityKey; difficulty: number };
+  /** Without it, they only resist something else. */
+  damage?: { amount: number; type?: string; half: boolean; roll?: string };
+}
 
 /** The combat of the map that is open, as this person can see it, and what they can do in it. */
 @Injectable()
@@ -63,6 +72,8 @@ export class Combat {
       .map(({ token }) => token),
   );
 
+  /** What is going to happen to them, when it comes from a roll. */
+  readonly blow = signal<Blow | undefined>(undefined);
   /** Who gets a blow that reaches several at once, and how much of it. Only while somebody is choosing. */
   readonly targets = signal<ReadonlyMap<string, Share> | undefined>(undefined);
 
@@ -153,6 +164,7 @@ export class Combat {
 
   forget(): void {
     this.targets.set(undefined);
+    this.blow.set(undefined);
   }
 
   /** One tap for all of it, another one for half, and the next one for nothing. */

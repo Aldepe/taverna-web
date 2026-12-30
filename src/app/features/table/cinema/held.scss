@@ -24,6 +24,7 @@
 article {
   display: grid;
   flex: none;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.8rem;
   width: min(36rem, 100%);
   padding: 1.4rem 1.7rem 1.6rem;
@@ -41,6 +42,11 @@ article {
 .framed {
   width: fit-content;
   max-width: min(64rem, 100%);
+}
+
+// The table of a class has a column for each level of its spells.
+.wide {
+  width: min(52rem, 100%);
 }
 
 header {

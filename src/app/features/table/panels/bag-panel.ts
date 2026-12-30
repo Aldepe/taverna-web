@@ -5,7 +5,7 @@ import { Confirmation } from '../../../shared/dialog/confirmation';
 import { Dialog } from '../../../shared/dialog/dialog';
 import { Icon } from '../../../shared/codex/icon';
 import { address } from '../../../shared/images/address';
-import { Characters } from '../creature/characters';
+import { Waiting } from '../creature/waiting';
 import { Portrait } from '../../../shared/codex/portrait';
 import { Place } from '../../../shared/geometry/grid';
 import { NewMedal } from '../../../shared/images/new-medal';
@@ -305,7 +305,7 @@ const OUT = 8;
 })
 export class BagPanel {
   protected readonly images = inject(TokenImages);
-  protected readonly characters = inject(Characters);
+  protected readonly characters = inject(Waiting);
   readonly picked = output<Pick>();
   /** The DM wants the enemies of an encounter. */
   readonly ambushed = output();
@@ -322,11 +322,6 @@ export class BagPanel {
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
   /** The click that comes after letting go of it is not another one. */
   private justLetGo = false;
-
-  constructor() {
-    // Somebody can have changed since the last time that the bag was open.
-    this.characters.all.reload();
-  }
 
   protected asPick({ id, name }: TokenImageResponse): Pick {
     return { image: id, name };

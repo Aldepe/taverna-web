@@ -10,6 +10,7 @@
           <input
             #name
             class="name"
+            [class.long]="creature.name.length > 14"
             aria-label="Nombre de la ficha"
             maxlength="40"
             [value]="creature.name"
@@ -19,7 +20,12 @@
         } @else {
           <h2>{{ creature.name }}</h2>
         }
-        <p>{{ bearer(it) }}</p>
+        <p>
+          @if (hero(); as hero) {
+            {{ classesOf(hero.classes) }}.
+          }
+          {{ bearer(it) }}
+        </p>
       </div>
       @if (table.obeys(it)) {
         <label class="armor" title="Clase de armadura">
@@ -29,6 +35,7 @@
           </svg>
           <input
             #armor
+            [readOnly]="!!hero()"
             inputmode="numeric"
             autocomplete="off"
             maxlength="2"
@@ -54,6 +61,7 @@
           {{ creature.health ? 'de' : 'Puntos de golpe' }}
           <input
             #most
+            [readOnly]="!!hero()"
             class="line"
             inputmode="numeric"
             autocomplete="off"
@@ -107,32 +115,39 @@
       </ul>
     }
 
+    @if (table.obeys(it) && hero()) {
+      <button type="button" class="quiet whole" (click)="tools.openMargin('sheet')">
+        Abrir su ficha
+      </button>
+    }
     @if (table.obeys(it)) {
-      <div class="numbers">
-        <label>
-          Iniciativa
-          <input
-            #bonus
-            class="line"
-            autocomplete="off"
-            maxlength="3"
-            [value]="inBox('initiativeBonus', known)"
-            (change)="write(it, 'initiativeBonus', bonus)"
-          />
-        </label>
-        <label>
-          Velocidad
-          <input
-            #speed
-            class="line"
-            autocomplete="off"
-            maxlength="60"
-            placeholder="9 m"
-            [value]="known.speed"
-            (change)="write(it, 'speed', speed)"
-          />
-        </label>
-      </div>
+      @if (!hero()) {
+        <div class="numbers">
+          <label>
+            Iniciativa
+            <input
+              #bonus
+              class="line"
+              autocomplete="off"
+              maxlength="3"
+              [value]="inBox('initiativeBonus', known)"
+              (change)="write(it, 'initiativeBonus', bonus)"
+            />
+          </label>
+          <label>
+            Velocidad
+            <input
+              #speed
+              class="line"
+              autocomplete="off"
+              maxlength="60"
+              placeholder="9 m"
+              [value]="known.speed"
+              (change)="write(it, 'speed', speed)"
+            />
+          </label>
+        </div>
+      }
       <details name="more">
         <summary>Ponerle un estado</summary>
         <app-condition-picker [token]="it" />

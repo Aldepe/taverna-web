@@ -9,6 +9,8 @@
   >
   <a class="button" [routerLink]="[...home, 'mesa']">Ir a la mesa</a>
 
+  <app-mine />
+
   @let branches = tree();
   @if (story.dm() || branches.acts.length || branches.chapters.length || branches.scenes.length) {
     <section aria-labelledby="story-title" (appSort)="move($event)">
@@ -63,6 +65,15 @@
         </a>
       </li>
     }
+    <li>
+      <a [routerLink]="[...home, 'grupo']" routerLinkActive="open" ariaCurrentWhenActive="page">
+        <app-icon name="shield" style="background: #a01f18" />
+        <span>El grupo</span>
+        @if (heroes.all().length; as count) {
+          <small>{{ count }}</small>
+        }
+      </a>
+    </li>
     @if (story.dm()) {
       <li>
         <a

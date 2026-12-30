@@ -61,12 +61,22 @@ input {
 .name,
 .line {
   border-bottom: 2px dashed var(--gold);
+
+  // It comes from a sheet, and it is changed there.
+  &:read-only {
+    border-bottom-color: transparent;
+  }
 }
 
 .name {
   width: 100%;
   min-height: 2.1rem;
   color: var(--red);
+
+  // It cannot go on in another line.
+  &.long {
+    font-size: 1.1rem;
+  }
 }
 
 .line {
@@ -173,16 +183,16 @@ input {
 
 .numbers {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 1.4rem;
+  gap: 0.35rem;
 
-  label {
+  // The speed of whoever walks, climbs and flies takes all the width.
+  label + label {
     display: grid;
-  }
 
-  .line {
-    width: 100%;
-    text-align: left;
+    .line {
+      width: 100%;
+      text-align: left;
+    }
   }
 }
 

@@ -1,11 +1,11 @@
 import { Component, computed, ElementRef, inject, input, output, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CONDITIONS } from '../creature/conditions';
-import { healthOf, partOf } from '../creature/health';
-import { Life } from '../creature/life';
+import { CONDITIONS } from '../../../shared/health/conditions';
+import { healthOf, partOf } from '../../../shared/health/health';
+import { Life } from '../../../shared/health/life';
 import { familyOf } from '../../../shared/codex/pick';
 import { Portrait } from '../../../shared/codex/portrait';
-import { Seal } from '../creature/seal';
+import { Seal } from '../../../shared/health/seal';
 import { Table } from '../table';
 import { Fighter, Share } from './combat';
 import { HEALED, LANDED, move, SPLASH, STRUCK } from './moves';

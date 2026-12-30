@@ -3,7 +3,9 @@ import {
   AccountProblem,
   CampaignProblem,
   CatalogueProblem,
+  DiceProblem,
   EncounterProblem,
+  HeroProblem,
   ImageProblem,
   StoryProblem,
   TabletopProblem,
@@ -13,7 +15,9 @@ export type Reason =
   | AccountProblem
   | CampaignProblem
   | CatalogueProblem
+  | DiceProblem
   | EncounterProblem
+  | HeroProblem
   | ImageProblem
   | StoryProblem
   | TabletopProblem;
@@ -78,6 +82,8 @@ export const WORDS: Record<Reason, string> = {
   STATE_NOT_VALID: 'Un estado puede durar de 1 a 100 asaltos.',
   NOTES_TOO_LONG: 'Los apuntes pueden tener hasta 4000 caracteres.',
   POWER_NOT_VALID: 'Esta criatura no puede hacer eso tantas veces.',
+  HAS_A_SHEET: 'Tiene ficha de personaje. Sus números se cambian allí.',
+  CHARACTER_NOT_FOUND: 'Este personaje ya no está.',
   NO_COMBAT: 'En este mapa no hay ningún combate.',
   NOT_FIGHTING: 'Esta ficha no está en el combate.',
   NOT_YOUR_TURN: 'Ahora no te toca a ti.',
@@ -109,10 +115,12 @@ export const WORDS: Record<Reason, string> = {
   NOT_YOUR_NOTE: 'Esta nota es de otra persona.',
   TOO_MANY_NOTES: 'No puedes tener más de 300 notas en una campaña.',
   ENTRY_NOT_FOUND: 'Esto ya no está en el catálogo.',
-  NOT_YOUR_MONSTER: 'Los monstruos del libro no se cambian. Haz una variante.',
-  ENTRY_CHANGED: 'Este monstruo ha cambiado en otra ventana. Vuelve a abrirlo.',
-  MONSTER_NOT_VALID: 'Hay algún número o algún nombre que no puede ser.',
-  TOO_MANY_MONSTERS: 'No puedes tener más de 500 monstruos tuyos. Borra alguno antes.',
+  ENTRY_NOT_YOURS: 'Lo que viene de un libro no se cambia. Haz una variante.',
+  ENTRY_CHANGED: 'Esto ha cambiado en otra ventana. Vuelve a abrirlo.',
+  ENTRY_NOT_VALID: 'Hay algún número o algún nombre que no puede ser.',
+  TOO_MANY_ENTRIES: 'No puedes tener más de 2000 cosas escritas por ti. Borra alguna antes.',
+  ENTRY_IN_USE: 'Un personaje lo está usando. Antes tiene que elegir otra cosa.',
+  BOOK_NOT_FOUND: 'Este libro ya no está en la lista.',
   ALREADY_UPDATING: 'Ya se está buscando, o se acaba de buscar. Espera un minuto.',
   NOBODY_TO_ASK: 'Este servidor está configurado para no preguntar a nadie.',
   ENEMY_NOT_FOUND: 'Este enemigo ya no está en el encuentro.',
@@ -120,6 +128,20 @@ export const WORDS: Record<Reason, string> = {
   PARTY_NOT_VALID: 'Caben de 1 a 12 personajes, de nivel 1 a 20.',
   TOO_MANY_ENEMIES: 'En un encuentro caben 30 enemigos distintos, y 100 en total.',
   WITHOUT_A_SHEET: 'Este personaje no tiene ficha. Elígele una en su página.',
+  FORMULA_NOT_VALID: 'No entiendo esa tirada. Prueba con algo como 2d6+3.',
+  ROLL_NOT_VALID: 'Eso no se puede tirar.',
+  BY_HAND_NOT_VALID: 'Con esos dados no puede salir ese número.',
+  ONLY_THE_DM_HIDES: 'Solo tu DM puede tirar en secreto.',
+  HERO_NOT_FOUND: 'Este personaje ya no está.',
+  HERO_NOT_VALID: 'Hay algún número o algún nombre que no puede ser.',
+  HERO_CHANGED: 'La ficha ha cambiado en otra ventana. Prueba otra vez.',
+  TOO_MANY_HEROES: 'No caben más personajes en esta campaña. Borra alguno antes.',
+  LEVEL_NOT_GRANTED: 'Tu DM todavía no ha dado ese nivel.',
+  NOTHING_LEFT: 'Ya no le queda nada de eso. Vuelve con un descanso.',
+  CANNOT_ROLL_THAT: 'Eso ya no está en la ficha.',
+  ALREADY_IN_USE: 'Ya hay algo con ese nombre.',
+  BEAST_NOT_FOUND: 'Ese animal no está en los libros.',
+  REQUEST_NOT_FOUND: 'Tu DM ya no espera esa tirada.',
 };
 
 /** Why a rule of the server refused something, if that is what happened. */

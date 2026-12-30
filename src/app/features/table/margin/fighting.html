@@ -1,5 +1,7 @@
 @for (it of [token()]; track it?.id) {
-  @if (it) {
+  @if (hero(); as hero) {
+    <app-hero-margin [hero]="hero" />
+  } @else if (it) {
     @let creature = it.creature;
     <section [attr.aria-label]="'Ficha de ' + creature.name" tabindex="0">
       <header>
@@ -45,7 +47,8 @@
       </ul>
 
       @if (monster(); as monster) {
-        <app-scores [of]="monster.abilities" />
+        <app-scores [of]="monster.abilities" [rolls]="true" (rolled)="check($event)" />
+        <app-aiming [of]="creature.id" />
         @if (defences().length) {
           <dl>
             @for (line of defences(); track line.name) {
@@ -60,7 +63,7 @@
           <h3>
             {{ section.name }}
             @if (section.counted; as counted) {
-              <app-uses
+              <app-boxes
                 [what]="section.name"
                 [times]="counted.times"
                 [used]="counted.used"
@@ -76,7 +79,7 @@
               <h4>
                 {{ each.feature.name }}
                 @if (each.counted; as counted) {
-                  <app-uses
+                  <app-boxes
                     [what]="each.feature.name"
                     [times]="counted.times"
                     [used]="counted.used"
@@ -91,39 +94,20 @@
                 }
               </h4>
               @if (each.isADeed) {
-                <ul class="chips" [attr.aria-label]="each.feature.name + ', en números'">
-                  @if (each.deed.hit; as hit) {
-                    <li>
-                      <b class="hit">{{ hit }}</b>
-                    </li>
-                  }
-                  @if (each.deed.save; as save) {
-                    <li>
-                      <b class="dc">CD {{ save.dc }} {{ save.ability.slice(0, 3) }}</b>
-                    </li>
-                  }
-                  @for (hurt of each.deed.damage; track $index) {
-                    <li>
-                      <b class="hurt"
-                        >{{ hurt.average }}
-                        @if (hurt.dice) {
-                          <i>{{ hurt.dice }}</i>
-                        }
-                      </b>
-                      {{ hurt.type }}
-                    </li>
-                  }
-                  @if (each.deed.reach; as reach) {
-                    <li>{{ reach }}</li>
-                  }
-                </ul>
+                <app-deed-chips
+                  [name]="each.feature.name"
+                  [deed]="each.deed"
+                  (attacked)="attack(each)"
+                  (resisted)="resist(each)"
+                  (hurt)="hurt(each)"
+                />
               }
               <app-rules-text [text]="each.feature.text" />
               @if (each.spells.length) {
                 <ul class="spells" aria-label="Los que gasta">
                   @for (spell of each.spells; track spell.index) {
                     <li>
-                      <app-uses
+                      <app-boxes
                         [what]="spell.name"
                         [times]="spell.times"
                         [used]="spell.used"
@@ -153,8 +137,8 @@
     </section>
   } @else {
     <p class="none">
-      Aquí sale la ficha del monstruo que juega. Todavía no hay ninguno en el mapa: saca un
-      encuentro desde «Fichas», o busca uno en «Consultar».
+      Aquí sale la ficha de quien juega. Todavía no hay nadie en el mapa: saca un encuentro o un
+      personaje desde «Fichas», o busca un monstruo en «Consultar».
     </p>
   }
 }

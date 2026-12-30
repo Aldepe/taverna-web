@@ -6,7 +6,6 @@ import {
   CoverBackstageView,
   CoverView,
   EditPageRequest,
-  EncounterMessage,
   NoteView,
   PageKind,
   PageView,
@@ -16,10 +15,12 @@ import {
   ReadersView,
   ShowEntryRequest,
   StageView,
-  StoryMessage,
+  TokenRollRequest,
 } from '../app/core/api/models';
+import { LiveMessage } from '../app/core/live/live';
 import { PretendCatalogue } from './pretend-catalogue';
 import { PretendEncounters } from './pretend-encounters';
+import { PretendParty } from './pretend-party';
 
 /** A page as the DM has it, with everything. */
 type Page = Omit<PageView, 'cover' | 'pieces'> & {
@@ -71,9 +72,11 @@ export class PretendStory {
   notes: NoteView[] = [];
   stage: StageView = {};
   /** What is said about it to whoever has the campaign open. */
-  tell: (message: StoryMessage | EncounterMessage) => void = () => undefined;
+  tell: (message: LiveMessage) => void = () => undefined;
   readonly catalogue: PretendCatalogue;
   readonly encounters: PretendEncounters;
+  /** Nobody, until a test says who. */
+  readonly party: PretendParty;
 
   constructor(
     readonly me: string,
@@ -85,6 +88,8 @@ export class PretendStory {
       return { name, monster };
     });
     this.encounters.tell = (message) => this.tell(message);
+    this.party = new PretendParty(me, dm);
+    this.party.tell = (message) => this.tell(message);
   }
 
   add(kind: PageKind, id: string, title: string, more: More = {}): this {
@@ -163,7 +168,9 @@ export class PretendStory {
       case 'notes':
         return this.aboutNotes(method, id, body as NoteView);
       case 'catalogue':
-        return this.catalogue.answer(method, id, query);
+        return this.catalogue.answer(method, id, query, part);
+      case 'entries':
+        return this.catalogue.answerAboutEntries(method, id, body);
       case 'monsters':
         return this.catalogue.answerAboutMonsters(method, id, part, body);
       case 'shown-entries':
@@ -171,13 +178,17 @@ export class PretendStory {
       case 'encounters':
         return this.encounters.answer(method, address.split('/').slice(2), body);
       case 'maps':
+        if (part === 'tokens' && change === 'rolls') {
+          this.party.rollForToken(piece, body as TokenRollRequest);
+          return {};
+        }
         return part === 'arrivals' ? this.encounters.bring(id, body as ArrivalsRequest) : undefined;
       case 'pages':
         return part === 'pieces'
           ? this.aboutPieces(method, id, piece, change, body)
           : this.aboutPages(method, id, part, body);
       default:
-        return undefined;
+        return this.party.answer(method, address.split('/').slice(1), body);
     }
   }
 

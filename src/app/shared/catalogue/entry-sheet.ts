@@ -9,6 +9,7 @@ import { Portrait } from '../codex/portrait';
 import { Challenge } from './challenge';
 import { GUIDE } from './guide';
 import { MonsterSheet } from './monster-sheet';
+import { OptionSheet } from './option-sheet';
 import { RulesText } from './rules-text';
 
 /** A word of a line, which can have a page of its own. */
@@ -27,11 +28,13 @@ const COMMAS = /, (?![^(]*\))/;
 /** Something of the catalogue, whatever it is, with everything that is known about it. */
 @Component({
   selector: 'app-entry-sheet',
-  imports: [Challenge, MonsterSheet, Portrait, RouterLink, RulesText],
+  imports: [Challenge, MonsterSheet, OptionSheet, Portrait, RouterLink, RulesText],
   template: `
     @let it = entry();
     @if (it.monster; as monster) {
       <app-monster-sheet [name]="it.name" [monster]="monster" [face]="it.own?.face" />
+    } @else if (isAnOption()) {
+      <app-option-sheet [entry]="it" [titled]="titled()" />
     } @else {
       @if (titled()) {
         <header>
@@ -132,6 +135,10 @@ export class EntrySheet {
   protected readonly guide = inject(GUIDE, { optional: true });
   protected readonly wayTo = wayTo;
   protected readonly emblem = computed(() => emblemOf(this.entry()));
+  protected readonly isAnOption = computed(() => {
+    const { heroClass, subclass, species, background, feat } = this.entry();
+    return !!(heroClass ?? subclass ?? species ?? background ?? feat);
+  });
   protected readonly subtitle = computed(() => subtitleOf(this.entry()));
   protected readonly text = computed(() => {
     const { spell, equipment, magicItem, rule } = this.entry();

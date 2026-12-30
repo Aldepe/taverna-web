@@ -36,6 +36,8 @@
         <p class="opening">Abriendo la campaña…</p>
       }
     </main>
+    <app-asked />
+    <app-dice-overlay (followed)="hurt($event)" />
   </div>
   @if (status() === 'lost') {
     <p class="lost" role="status">Se ha cortado la conexión. Volviendo a entrar…</p>
@@ -44,3 +46,5 @@
 
 <p class="notice" role="status" [class.gone]="!notice()">{{ notice() }}</p>
 <app-search-dialog #finder />
+<app-by-hand />
+<app-gift-notice />

@@ -66,7 +66,11 @@ export class PretendTable {
       'GET /session': { account: { ...me, email: 'one@example.com' }, firstAccount: false },
       [`GET ${here}`]: { ...campaign, role: dm ? 'DM' : 'PLAYER' },
       [`GET ${here}/table`]: { map: onTable, playersDraw: false, healthShown, dm, stamp: 1 },
-      [`GET ${here}/characters`]: [this.waiting.creature],
+      [`GET ${here}/characters`]: {
+        stamp: 1,
+        characters: [this.waiting.creature, ...story.party.characters.values()],
+      },
+      'GET /account/dice': { enamel: 'RED' },
       [`GET ${here}/maps`]: maps,
       [`GET ${here}/token-images`]: [{ id: '3', name: 'Dragón' }],
       [`GET ${here}/maps/${coast}`]: this.map(maps[0], tokens, combat),

@@ -2,12 +2,12 @@ import { Component, input, output } from '@angular/core';
 import { TokenView } from '../../../core/api/models';
 import { Portrait } from '../../../shared/codex/portrait';
 
-/** The monsters that are there, to look at the sheet of another one. */
+/** Whoever else is there and has a sheet, to look at it. */
 @Component({
   selector: 'app-medals',
   imports: [Portrait],
   template: `
-    <nav aria-label="Los demás monstruos">
+    <nav aria-label="Las demás fichas">
       @for (each of of(); track each.id) {
         <button
           type="button"

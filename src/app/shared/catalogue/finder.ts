@@ -11,7 +11,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { EmblemView, EntryRowView, Rarity } from '../../core/api/models';
+import { EmblemView, EntryKind, EntryRowView, Rarity } from '../../core/api/models';
 import { Catalogue, Question } from '../../core/catalogue/catalogue';
 import { emblemOf } from '../../core/catalogue/emblems';
 import { detailOf, Shelf, SHELVES } from '../../core/catalogue/shelves';
@@ -22,12 +22,15 @@ import {
   FAMILIES,
   ITEMS,
   levelOf,
+  OPTIONS,
   RARITIES,
   SCHOOLS,
+  thousands,
   TYPES,
   valueOf,
 } from '../../core/catalogue/words';
 import { explain } from '../../core/problems/problems';
+import { Story } from '../../core/story/story';
 import { Carry } from '../carry/carry';
 import { Medallion, Spot } from '../carry/carrying';
 import { Icon } from '../codex/icon';
@@ -37,6 +40,8 @@ import { Portrait } from '../codex/portrait';
 const PAUSE = 140;
 
 const CHALLENGES = ['0', '1/8', '1/4', '1/2', ...Array.from({ length: 30 }, (_, i) => `${i + 1}`)];
+/** How many the server gives. */
+const MOST = 1000;
 const HARDEST = 30;
 const HIGHEST = 9;
 
@@ -47,10 +52,19 @@ interface Filters {
   to?: number;
   rarity?: Rarity;
   forClass?: CharacterClass;
-  own: boolean;
+  /** Only one of the kinds of the shelf. */
+  kind?: EntryKind;
+  books?: Books;
 }
 
-const NONE: Filters = { categories: new Set(), own: false };
+/** The ones that come from other books can be in English, or be of the old rules. */
+type Books = 'spanish' | 'new' | 'own';
+const BOOKS: readonly { books: Books; name: string }[] = [
+  { books: 'spanish', name: 'Solo en español' },
+  { books: 'new', name: 'Solo de las reglas de 2024' },
+];
+
+const NONE: Filters = { categories: new Set() };
 
 interface Medal {
   key: string;
@@ -99,6 +113,7 @@ export class Finder {
   readonly letGo = output<{ row: EntryRowView; at: Spot }>();
 
   private readonly catalogue = inject(Catalogue);
+  private readonly dm = inject(Story).dm;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly box = viewChild.required<ElementRef<HTMLInputElement>>('box');
 
@@ -113,6 +128,10 @@ export class Finder {
   ];
   protected readonly rarities = Object.entries(RARITIES);
   protected readonly classes = Object.entries(CLASSES);
+  protected readonly options = OPTIONS;
+  protected readonly books = computed(() =>
+    this.dm() ? [...BOOKS, { books: 'own' as const, name: 'Solo lo que has escrito tú' }] : BOOKS,
+  );
   /** From the lowest to the highest, for the monsters and for the spells. */
   protected readonly levels = computed(() =>
     this.shelf() === 'MONSTERS'
@@ -130,11 +149,14 @@ export class Finder {
   private timer?: ReturnType<typeof setTimeout>;
 
   private readonly question = computed<Question>(() => {
-    const { categories, from, to, rarity, forClass, own } = this.filters();
+    const { categories, from, to, rarity, forClass, kind, books } = this.filters();
     return {
-      ...{ kinds: this.about().kinds, categories: [...categories], from, to, rarity, forClass },
+      kinds: kind ? [kind] : this.about().kinds,
+      ...{ categories: [...categories], from, to, rarity, forClass },
       text: this.words() || undefined,
-      own: own || undefined,
+      language: books === 'spanish' ? 'SPANISH' : undefined,
+      ruleset: books === 'new' ? '2024' : undefined,
+      own: books === 'own' || undefined,
     };
   });
   protected readonly answer = resource({
@@ -159,7 +181,10 @@ export class Finder {
     if (!rows) {
       return '';
     }
-    return `${rows.length} ${rows.length === 1 ? one : many}`;
+    // There can be thousands of them, and the server only gives the first ones.
+    return rows.length === MOST
+      ? `Los ${thousands(MOST)} primeros. Busca un nombre o elige menos`
+      : `${rows.length} ${rows.length === 1 ? one : many}`;
   });
   /** What the medals that are pressed mean, for whoever does not know them yet. */
   protected readonly names = computed(() =>
@@ -210,6 +235,8 @@ export class Finder {
     this.filter({ categories: new Set(category ? [category] : []) });
   }
 
+  protected readonly asKind = (value: string) => (value || undefined) as EntryKind | undefined;
+  protected readonly asBooks = (value: string) => (value || undefined) as Books | undefined;
   protected readonly asRarity = (value: string) => (value || undefined) as Rarity | undefined;
   protected readonly asClass = (value: string) =>
     (value || undefined) as CharacterClass | undefined;

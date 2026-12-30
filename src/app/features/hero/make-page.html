@@ -1,0 +1,88 @@
+<div class="question">
+  <nav aria-label="Los pasos">
+    <ol>
+      @for (it of steps(); track it.step) {
+        <li [class.done]="it.isDone" [class.now]="it.isNow">
+          <button
+            type="button"
+            [attr.aria-current]="it.isNow ? 'step' : null"
+            (click)="go(it.step)"
+          >
+            <b>{{ it.number }}</b>
+            <span>{{ it.name }}</span>
+            <small>{{ it.answer }}</small>
+          </button>
+        </li>
+      }
+    </ol>
+  </nav>
+
+  @if (making.problem(); as problem) {
+    <p role="alert">{{ explain(problem) }}</p>
+  }
+
+  @for (now of [{ step: making.step() }]; track now.step) {
+    <div class="answer">
+      @switch (now.step) {
+        @case ('scores') {
+          <app-scores-step />
+        }
+        @case ('choices') {
+          <h1>¿Qué más hay que elegir?</h1>
+          @if (making.numbers(); as numbers) {
+            @for (it of making.choices(); track it.path) {
+              <app-decision
+                [decision]="it"
+                [numbers]="numbers"
+                (picked)="making.pick(it.path, $event)"
+              />
+            } @empty {
+              <p class="hint">
+                {{
+                  making.heroClass()
+                    ? 'No hay nada más que elegir.'
+                    : 'Elige antes una clase y una especie.'
+                }}
+              </p>
+            }
+          }
+        }
+        @case ('spells') {
+          <h1>¿Qué conjuros sabe?</h1>
+          @if (making.numbers(); as numbers) {
+            @for (it of making.spells(); track it.path) {
+              <app-decision
+                [decision]="it"
+                [numbers]="numbers"
+                (picked)="making.pick(it.path, $event)"
+              />
+            }
+          }
+        }
+        @case ('things') {
+          <app-kit-step />
+        }
+        @case ('name') {
+          <app-name-step />
+        }
+        @default {
+          <app-medal-step [part]="part()" (done)="next()" />
+        }
+      }
+    </div>
+  }
+
+  <p class="actions">
+    @if (isLast()) {
+      <button type="button" [disabled]="!making.name().trim() || isFinishing()" (click)="finish()">
+        Terminar
+      </button>
+    } @else if (!['class', 'species', 'background'].includes(making.step())) {
+      <button type="button" (click)="next()">Seguir</button>
+    }
+    @if (!making.isEmpty()) {
+      <button type="button" class="quiet danger" (click)="forget()">Empezar de cero</button>
+    }
+  </p>
+</div>
+<app-forming role="complementary" aria-label="Tu ficha" tabindex="0" />

@@ -3,6 +3,7 @@ import { SourceResponse, SourceTrouble } from '../../../core/api/models';
 import { Catalogue } from '../../../core/catalogue/catalogue';
 import { Story } from '../../../core/story/story';
 import { Notice } from '../notice';
+import { OpenBooks } from './open-books';
 
 const WHEN = new Intl.DateTimeFormat('es', { dateStyle: 'long', timeStyle: 'short' });
 
@@ -26,6 +27,7 @@ const AGAIN = 1_500;
 /** Where the catalogue comes from, under which licences, and how the last update went. */
 @Component({
   selector: 'app-sources-page',
+  imports: [OpenBooks],
   template: `
     <h1>Licencia y fuentes</h1>
 
@@ -51,9 +53,45 @@ const AGAIN = 1_500;
         >.
       </blockquote>
       <p>
-        Los textos están divididos en fichas, y se han corregido algunas erratas. No trae todos los
-        monstruos de los libros: el contemplador y otros no son libres.
+        Lo que solo estaba en el documento de 2014, como el semielfo o el orco de entonces, también
+        está, y lo dice.
       </p>
+      <blockquote>
+        Esta obra incluye materiales extraídos del Documento de referencia del sistema 5.1 (“SRD
+        5.1”) de Wizards of the Coast LLC, que está disponible en
+        <a
+          href="https://dnd.wizards.com/es/resources/systems-reference-document"
+          target="_blank"
+          rel="noopener"
+          >https://dnd.wizards.com/es/resources/systems-reference-document</a
+        >. El SRD 5.1 tiene la licencia Creative Commons Atribución/Reconocimiento 4.0 Licencia
+        Pública Internacional, que está disponible en
+        <a
+          href="https://creativecommons.org/licenses/by/4.0/legalcode.es"
+          target="_blank"
+          rel="noopener"
+          >https://creativecommons.org/licenses/by/4.0/legalcode.es</a
+        >.
+      </blockquote>
+      <p>
+        Los textos están divididos en fichas, y se han corregido algunas erratas. No traen todo lo
+        de los libros: el contemplador y muchas subclases no son libres.
+      </p>
+    </section>
+
+    <section>
+      <h2>Libros abiertos</h2>
+      <p>
+        @if (story.dm()) {
+          Otras editoriales sí dejan usar los suyos. Añade los que quieras, y
+          <a href="https://open5e.com" target="_blank" rel="noopener">Open5e</a> los envía a este
+          servidor. Valen para todas tus campañas. Están en inglés, casi todos con las reglas de
+          2014, y en las listas se pueden dejar fuera.
+        } @else {
+          Son los que usa tu DM, además del documento. Están en inglés.
+        }
+      </p>
+      <app-open-books />
     </section>
 
     <section>

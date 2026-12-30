@@ -1,0 +1,206 @@
+@if (it(); as it) {
+  @if (creature(); as creature) {
+    <article [class.changing]="touching.isChanging()">
+      <header>
+        <button
+          type="button"
+          class="medal"
+          aria-label="Cambiar su medalla"
+          title="Cambiar su medalla"
+          (click)="medals.open()"
+        >
+          <app-portrait [of]="creature" />
+        </button>
+        <div class="who">
+          <h1>
+            @if (touching.isChanging()) {
+              <app-line
+                label="Su nombre"
+                [value]="creature.name"
+                [most]="40"
+                [needed]="true"
+                [save]="rename"
+              />
+            } @else {
+              {{ creature.name }}
+            }
+          </h1>
+          <p>{{ line() }}</p>
+          <p>{{ origin() }}</p>
+        </div>
+        <app-hero-states [creature]="creature" />
+        <app-inspiration [hero]="it" />
+        <span class="level"
+          ><small>Nivel</small><b>{{ it.level }}</b></span
+        >
+        <div class="acts">
+          <button type="button" (click)="rests.open()"><app-icon name="bed" /> Descansar</button>
+          <button type="button" [class.now]="canGoUp()" [disabled]="!canGoUp()" (click)="goUp()">
+            <app-icon name="up" /> Subir de nivel
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="touching.isChanging()"
+            (click)="touching.isChanging.set(!touching.isChanging())"
+          >
+            <app-icon [name]="touching.isChanging() ? 'check' : 'draw'" />
+            {{ touching.isChanging() ? 'Ya está' : 'Cambiar' }}
+          </button>
+        </div>
+      </header>
+
+      @if (pending().length && !touching.isChanging()) {
+        <p class="pending">
+          <span>
+            {{ pending().length === 1 ? 'Queda algo' : 'Quedan ' + pending().length + ' cosas' }}
+            por elegir.
+          </span>
+          <button type="button" class="small" (click)="choose(pending(), choices)">
+            Elegir ahora
+          </button>
+        </p>
+      }
+      @if (touching.isChanging()) {
+        <p class="pending changing">
+          <span>Toca un número para ver de dónde sale o para cambiarlo.</span>
+          <button type="button" class="small" (click)="choose(decisions(), choices)">
+            Lo que ha elegido
+          </button>
+          @if (story.dm()) {
+            <label>
+              Lo lleva
+              <select #owner (change)="give(owner.value)">
+                <option value="">Yo</option>
+                @for (person of story.players(); track person.account) {
+                  <option [value]="person.account" [selected]="person.account === creature.owner">
+                    {{ person.name }}
+                  </option>
+                }
+              </select>
+            </label>
+          }
+          <button type="button" class="quiet danger" (click)="removal.open()">
+            Borrar el personaje…
+          </button>
+        </p>
+      }
+
+      <app-hero-facts [hero]="it" [creature]="creature" />
+      <app-hero-abilities [hero]="it" />
+
+      <div class="columns">
+        <div>
+          <app-hero-form [hero]="it" />
+          <app-hero-attacks [hero]="it" />
+          <app-hero-resources [hero]="it" />
+          <app-hero-companions [hero]="it" />
+        </div>
+        <div>
+          <app-hero-spells [hero]="it" (opened)="read($event)" />
+          <app-hero-things [hero]="it" />
+        </div>
+        <div>
+          <app-hero-features [hero]="it" />
+          @if (touching.isChanging()) {
+            <app-own-traits [hero]="it" />
+          }
+        </div>
+      </div>
+
+      <section class="story" aria-labelledby="who-title">
+        <h2 id="who-title">Quién es</h2>
+        <p class="hint">Solo lo leéis tu DM y tú.</p>
+        <dl>
+          @for (each of lines; track each.line) {
+            <div [class.long]="each.long">
+              <dt>{{ each.name }}</dt>
+              <dd>
+                <app-line
+                  [label]="each.name"
+                  [hint]="each.hint"
+                  [most]="each.long ? 4000 : 120"
+                  [value]="it.whole.build.biography[each.line] || ''"
+                  [save]="tell(each.line)"
+                />
+              </dd>
+            </div>
+          }
+        </dl>
+      </section>
+    </article>
+
+    <app-dialog
+      #numbers
+      [title]="touching.touched()?.what ?? ''"
+      (closed)="touching.touched.set(undefined)"
+    >
+      <ng-template>
+        @if (touching.touched(); as touched) {
+          <app-number-card [hero]="it" [it]="touched" (done)="numbers.close()" />
+        }
+      </ng-template>
+    </app-dialog>
+    <app-dialog #spells [title]="spell()?.name ?? ''">
+      <ng-template>
+        @if (spell(); as spell) {
+          <app-spell-card [hero]="it" [spell]="spell" (done)="spells.close()" />
+        }
+      </ng-template>
+    </app-dialog>
+    <app-dialog #rests title="Descansar">
+      <ng-template>
+        <app-resting [hero]="it" (done)="rests.close()" />
+      </ng-template>
+    </app-dialog>
+    <app-dialog #levels [title]="'Subir al nivel ' + (it.whole.build.levels.length + 1)">
+      <ng-template>
+        <app-level-up [hero]="it" (done)="levels.close()" />
+      </ng-template>
+    </app-dialog>
+    <app-dialog #choices class="wide" title="Lo que elige" (closed)="choosing.set(undefined)">
+      <ng-template>
+        <div class="choices">
+          @for (each of asked(); track each.path) {
+            <app-decision
+              [decision]="each"
+              [numbers]="it.whole.numbers"
+              (picked)="pick(each.path, $event)"
+            />
+          }
+        </div>
+        <p><button type="button" (click)="choices.close()">Listo</button></p>
+      </ng-template>
+    </app-dialog>
+    <app-dialog #medals title="Su medalla">
+      <ng-template>
+        <app-emblem-chooser
+          [name]="creature.name"
+          [emblem]="emblem()"
+          [face]="creature.image"
+          [save]="portray"
+          (chosen)="draw($event)"
+          (faceless)="faceless()"
+        />
+      </ng-template>
+    </app-dialog>
+    <app-dialog #removal title="¿Borrar este personaje?">
+      <ng-template>
+        <app-confirmation action="Borrarlo" [confirm]="delete" (cancelled)="removal.close()">
+          <strong>{{ creature.name }}</strong> desaparece de la campaña y de todos los mapas, con
+          todo lo que hay en su ficha. No se puede deshacer.
+        </app-confirmation>
+      </ng-template>
+    </app-dialog>
+  }
+} @else if (seen(); as seen) {
+  <div class="other">
+    <app-portrait
+      [of]="{ name: creature()?.name ?? '', image: creature()?.image, emblem: emblem() }"
+    />
+    <h1>{{ creature()?.name }}</h1>
+    <p>{{ classesOf(seen.classes) }}</p>
+    <p class="hint">Su ficha solo la ven quien lo lleva y tu DM.</p>
+  </div>
+} @else {
+  <p class="hint">{{ heroes.ready() ? 'Este personaje ya no está.' : 'Abriendo su ficha…' }}</p>
+}

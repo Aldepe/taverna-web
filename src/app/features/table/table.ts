@@ -8,11 +8,10 @@ import {
   DrawingView,
   HealthRulesView,
   TableCommand,
-  TableMessage,
   TableResponse,
   TokenView,
 } from '../../core/api/models';
-import { isAboutTheTable, Live, LiveMessage } from '../../core/live/live';
+import { isAboutTheTable, Live, LiveMessage, MapMessage } from '../../core/live/live';
 import { ConnectionLost, explain, isACut, reasonOf } from '../../core/problems/problems';
 import { Session } from '../../core/session/session';
 import { Place } from '../../shared/geometry/grid';
@@ -107,12 +106,12 @@ export class Table implements OnDestroy {
   readonly canRedo = computed(() => this.undone().length > 0);
 
   /** What has just happened, for whoever wants to show it and not only its result. */
-  readonly news = new Subject<TableMessage>();
+  readonly news = new Subject<MapMessage>();
 
   private readonly done = signal<readonly Deed[]>([]);
   private readonly undone = signal<readonly Deed[]>([]);
   /** What arrives while a map is on its way waits here. */
-  private heard?: TableMessage[];
+  private heard?: MapMessage[];
   private loads = 0;
   /**
    * What is done with a token waits for what was done before with it: each change needs the version that the last one
@@ -495,7 +494,7 @@ export class Table implements OnDestroy {
     }
   }
 
-  private understand(message: TableMessage): void {
+  private understand(message: MapMessage): void {
     if (message.type === 'TABLE') {
       const before = this.answer();
       if (before && message.stamp > before.stamp) {
@@ -529,7 +528,7 @@ export class Table implements OnDestroy {
   /** Asks for the whole map. What is heard meanwhile is added at the end, if it was not already in it. */
   private async load(): Promise<void> {
     const load = ++this.loads;
-    const heard: TableMessage[] = (this.heard = this.heard ?? []);
+    const heard: MapMessage[] = (this.heard = this.heard ?? []);
     const { campaign } = this;
     try {
       const answer = await this.api.invoke(getTable, { campaign });

@@ -1,5 +1,5 @@
 import { Component, computed, ElementRef, input, output, signal, viewChild } from '@angular/core';
-import { BlowKind } from '../../../core/api/models';
+import { BlowKind } from '../../core/api/models';
 
 /** How many points, and what for. Enter is a blow, which is what is written most. */
 @Component({

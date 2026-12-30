@@ -1,17 +1,17 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { EmblemView, Enamel } from '../../../core/api/models';
-import { Portrait } from '../../../shared/codex/portrait';
-import { NewMedal } from '../../../shared/images/new-medal';
-import { Drawings } from '../../../shared/medal/drawings';
-import { ENAMEL_NAMES, ENAMELS } from '../../../shared/medal/enamels';
+import { EmblemView, Enamel } from '../../core/api/models';
+import { Portrait } from '../codex/portrait';
+import { NewMedal } from '../images/new-medal';
+import { Drawings } from './drawings';
+import { ENAMEL_NAMES, ENAMELS } from './enamels';
 
-/** What one of the monsters of the DM has on its medal: a drawing and its colour, or an image. */
+/** What somebody has on their medal: a drawing and its colour, or an image. */
 @Component({
   selector: 'app-emblem-chooser',
   imports: [NewMedal, Portrait],
   template: `
-    @if (isUploading()) {
-      <app-new-medal [name]="name()" [save]="save()" (cancelled)="isUploading.set(false)" />
+    @if (isUploading() && save(); as save) {
+      <app-new-medal [name]="name()" [save]="save" (cancelled)="isUploading.set(false)" />
     } @else {
       <div class="now">
         <app-portrait [of]="{ name: name(), emblem: emblem() }" />
@@ -41,7 +41,9 @@ import { ENAMEL_NAMES, ENAMELS } from '../../../shared/medal/enamels';
         }
       </div>
       <div class="actions">
-        <button type="button" (click)="isUploading.set(true)">Subir una imagen</button>
+        @if (save()) {
+          <button type="button" (click)="isUploading.set(true)">Subir una imagen</button>
+        }
         @if (face()) {
           <button type="button" class="quiet" (click)="faceless.emit()">
             Quitar la imagen y dejar el dibujo
@@ -131,7 +133,8 @@ export class EmblemChooser {
   readonly emblem = input.required<EmblemView>();
   /** The image that it has, instead of the drawing. */
   readonly face = input<string>();
-  readonly save = input.required<(name: string, image: Blob) => Promise<void>>();
+  /** Without it, there are only drawings. */
+  readonly save = input<(name: string, image: Blob) => Promise<void>>();
   readonly chosen = output<EmblemView>();
   readonly faceless = output();
 

@@ -54,7 +54,7 @@ const PANELS: readonly { panel: Panel & ('combat' | 'bag' | 'maps' | 'grid'); na
           type="button"
           aria-label="Margen"
           aria-keyshortcuts="G"
-          data-name="Margen: guion, ficha y reglas (G)"
+          data-name="Margen: guion, ficha, tiradas y reglas (G)"
           [attr.aria-expanded]="!!tools.margin()"
           (click)="tools.toggleMargin()"
         >
@@ -73,16 +73,16 @@ const PANELS: readonly { panel: Panel & ('combat' | 'bag' | 'maps' | 'grid'); na
         }
       </div>
     } @else {
-      <div role="group" aria-label="Las reglas">
+      <div role="group" aria-label="El margen">
         <button
           type="button"
-          aria-label="Consultar las reglas"
+          aria-label="Margen"
           aria-keyshortcuts="G"
-          data-name="Consultar las reglas (G)"
+          data-name="Margen: ficha, tiradas y reglas (G)"
           [attr.aria-expanded]="!!tools.margin()"
           (click)="tools.toggleMargin()"
         >
-          <app-icon name="rules" />
+          <app-icon name="page" />
         </button>
       </div>
     }

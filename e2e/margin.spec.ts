@@ -77,7 +77,8 @@ test('a monster goes from the bestiary to the map', async ({ page }) => {
 
 test('a player looks up the rules, and sees what the DM shows', async ({ page }) => {
   const { story } = await sit(page, jon);
-  await page.getByRole('button', { name: 'Consultar las reglas' }).click();
+  await page.getByRole('button', { name: 'Margen' }).click();
+  await page.getByRole('button', { name: 'Consultar', exact: true }).click();
   const look = page.locator('app-look-up');
   await look.getByRole('button', { name: 'Reglas' }).click();
   await look.getByRole('button', { name: /^Agarrado/ }).click();

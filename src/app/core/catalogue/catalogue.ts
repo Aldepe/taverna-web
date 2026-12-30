@@ -1,10 +1,16 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Api } from '../api/api';
 import {
+  addEntry,
   addMonster,
+  chooseBook,
+  deleteEntry,
   deleteMonster,
+  editEntry,
   editMonster,
   getEntry,
+  leaveBook,
+  listBooks,
   listSources,
   lookInCatalogue,
   LookInCatalogue$Params,
@@ -14,12 +20,14 @@ import {
   updateCatalogue,
 } from '../api/functions';
 import {
+  BookResponse,
   EntryKind,
   EntryRowView,
   EntryView,
   MonsterView,
   ReadersView,
   SourceResponse,
+  WrittenSheetView,
 } from '../api/models';
 import { newId } from '../new-id';
 import { reasonOf } from '../problems/problems';
@@ -31,7 +39,10 @@ export type Question = Omit<LookInCatalogue$Params, 'campaign'>;
 export type Named = Pick<EntryRowView, 'id' | 'kind' | 'name'>;
 
 /** When two of them have the same name, a text usually means the first one. */
-const FOUND_BY_NAME: readonly EntryKind[] = ['SPELL', 'MAGIC_ITEM', 'EQUIPMENT', 'RULE'];
+const FOUND_BY_NAME: readonly EntryKind[] = [
+  ...(['SPELL', 'MAGIC_ITEM', 'EQUIPMENT', 'RULE'] as const),
+  ...(['FEAT', 'SUBCLASS', 'CLASS', 'SPECIES', 'BACKGROUND'] as const),
+];
 
 const lower = (name: string) => name.toLocaleLowerCase('es');
 
@@ -72,6 +83,14 @@ export class Catalogue {
   /** Whether it was asked for and there is no such thing for this person. */
   isLost(id: string): boolean {
     return this.lost().has(id);
+  }
+
+  /** The same, for whoever cannot go on without it. */
+  async read(id: string | undefined): Promise<EntryView | undefined> {
+    if (id && !this.entry(id)) {
+      await this.ask(id);
+    }
+    return id ? this.entry(id) : undefined;
   }
 
   /** Asks for it if it is not here. */
@@ -185,6 +204,30 @@ export class Catalogue {
     this.changes.update((many) => many + 1);
   }
 
+  // Everything else that the DM writes, or pastes from their books
+
+  /** Gives back the identifier of the new one. */
+  async add(name: string, sheet: WrittenSheetView): Promise<string> {
+    const id = newId();
+    await this.api.invoke(addEntry, { campaign: this.campaign, body: { id, name, sheet } });
+    this.hasMore();
+    return id;
+  }
+
+  async edit({ id, own }: EntryView, name: string, sheet: WrittenSheetView): Promise<void> {
+    const body = { name, sheet, version: own?.version ?? 0 };
+    await this.api.invoke(editEntry, { campaign: this.campaign, entry: id, body });
+    await this.ask(id);
+    this.hasMore();
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.api.invoke(deleteEntry, { campaign: this.campaign, entry: id });
+    this.lost.update((lost) => new Set(lost).add(id));
+    this.opened.update((opened) => new Map([...opened].filter(([each]) => each !== id)));
+    this.hasMore();
+  }
+
   // Where everything comes from
 
   sources(): Promise<SourceResponse[]> {
@@ -193,5 +236,27 @@ export class Catalogue {
 
   update(): Promise<void> {
     return this.api.invoke(updateCatalogue, { campaign: this.campaign });
+  }
+
+  /** The ones with an open licence. A player only gets the ones that their DM uses. */
+  books(): Promise<BookResponse[]> {
+    return this.api.invoke(listBooks, { campaign: this.campaign });
+  }
+
+  /** If it is not in the server yet, it begins to come. Asking for it again tries again. */
+  async choose(book: string): Promise<void> {
+    await this.api.invoke(chooseBook, { campaign: this.campaign, book });
+    this.hasMore();
+  }
+
+  async leave(book: string): Promise<void> {
+    await this.api.invoke(leaveBook, { campaign: this.campaign, book });
+    this.hasMore();
+  }
+
+  /** Something has come or has gone, so the lists have to look again, and the names too. */
+  hasMore(): void {
+    this.askedForNames = false;
+    this.changes.update((many) => many + 1);
   }
 }

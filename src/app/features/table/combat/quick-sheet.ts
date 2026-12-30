@@ -11,8 +11,8 @@ import { TokenView } from '../../../core/api/models';
 import { Icon } from '../../../shared/codex/icon';
 import { ConditionPicker } from '../creature/condition-picker';
 import { Creatures } from '../creature/creatures';
-import { healthOf } from '../creature/health';
-import { Strike } from '../creature/strike';
+import { healthOf } from '../../../shared/health/health';
+import { Strike } from '../../../shared/health/strike';
 import { Table } from '../table';
 import { Combat, Fighter } from './combat';
 
