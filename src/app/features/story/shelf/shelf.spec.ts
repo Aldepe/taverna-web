@@ -110,6 +110,21 @@ describe('the bestiary', () => {
     expect(web.find('app-entry-sheet').textContent).toContain('8d6');
   });
 
+  it('also leads there from what has come in English', async () => {
+    const web = await come('nerea', '/bestiario', ({ catalogue }) => {
+      const mage = entryOf('Mago');
+      const actions = [{ name: 'Spellcasting', text: '- **1/Day Each:** *Fireball*, *Fly*' }];
+      const monster = { ...mage.monster!, actions };
+      catalogue.entries.push({ ...mage, id: 'mage', name: 'Mage', monster });
+    });
+    await web.pick('Mage');
+
+    await vi.waitFor(() => expect(web.all('app-rules-text a')).toHaveLength(2));
+    expect(web.all('app-rules-text a')[1].getAttribute('href')).toBe(
+      `/campanas/7/conjuros/${entryOf('Volar').id}`,
+    );
+  });
+
   it('is only for the DM, but the spells and the rules are for everybody', async () => {
     const web = await come('jon', '/bestiario');
     expect(web.text()).toContain('El bestiario es de tu DM');

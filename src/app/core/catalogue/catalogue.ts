@@ -109,9 +109,13 @@ export class Catalogue {
   private async askForNames(): Promise<void> {
     try {
       const rows = await Promise.all(FOUND_BY_NAME.map((kind) => this.look({ kinds: [kind] })));
-      this.all.set(
-        new Map(rows.reverse().flatMap((some) => some.map((row) => [lower(row.name), row]))),
-      );
+      const inOrder = rows.reverse().flat();
+      // Whatever came in English names the others in English too.
+      const english = inOrder
+        .filter((row) => row.english)
+        .map((row) => [row.english, row] as const);
+      const spanish = inOrder.map((row) => [row.name, row] as const);
+      this.all.set(new Map([...english, ...spanish].map(([name, row]) => [lower(name), row])));
     } catch {
       // The names are only words this time, and the next text tries again.
       this.askedForNames = false;
