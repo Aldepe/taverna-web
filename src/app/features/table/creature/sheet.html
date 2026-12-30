@@ -10,6 +10,7 @@
           <input
             #name
             class="name"
+            [class.long]="creature.name.length > 14"
             aria-label="Nombre de la ficha"
             maxlength="40"
             [value]="creature.name"
