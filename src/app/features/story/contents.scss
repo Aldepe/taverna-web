@@ -29,60 +29,6 @@ nav {
   font-size: 1.1rem;
 }
 
-// Whoever this person plays with. It goes before everything else, because it is what they look for the most.
-.mine a {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  margin-left: -1.4rem;
-  padding: 0.35rem 1.4rem 0.4rem;
-  color: var(--ink);
-  line-height: 1.1;
-  text-decoration: none;
-
-  app-portrait,
-  i {
-    flex: none;
-    width: 2.4rem;
-    aspect-ratio: 1;
-  }
-
-  app-portrait {
-    border-width: 2.5px;
-  }
-
-  i {
-    border: 2px dashed currentColor;
-    border-radius: 50%;
-  }
-
-  b,
-  small {
-    display: block;
-  }
-
-  small {
-    color: var(--soft);
-    font-size: 1rem;
-    font-weight: 500;
-  }
-
-  &:hover b {
-    text-decoration: underline;
-    text-underline-offset: 0.15em;
-  }
-
-  &.open {
-    color: #fff8e2;
-    background: linear-gradient(90deg, #a01f18, #b8291f);
-    clip-path: polygon(0 0, 100% 0, calc(100% - 0.7rem) 50%, 100% 100%, 0 100%);
-
-    small {
-      color: inherit;
-    }
-  }
-}
-
 h2 {
   margin-bottom: 0.3rem;
   font-size: 1.15rem;

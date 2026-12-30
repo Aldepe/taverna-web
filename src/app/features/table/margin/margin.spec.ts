@@ -37,7 +37,7 @@ describe('the sheet in the margin', () => {
     const web = await sit({ combat: fighting() });
     await web.margin('Ficha');
     const chips = web
-      .all('app-fighting .chips')
+      .all('app-deed-chips ul')
       .map((some) =>
         [...some.children].map((each) => each.textContent.replace(/\s+/g, ' ').trim()),
       );

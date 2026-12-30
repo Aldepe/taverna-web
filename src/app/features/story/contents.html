@@ -9,41 +9,7 @@
   >
   <a class="button" [routerLink]="[...home, 'mesa']">Ir a la mesa</a>
 
-  @if (heroes.ready()) {
-    <ul class="mine" aria-label="Tus personajes">
-      @for (hero of heroes.mine(); track hero.id) {
-        @let creature = characters.of(hero.id);
-        <li>
-          <a
-            [routerLink]="[...home, 'personaje', hero.id]"
-            routerLinkActive="open"
-            ariaCurrentWhenActive="page"
-          >
-            <app-portrait [of]="creature!" />
-            <span>
-              <b>{{ creature?.name }}</b>
-              <small>{{ classesOf(hero.classes) }}</small>
-            </span>
-          </a>
-        </li>
-      }
-      @if (!story.dm() && !heroes.mine().length) {
-        <li>
-          <a
-            [routerLink]="[...home, 'personaje-nuevo']"
-            routerLinkActive="open"
-            ariaCurrentWhenActive="page"
-          >
-            <i></i>
-            <span>
-              <b>Tu personaje</b>
-              <small>Todavía no lo has creado</small>
-            </span>
-          </a>
-        </li>
-      }
-    </ul>
-  }
+  <app-mine />
 
   @let branches = tree();
   @if (story.dm() || branches.acts.length || branches.chapters.length || branches.scenes.length) {

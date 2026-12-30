@@ -3,16 +3,14 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CoverView, PageKind } from '../../core/api/models';
 import { ALL_SHELVES, SHELVES } from '../../core/catalogue/shelves';
-import { Characters } from '../../core/heroes/characters';
 import { Heroes } from '../../core/heroes/heroes';
-import { classesOf } from '../../core/heroes/words';
 import { CampaignInfo } from '../../core/story/campaign-info';
 import { KINDS, roman, SECTIONS } from '../../core/story/kinds';
 import { Story } from '../../core/story/story';
 import { rowOf } from '../../core/story/story-state';
 import { Icon } from '../../shared/codex/icon';
-import { Portrait } from '../../shared/codex/portrait';
 import { Sort, Sorted } from '../../shared/sort';
+import { Mine } from './mine';
 import { Notes } from './notes/notes';
 import { Notice } from './notice';
 
@@ -28,7 +26,7 @@ interface Chapter {
 /** The index of a campaign. A player finds in it only what they know. */
 @Component({
   selector: 'app-contents',
-  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, Icon, Portrait, Sort],
+  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, Icon, Mine, Sort],
   templateUrl: './contents.html',
   styleUrl: './contents.scss',
 })
@@ -37,8 +35,6 @@ export class Contents {
   protected readonly info = inject(CampaignInfo);
   protected readonly notes = inject(Notes);
   protected readonly heroes = inject(Heroes);
-  protected readonly characters = inject(Characters);
-  protected readonly classesOf = classesOf;
   private readonly notice = inject(Notice);
   private readonly router = inject(Router);
 

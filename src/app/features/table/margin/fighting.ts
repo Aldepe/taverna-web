@@ -37,6 +37,7 @@ import { Strike } from '../../../shared/health/strike';
 import { Table } from '../table';
 import { Tools } from '../tools';
 import { Aiming } from './aiming';
+import { DeedChips } from './deed-chips';
 import { HeroMargin } from './hero-margin';
 import { Medals } from './medals';
 import { Boxes } from '../../../shared/hero/boxes';
@@ -69,8 +70,8 @@ const NAMES = new Map(SECTIONS);
 @Component({
   selector: 'app-fighting',
   imports: [
-    ...[Aiming, Boxes, Challenge, HeroMargin, Life, Medals, Portrait, RulesText, Scores],
-    ...[Seal, Strike],
+    ...[Aiming, Boxes, Challenge, DeedChips, HeroMargin, Life, Medals, Portrait, RulesText],
+    ...[Scores, Seal, Strike],
   ],
   templateUrl: './fighting.html',
   styleUrl: './fighting.scss',

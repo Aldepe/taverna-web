@@ -128,7 +128,7 @@ describe('the dice of the DM', () => {
     web.party.luck = [18];
 
     await web.press('A Sir Aldric');
-    await web.click('app-fighting .chips .hit');
+    await web.click('app-deed-chips .hit');
     const attack = web.sent('POST /maps/coast/tokens/merrow/rolls')[0] as TokenRollRequest;
     expect(attack).toMatchObject({ kind: 'ATTACK', target: 'token of aldric', secret: false });
     expect(attack.bonus).toBeGreaterThan(0);
