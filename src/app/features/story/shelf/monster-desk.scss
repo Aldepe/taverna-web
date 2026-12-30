@@ -1,0 +1,171 @@
+@use '../../../shared/catalogue/sheet' as *;
+
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+header {
+  @include head;
+
+  .kind {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.6rem;
+    margin-top: 0.3rem;
+  }
+}
+
+.kind {
+  @include kind;
+
+  select {
+    min-height: 2rem;
+    padding: 0 0.3rem;
+    border-width: 1.5px;
+    font-size: 1.1rem;
+  }
+}
+
+.face {
+  flex: none;
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 50%;
+  outline: 0;
+  background: none;
+
+  &::after {
+    display: none;
+  }
+
+  &:hover {
+    transform: rotate(-3deg) scale(1.03);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--red);
+    outline-offset: 4px;
+  }
+}
+
+// The diamond is what is seen, and the list is over it.
+.challenge {
+  position: relative;
+  flex: none;
+  cursor: pointer;
+
+  select {
+    position: absolute;
+    inset: 12%;
+    width: 76%;
+    min-height: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &:focus-within {
+    outline: 3px solid var(--red);
+  }
+}
+
+.facts {
+  @include facts;
+
+  app-line {
+    font-size: 0.98rem;
+    text-align: center;
+  }
+
+  .wide app-line {
+    font-size: inherit;
+  }
+}
+
+.scores {
+  @include scores;
+
+  @container (max-width: 34rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+dl {
+  @include lines;
+
+  margin-top: 0.9rem;
+  font-size: 1.15rem;
+  line-height: 1.4;
+
+  dd app-line {
+    --hint: color-mix(in srgb, var(--soft) 75%, transparent);
+  }
+}
+
+section {
+  font-size: 1.15rem;
+  line-height: 1.32;
+
+  h3 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin: 1.1rem 0 0.3rem;
+    border-bottom: 2px solid var(--gold);
+    color: var(--red);
+    font-size: 1.3rem;
+
+    .quiet {
+      min-height: 2rem;
+      font-size: 1.05rem;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+.legendary {
+  color: var(--soft);
+}
+
+.row {
+  padding: 0.35rem 0 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.6rem;
+    color: var(--soft);
+  }
+
+  strong {
+    flex: 1 1 12rem;
+    color: var(--ink);
+    font-style: italic;
+  }
+
+  select {
+    min-height: 2rem;
+    padding: 0 0.3rem;
+    border: 0;
+    border-bottom: 1.5px dashed color-mix(in srgb, currentColor 45%, transparent);
+    color: inherit;
+    background-color: transparent;
+    font-size: 1.05rem;
+
+    option {
+      color: var(--ink);
+      background: var(--field);
+    }
+  }
+}

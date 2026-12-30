@@ -7,7 +7,7 @@ import { Icon } from '../../../shared/codex/icon';
 import { address } from '../../../shared/images/address';
 import { Characters } from '../creature/characters';
 import { Portrait } from '../../../shared/codex/portrait';
-import { Place } from '../geometry/grid';
+import { Place } from '../../../shared/geometry/grid';
 import { NewMedal } from '../../../shared/images/new-medal';
 import { TokenImages } from '../token-images';
 import { Panel } from './panel';
@@ -101,6 +101,9 @@ const OUT = 8;
         <p role="alert">{{ explain(error) }}</p>
       }
       <button type="button" (click)="addition.open()">Subir una imagen</button>
+      <button type="button" class="quiet ambush" (click)="ambushed.emit()">
+        <app-icon name="combat" /> Sacar un encuentro
+      </button>
     </app-panel>
 
     @if (carried(); as it) {
@@ -149,6 +152,16 @@ const OUT = 8;
 
     .hint {
       color: var(--soft);
+    }
+
+    .ambush {
+      gap: 0.5rem;
+      justify-content: flex-start;
+
+      app-icon {
+        flex: none;
+        width: 1.4rem;
+      }
     }
 
     h3 {
@@ -294,6 +307,8 @@ export class BagPanel {
   protected readonly images = inject(TokenImages);
   protected readonly characters = inject(Characters);
   readonly picked = output<Pick>();
+  /** The DM wants the enemies of an encounter. */
+  readonly ambushed = output();
 
   protected readonly explain = explain;
   protected readonly address = address;

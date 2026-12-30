@@ -40,17 +40,21 @@
                 (change)="edit({ status: asStatus(chosen.value) })"
               >
                 @for (each of possible(); track each) {
-                  <option [value]="each" [selected]="each === status">{{ statuses[each] }}</option>
+                  <option [value]="each" [selected]="each === status">
+                    {{ statusName({ kind: it.kind, status: each }) }}
+                  </option>
                 }
               </select>
             }
-            <app-show-button
-              what="esta página"
-              [verb]="it.kind === 'DOCUMENT' ? 'Mostrarlo entero' : 'Mostrar'"
-              [readers]="backstage.readers"
-              [players]="story.players()"
-              (changed)="show($event)"
-            />
+            @if (it.kind !== 'ENCOUNTER') {
+              <app-show-button
+                what="esta página"
+                [verb]="it.kind === 'DOCUMENT' ? 'Mostrarlo entero' : 'Mostrar'"
+                [readers]="backstage.readers"
+                [players]="story.players()"
+                (changed)="show($event)"
+              />
+            }
             <app-menu label="Más opciones de la página">
               <ng-template let-close="close">
                 @if (hasOrder()) {
@@ -95,23 +99,31 @@
           </div>
         </div>
       </header>
-      @if (it.kind !== 'PERSON') {
+      @if (hasPicture()) {
         <app-picture-box [cover]="it" />
+      }
+      @if (it.entry && it.kind !== 'PERSON') {
+        <app-entry-of-page [cover]="it" />
       }
     </div>
 
     <aside class="margin" aria-label="Sobre esta página">
-      <div class="field">
-        <span aria-hidden="true">Los jugadores verán</span>
-        <app-line
-          label="Título para los jugadores"
-          [hint]="it.title"
-          [most]="120"
-          [value]="backstage.playersTitle"
-          [save]="writePlayersTitle"
-        />
-      </div>
-      @if (it.kind === 'SCENE') {
+      @if (it.kind !== 'ENCOUNTER') {
+        <div class="field">
+          <span aria-hidden="true">Los jugadores verán</span>
+          <app-line
+            label="Título para los jugadores"
+            [hint]="it.title"
+            [most]="120"
+            [value]="backstage.playersTitle"
+            [save]="writePlayersTitle"
+          />
+        </div>
+      }
+      @if (it.kind === 'PERSON') {
+        <app-fighting-sheet [cover]="it" />
+      }
+      @if (it.kind === 'SCENE' || it.kind === 'ENCOUNTER') {
         <div class="field">
           <label for="map">Mapa</label>
           @if (map(); as map) {
@@ -126,6 +138,8 @@
             }
           </select>
         </div>
+      }
+      @if (it.kind === 'SCENE') {
         <div class="field">
           <label for="weather">En el aire</label>
           <select #air id="weather" (change)="edit({ weather: asWeather(air.value) })">
@@ -164,6 +178,9 @@
     </aside>
   </div>
 
+  @if (it.kind === 'ENCOUNTER') {
+    <app-encounter-desk [cover]="it" />
+  }
   @if (it.kind === 'SESSION') {
     <app-session-bar [cover]="it" [guests]="answer()?.page?.guests ?? []" />
     <section class="group" aria-labelledby="plan">

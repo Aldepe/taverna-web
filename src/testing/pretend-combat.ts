@@ -6,6 +6,7 @@ import {
   NumbersView,
   TableMessage,
   TokenView,
+  UsePowerCommand,
 } from '../app/core/api/models';
 
 /** What the server says after each command. The rest of the message is the same for all of them. */
@@ -83,6 +84,8 @@ export class PretendCombat {
         return [
           this.change(command.token, { states: this.without(command.token, command.condition) }),
         ];
+      case 'USE_POWER':
+        return [this.use(command)];
     }
   }
 
@@ -111,6 +114,12 @@ export class PretendCombat {
     }[kind];
     const health = { ...before, ...after };
     return { ...this.change(id, { health, fallen: !health.current }), blow: { kind, amount } };
+  }
+
+  private use({ token: id, power, used }: UsePowerCommand): News {
+    const sheet = structuredClone(this.tokens.get(id)!.creature.sheet!);
+    sheet.secrets!.nature!.powers[power].used = used;
+    return this.change(id, { sheet });
   }
 
   private change(id: string, some: Partial<CreatureView>): Extract<News, { type: 'TOKEN' }> {

@@ -11,6 +11,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import {
   CoverView,
+  PageKind,
   PageResponse,
   PageStatus,
   PieceKind,
@@ -18,7 +19,7 @@ import {
   ReadersView,
   Weather,
 } from '../../../core/api/models';
-import { KINDS, STATUSES, statusesOf, WEATHERS } from '../../../core/story/kinds';
+import { KINDS, statusName, statusesOf, WEATHERS } from '../../../core/story/kinds';
 import { CoverChange, Story } from '../../../core/story/story';
 import { rowOf, titleForThePlayers } from '../../../core/story/story-state';
 import { Icon } from '../../../shared/codex/icon';
@@ -32,9 +33,12 @@ import { Sort, Sorted } from '../../../shared/sort';
 import { Emblem } from '../../../shared/story/emblem';
 import { ShowButton } from '../../../shared/story/show-button';
 import { type Named } from '../../../shared/writing/editor';
+import { EncounterDesk } from '../encounter/encounter-desk';
+import { FightingSheet } from '../encounter/fighting-sheet';
 import { FromTheTable } from '../from-the-table';
 import { Notice } from '../notice';
 import { PageNotes } from '../notes/page-notes';
+import { EntryOfPage } from './entry-of-page';
 import { FaceChooser } from './face-chooser';
 import { LinkPicker } from './link-picker';
 import { PictureBox } from './picture-box';
@@ -58,6 +62,7 @@ const ADDITIONS: readonly { kind: PieceKind; name: string }[] = [
   imports: [
     ...[NgTemplateOutlet, RouterLink, Confirmation, Dialog, Emblem, Icon, Line, Menu, ShowButton],
     ...[FaceChooser, LinkPicker, PageNotes, PictureBox, PieceDesk, SessionBar, Sort, Tags],
+    ...[EncounterDesk, EntryOfPage, FightingSheet],
   ],
   templateUrl: './page-desk.html',
   styleUrl: './page-desk.scss',
@@ -77,10 +82,14 @@ export class PageDesk {
   private readonly faces = viewChild.required<Dialog>('faces');
 
   protected readonly small = smallAddress;
-  protected readonly statuses = STATUSES;
+  protected readonly statusName = statusName;
   protected readonly weathers = Object.entries(WEATHERS) as [Weather, string][];
   protected readonly additions = ADDITIONS;
   protected readonly kind = computed(() => KINDS[this.cover().kind]);
+  /** The ones with a medal have their image in it, and nobody is going to see the one of an encounter. */
+  protected readonly hasPicture = computed(
+    () => !['PERSON', 'CREATURE', 'ENCOUNTER'].includes(this.cover().kind),
+  );
   protected readonly possible = computed(() => statusesOf(this.cover().kind));
   protected readonly parent = computed(() => this.story.known().get(this.cover().parent ?? ''));
   protected readonly pieces = computed(() => this.answer()?.page.pieces ?? []);
@@ -122,10 +131,10 @@ export class PageDesk {
   );
   protected readonly names = computed(() => {
     type Name = (cover: CoverView) => string;
-    const named = (how: Name, other: Name): Named[] =>
+    const named = (how: Name, other: Name, without?: PageKind): Named[] =>
       this.story
         .covers()
-        .filter(({ id, kind }) => id !== this.cover().id && !!KINDS[kind].path)
+        .filter(({ id, kind }) => id !== this.cover().id && !!KINDS[kind].path && kind !== without)
         .map((cover) => ({
           page: cover.id,
           name: how(cover),
@@ -136,7 +145,8 @@ export class PageDesk {
         }));
     return {
       mine: named(({ title }) => title, titleForThePlayers),
-      theirs: named(titleForThePlayers, ({ title }) => title),
+      // They never get to know an encounter.
+      theirs: named(titleForThePlayers, ({ title }) => title, 'ENCOUNTER'),
     };
   });
 

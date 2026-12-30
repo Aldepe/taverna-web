@@ -5,6 +5,7 @@ import { Client, IStompSocket, ReconnectionTimeMode } from '@stomp/stompjs';
 import { Subject } from 'rxjs';
 import {
   AnswerMessage,
+  EncounterMessage,
   PersonView,
   PresenceMessage,
   StoryMessage,
@@ -16,7 +17,8 @@ import { Session } from '../session/session';
 import { askToSignIn } from '../session/session-ended';
 
 /** What happens in the campaign. Who comes and goes is not here: it is in the list of people. */
-export type LiveMessage = TableMessage | StoryMessage;
+export type LiveMessage = TableMessage | StoryMessage | EncounterMessage;
+
 const ABOUT_THE_STORY: readonly string[] = [
   'PAGE',
   'PAGE_GONE',
@@ -25,8 +27,14 @@ const ABOUT_THE_STORY: readonly string[] = [
   'NOTE_GONE',
 ] satisfies StoryMessage['type'][];
 
+export const isAboutTheStory = (message: LiveMessage): message is StoryMessage =>
+  ABOUT_THE_STORY.includes(message.type);
+
+export const isAboutAnEncounter = (message: LiveMessage): message is EncounterMessage =>
+  message.type === 'ENCOUNTER';
+
 export const isAboutTheTable = (message: LiveMessage): message is TableMessage =>
-  !ABOUT_THE_STORY.includes(message.type);
+  !isAboutTheStory(message) && !isAboutAnEncounter(message);
 
 export type LiveStatus = 'connecting' | 'open' | 'lost';
 

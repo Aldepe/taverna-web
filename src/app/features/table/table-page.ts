@@ -3,18 +3,25 @@ import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { Live } from '../../core/live/live';
 import { explain } from '../../core/problems/problems';
+import { GUIDE } from '../../shared/catalogue/guide';
 import { Heading } from './around/heading';
 import { People } from './around/people';
 import { Toolbar, TOOLS } from './around/toolbar';
 import { ViewRail } from './around/view-rail';
 import { Board } from './board/board';
+import { Catalogue } from '../../core/catalogue/catalogue';
+import { Encounters } from '../../core/encounters/encounters';
 import { CampaignInfo } from '../../core/story/campaign-info';
 import { Story } from '../../core/story/story';
 import { titleForThePlayers } from '../../core/story/story-state';
 import { Cinema } from './cinema/cinema';
 import { HeldUp } from './cinema/held';
 import { Showing } from './cinema/showing';
-import { Script } from './script/script';
+import { Arrivals, Newcomer } from './arrivals';
+import { Ambush, BringEncounter, eachOf } from './encounter/bring-encounter';
+import { Wanted } from './margin/look-up';
+import { LookingUp } from './margin/looking-up';
+import { Margin } from './margin/margin';
 import { Combat } from './combat/combat';
 import { CombatPanel } from './combat/combat-panel';
 import { Frieze } from './combat/frieze';
@@ -43,13 +50,16 @@ const NOTICE = 5_000;
     ...[RouterLink, Heading, Board, Toolbar, People, ViewRail],
     ...[InkPanel, EraserPanel, BagPanel, MapsPanel, GridPanel, CreatureSheet],
     ...[Frieze, YourTurn, CombatPanel, SeveralPanel],
-    ...[Cinema, HeldUp, Script],
+    ...[Cinema, HeldUp, Margin, BringEncounter],
   ],
   templateUrl: './table-page.html',
   styleUrl: './table-page.scss',
   providers: [
     ...[Live, Table, Tools, Creatures, Characters, Combat, Story, Showing],
     ...[Maps, TokenImages, CampaignInfo],
+    ...[Catalogue, Encounters, Arrivals, LookingUp],
+    // The name of a spell is not a way out of the table.
+    { provide: GUIDE, useExisting: LookingUp },
   ],
   host: {
     '[class.tilted]': 'tools.tilted()',
@@ -57,7 +67,7 @@ const NOTICE = 5_000;
     '[class.open]': '!!tools.panel()',
     '[class.fighting]': 'combat.on()',
     '[class.turn]': 'combat.isMyTurn()',
-    '[class.scripted]': 'isScripted()',
+    '[class.annotated]': 'hasMargin()',
     '(keydown)': 'press($event)',
   },
 })
@@ -68,10 +78,11 @@ export class TablePage {
   protected readonly maps = inject(Maps);
   protected readonly campaign = inject(CampaignInfo);
   protected readonly showing = inject(Showing);
+  private readonly arrivals = inject(Arrivals);
   private readonly board = viewChild(Board);
   /** While there is a scene, the script is the only way that the DM has to go on. */
-  protected readonly isScripted = computed(
-    () => this.table.dm() && (this.tools.script() || !!this.showing.scene()),
+  protected readonly hasMargin = computed(
+    () => !!this.tools.margin() || (this.table.dm() && !!this.showing.scene()),
   );
 
   protected readonly explain = explain;
@@ -112,16 +123,92 @@ export class TablePage {
     board?.put(what, what.at);
   }
 
+  /** A monster straight from the bestiary. If it is let go out of the map, it does not come. */
+  protected async bring({ monster, size, at }: Wanted): Promise<void> {
+    const board = untracked(this.board);
+    if (!this.table.map()) {
+      this.table.say('Pon antes un mapa en la mesa.');
+      return;
+    }
+    if (!board || (at && !board.has(at))) {
+      return;
+    }
+    const place = board.placeFor(size, at);
+    const [token] = await this.arrivals.bring('MONSTER', [{ who: monster, ...place }]);
+    this.tools.choose(token);
+  }
+
+  /** Somebody of the story who was only going to talk. */
+  protected async summon(person: string): Promise<void> {
+    const board = untracked(this.board);
+    if (board && this.table.map()) {
+      const [token] = await this.arrivals.bring('PERSON', [{ who: person, ...board.placeFor(1) }]);
+      this.tools.choose(token);
+    } else {
+      this.table.say('Pon antes un mapa en la mesa.');
+    }
+  }
+
+  /** All the enemies of an encounter, each one in its place or where there is room. */
+  protected async ambush({ encounter, hidden, fight, isItsMap }: Ambush): Promise<void> {
+    const board = untracked(this.board);
+    if (!board || !this.table.map()) {
+      this.table.say('Pon antes un mapa en la mesa.');
+      return;
+    }
+    const all = encounter.enemies.flatMap(eachOf);
+    const newcomers: (Newcomer & { size: number })[] = all.flatMap(({ who, size, spot }) =>
+      isItsMap && spot ? [{ who, size, ...spot }] : [],
+    );
+    // The ones without a place look for one among the others. The big ones first, because the rest fit anywhere.
+    for (const { who, size } of all
+      .filter(({ spot }) => !isItsMap || !spot)
+      .sort((one, other) => other.size - one.size)) {
+      newcomers.push({ who, size, ...board.placeFor(size, undefined, newcomers) });
+    }
+    this.tools.close();
+    const options = { hidden, encounter: encounter.page };
+    const tokens = await this.arrivals.bring('ENEMY', newcomers, options);
+    if (fight && tokens.length) {
+      const standing = [...this.table.tokens().values()].filter(
+        ({ id, creature }) => !tokens.includes(id) && !creature.fallen,
+      );
+      const others = this.combat.on() ? [] : standing.map(({ id }) => id);
+      await this.combat.join([...others, ...tokens]);
+      this.tools.openMargin('sheet');
+    }
+  }
+
   protected showOnTheTable(): void {
     this.maps
       .show(this.table.map()?.id)
       .catch((problem: unknown) => this.table.say(explain(problem)));
   }
 
+  /** In there, the turn can pass and the margin can go away. Everything else is for reading. */
+  private pressInTheMargin(event: KeyboardEvent): void {
+    const key = event.key.toLowerCase();
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+    if (key === 'g' && this.tools.margin()) {
+      event.preventDefault();
+      this.tools.closeMargin();
+      this.board()?.focus();
+    } else if (key === 't' && this.combat.on() && this.combat.canPass()) {
+      event.preventDefault();
+      void this.combat.next();
+    }
+  }
+
   /** The letters only mean something on the map and on the tools, and never while somebody writes. */
   protected press(event: KeyboardEvent): void {
     const target = event.target as HTMLElement;
-    if (event.defaultPrevented || target.closest('input, textarea, select, dialog, app-script')) {
+    if (event.defaultPrevented || target.closest('input, textarea, select, dialog')) {
+      return;
+    }
+    if (target.closest('app-margin')) {
+      this.pressInTheMargin(event);
       return;
     }
     if ((event.ctrlKey || event.metaKey) && !event.altKey) {
@@ -142,6 +229,11 @@ export class TablePage {
     }
     // The others are for the token that is chosen, which may not be the one of the arch.
     if (target.closest('app-frieze')) {
+      return;
+    }
+    if (event.key.toLowerCase() === 'g') {
+      event.preventDefault();
+      this.tools.toggleMargin();
       return;
     }
     const tool = TOOLS.find(({ key }) => key === event.key.toUpperCase());

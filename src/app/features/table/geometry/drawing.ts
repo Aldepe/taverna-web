@@ -1,5 +1,5 @@
 import { DrawingView, Thickness } from '../../../core/api/models';
-import { Place } from './grid';
+import { Place } from '../../../shared/geometry/grid';
 
 /** How wide a line is, and how high a letter, in squares. */
 export const WIDTHS: Record<Thickness, number> = { FINE: 0.05, MEDIUM: 0.1, BROAD: 0.2 };

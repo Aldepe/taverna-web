@@ -1,0 +1,100 @@
+:host {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / clamp(17rem, 26vw, 23.5rem) minmax(0, 1fr);
+  height: 100%;
+}
+
+app-finder {
+  padding: 1.1rem 0 0 1.3rem;
+  border-right: 1.5px solid color-mix(in srgb, var(--gold) 70%, transparent);
+
+  ::ng-deep search {
+    padding-right: 1.1rem;
+  }
+}
+
+.write {
+  min-height: 2rem;
+  font-size: 1.05rem;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.sheet {
+  position: relative;
+  min-width: 0;
+  padding: 1.5rem max(2vw, 1.4rem) 2rem;
+  overflow: auto;
+  scrollbar-color: var(--gold) transparent;
+  scrollbar-width: thin;
+}
+
+app-tray {
+  grid-column: 1 / -1;
+}
+
+.back {
+  display: none;
+}
+
+.nothing {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  max-width: 34ch;
+  margin: 0 auto;
+  color: var(--soft);
+  font-size: 1.3rem;
+  text-align: center;
+}
+
+.closed {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.7rem;
+  align-content: start;
+  padding: 2rem max(3vw, 1.4rem);
+  font-size: 1.25rem;
+}
+
+// There is only room for one of them.
+@media (max-width: 54rem) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  app-finder {
+    padding-left: 1rem;
+    border-right: 0;
+  }
+
+  .sheet {
+    display: none;
+    padding-top: 0.6rem;
+  }
+
+  :host(.chosen) {
+    app-finder {
+      display: none;
+    }
+
+    .sheet {
+      display: block;
+    }
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 2.75rem;
+    font-weight: 600;
+
+    app-icon {
+      width: 1.3rem;
+    }
+  }
+}

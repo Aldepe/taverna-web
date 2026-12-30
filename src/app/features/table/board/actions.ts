@@ -1,7 +1,7 @@
 import { DrawingKind, DrawingView, GridView, TokenView } from '../../../core/api/models';
 import { newId } from '../../../core/new-id';
 import { isOver, simplified, toNumbers } from '../geometry/drawing';
-import { distance, gridFromMark, Place, snap } from '../geometry/grid';
+import { distance, gridFromMark, Place, snap } from '../../../shared/geometry/grid';
 import { Action } from './gestures';
 import { Stage } from '../scene/stage';
 import { Table } from '../table';

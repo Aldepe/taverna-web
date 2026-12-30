@@ -52,10 +52,11 @@ const PANELS: readonly { panel: Panel & ('combat' | 'bag' | 'maps' | 'grid'); na
       <div role="group" aria-label="Para el DM">
         <button
           type="button"
-          aria-label="Guion"
-          data-name="Guion"
-          [attr.aria-expanded]="tools.script()"
-          (click)="tools.openScript(!tools.script())"
+          aria-label="Margen"
+          aria-keyshortcuts="G"
+          data-name="Margen: guion, ficha y reglas (G)"
+          [attr.aria-expanded]="!!tools.margin()"
+          (click)="tools.toggleMargin()"
         >
           <app-icon name="page" />
         </button>
@@ -70,6 +71,19 @@ const PANELS: readonly { panel: Panel & ('combat' | 'bag' | 'maps' | 'grid'); na
             <app-icon [name]="each.panel" />
           </button>
         }
+      </div>
+    } @else {
+      <div role="group" aria-label="Las reglas">
+        <button
+          type="button"
+          aria-label="Consultar las reglas"
+          aria-keyshortcuts="G"
+          data-name="Consultar las reglas (G)"
+          [attr.aria-expanded]="!!tools.margin()"
+          (click)="tools.toggleMargin()"
+        >
+          <app-icon name="rules" />
+        </button>
       </div>
     }
     <div role="group" aria-label="Deshacer y rehacer">

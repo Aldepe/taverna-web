@@ -14,7 +14,7 @@ if (!('showModal' in HTMLDialogElement.prototype)) {
   });
 }
 if (!('scrollIntoView' in Element.prototype)) {
-  Object.assign(Element.prototype, { scrollIntoView: () => undefined });
+  Object.assign(Element.prototype, { scrollIntoView: () => undefined, scrollTo: () => undefined });
 }
 
 export {};

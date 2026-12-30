@@ -1,4 +1,5 @@
 import { expect, Page } from '@playwright/test';
+import { entryOf } from '../src/testing/pretend-catalogue';
 import { everybody, piece, PretendStory } from '../src/testing/pretend-story';
 import { connect, PretendCable } from './pretend-live';
 import { Answers, campaign, nerea, pretend } from './pretend-taverna';
@@ -10,6 +11,7 @@ export const people = [
   { account: '44444444-0000-4000-8000-000000000004', name: 'Oier', dm: false, here: false },
 ];
 export const elvira = 'eeeeeeee-0000-4000-8000-000000000001';
+const merrow = entryOf('Merrow');
 
 /** Any picture is good enough, because what is on it does not matter here. */
 export const PICTURE = Buffer.from(
@@ -68,6 +70,14 @@ export function lighthouse(me: { id: string } = nerea): PretendStory {
         piece('GOAL', 'ask', { title: 'Averiguar quién gira la luz', readers: everybody }),
       ],
     })
+    .add('ENCOUNTER', 'fight', 'Lo que sube del mar', { status: 'READY', map: '5' })
+    .add('CREATURE', 'seen', 'Merrow', {
+      ...{ readers: everybody, entry: merrow.id, emblem: merrow.monster!.emblem },
+    })
+    .add('LORE', 'spell', 'Bola de fuego', {
+      readers: everybody,
+      entry: entryOf('Bola de fuego').id,
+    })
     .add('SESSION', 'four', 'Sesión 4', {
       ...{ status: 'READY', heldOn: '2027-01-09', done: 1, steps: 2, guests: [jon.id] },
       pieces: [
@@ -76,6 +86,9 @@ export function lighthouse(me: { id: string } = nerea): PretendStory {
         piece('TASK', 'print', { title: 'Imprimir el cuaderno' }),
       ],
     });
+  story.encounters
+    .with('fight', 'Guerrero sahuagin', 3, { spots: [{ x: 350, y: 250 }] })
+    .with('fight', 'Merrow');
   const note = { title: '', shared: false, version: 0, changedAt };
   const old = Array.from({ length: 12 }, (_, i) => ({
     ...{ ...note, id: `old${i}`, author: people[2].account, shared: true },
@@ -118,6 +131,11 @@ export async function openCampaign(
     'GET /session': { account: { ...me, email: 'one@example.com' }, firstAccount: false },
     [`GET ${here}`]: { ...campaign, role },
     [`GET ${here}/maps`]: [{ id: '5', name: 'La costa', image: '1' }],
+    [`GET ${here}/maps/5`]: {
+      ...{ id: '5', name: 'La costa', image: '1', width: 800, height: 500, version: 0 },
+      grid: { kind: 'SQUARE', size: 100, x: 0, y: 0, visible: true, metres: 1.5 },
+      ...{ tokens: [], drawings: [], stamp: 1 },
+    },
     [`GET ${here}/token-images`]: [{ id: '3', name: 'Dragón' }],
     [`GET ${here}/secrets`]: [
       {

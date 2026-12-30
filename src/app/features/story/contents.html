@@ -91,6 +91,24 @@
       </a>
     </li>
   </ul>
+
+  <section aria-labelledby="rules-title">
+    <h2 id="rules-title">Las reglas</h2>
+    <ul class="sections rules">
+      @for (shelf of shelves(); track shelf.path) {
+        <li>
+          <a
+            [routerLink]="[...home, shelf.path]"
+            routerLinkActive="open"
+            ariaCurrentWhenActive="page"
+          >
+            <app-icon [name]="shelf.icon" [style.background]="shelf.colour" />
+            <span>{{ shelf.name }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
 </nav>
 
 <ng-template #chapters let-all let-act="act">

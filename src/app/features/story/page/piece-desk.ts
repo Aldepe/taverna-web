@@ -81,6 +81,11 @@ export class PieceDesk {
   /** What a link leads to. */
   protected readonly other = computed(() => this.story.known().get(this.piece().link ?? ''));
   protected readonly kindOfOther = computed(() => KINDS[this.other()?.kind ?? 'LORE']);
+  protected readonly canBeShown = computed(() => {
+    const { kind } = this.piece();
+    const isForTheDm = kind === 'NOTE' || kind === 'TASK' || this.other()?.kind === 'ENCOUNTER';
+    return !isForTheDm && this.page().kind !== 'SESSION';
+  });
   protected readonly people = computed(() =>
     this.piece().kind === 'NOTE' ? this.names().mine : this.names().theirs,
   );

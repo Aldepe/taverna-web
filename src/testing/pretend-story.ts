@@ -1,9 +1,12 @@
 import {
   AddPageRequest,
   AddPieceRequest,
+  ArrivalsRequest,
+  ChooseSheetRequest,
   CoverBackstageView,
   CoverView,
   EditPageRequest,
+  EncounterMessage,
   NoteView,
   PageKind,
   PageView,
@@ -11,9 +14,12 @@ import {
   PieceKind,
   PieceView,
   ReadersView,
+  ShowEntryRequest,
   StageView,
   StoryMessage,
 } from '../app/core/api/models';
+import { PretendCatalogue } from './pretend-catalogue';
+import { PretendEncounters } from './pretend-encounters';
 
 /** A page as the DM has it, with everything. */
 type Page = Omit<PageView, 'cover' | 'pieces'> & {
@@ -65,12 +71,21 @@ export class PretendStory {
   notes: NoteView[] = [];
   stage: StageView = {};
   /** What is said about it to whoever has the campaign open. */
-  tell: (message: StoryMessage) => void = () => undefined;
+  tell: (message: StoryMessage | EncounterMessage) => void = () => undefined;
+  readonly catalogue: PretendCatalogue;
+  readonly encounters: PretendEncounters;
 
   constructor(
     readonly me: string,
     readonly dm: boolean,
-  ) {}
+  ) {
+    this.catalogue = new PretendCatalogue(dm);
+    this.encounters = new PretendEncounters(this.catalogue, (page) => {
+      const { title: name, entry: monster } = this.page(page)!.cover;
+      return { name, monster };
+    });
+    this.encounters.tell = (message) => this.tell(message);
+  }
 
   add(kind: PageKind, id: string, title: string, more: More = {}): this {
     const { pieces = [], guests = [], playersTitle = '', tags = [], map, readers = NOBODY } = more;
@@ -78,12 +93,14 @@ export class PretendStory {
       ...{ id, kind, title, aside: false, focus: { x: 50, y: 50 } },
       ...{ done: more.done ?? 0, steps: more.steps ?? 0 },
       ...(isShown(readers) && { since: BEFORE }),
-      ...(['CHAPTER', 'SCENE', 'SESSION'].includes(kind) && { status: 'DRAFT' as const }),
+      ...(['CHAPTER', 'SCENE', 'ENCOUNTER', 'SESSION'].includes(kind) && {
+        status: 'DRAFT' as const,
+      }),
       ...(kind === 'QUEST' && { status: 'OPEN' as const }),
       ...(kind === 'SCENE' && { weather: 'DUST' as const }),
     };
-    const { parent, picture, status, weather, heldOn } = more;
-    const known = { parent, picture, status, weather, heldOn };
+    const { parent, picture, status, weather, heldOn, entry, emblem } = more;
+    const known = { parent, picture, status, weather, heldOn, entry, emblem };
     this.pages.push({
       cover: {
         ...cover,
@@ -135,7 +152,7 @@ export class PretendStory {
   }
 
   /** What is asked inside the campaign, such as "PUT /pages/door/readers". If it is about nothing of this, nothing. */
-  answer(what: string, body: unknown): Answered | undefined {
+  answer(what: string, body: unknown, query = new URLSearchParams()): Answered | undefined {
     const [method, address] = what.split(' ');
     const [, place, id = '', part = '', piece = '', change = ''] = address.split('/');
     switch (place) {
@@ -145,6 +162,16 @@ export class PretendStory {
         return this.setTheStage(id, body as StageView);
       case 'notes':
         return this.aboutNotes(method, id, body as NoteView);
+      case 'catalogue':
+        return this.catalogue.answer(method, id, query);
+      case 'monsters':
+        return this.catalogue.answerAboutMonsters(method, id, part, body);
+      case 'shown-entries':
+        return this.showEntry(body as ShowEntryRequest);
+      case 'encounters':
+        return this.encounters.answer(method, address.split('/').slice(2), body);
+      case 'maps':
+        return part === 'arrivals' ? this.encounters.bring(id, body as ArrivalsRequest) : undefined;
       case 'pages':
         return part === 'pieces'
           ? this.aboutPieces(method, id, piece, change, body)
@@ -199,11 +226,16 @@ export class PretendStory {
       return { ...page, after };
     }
     const parent = this.page(cover.parent ?? '');
+    // The numbers of a monster are only for the DM, and so is who fights like one.
+    const { entry, emblem } = cover;
+    const isAMonster = cover.kind === 'CREATURE' || cover.kind === 'PERSON';
     return {
       ...{ after, guests: page.guests },
       cover: {
         ...cover,
         title: backstage.playersTitle || cover.title,
+        entry: isAMonster ? undefined : entry,
+        emblem: cover.kind === 'PERSON' ? undefined : emblem,
         parent: parent && this.isForMe(parent.cover.backstage.readers) ? cover.parent : undefined,
         aside: !backstage.readers.everybody,
       },
@@ -211,6 +243,21 @@ export class PretendStory {
         .filter((it) => this.isForMe(it.backstage.readers))
         .map(({ backstage: { readers }, ...it }) => ({ ...it, aside: !readers.everybody })),
     };
+  }
+
+  /** It is another page of their diary. Whoever already knew it gets it in front of them again. */
+  private showEntry({ page, entry: id, readers }: ShowEntryRequest): Answered {
+    const { kind, name, monster } = this.catalogue.entry(id)!;
+    const before = this.pages.find(({ cover }) => cover.entry === id && cover.kind !== 'PERSON');
+    if (!before) {
+      const isAThing = kind === 'EQUIPMENT' || kind === 'MAGIC_ITEM';
+      const what = monster ? 'CREATURE' : isAThing ? 'ITEM' : 'LORE';
+      this.add(what, page, name, { entry: id, emblem: monster?.emblem });
+    }
+    const known = before?.cover.id ?? page;
+    this.show(known, undefined, readers);
+    this.tell({ type: 'PAGE', page: this.seen(this.page(known)!)!, isNew: true, newPieces: [] });
+    return { body: { page: known } };
   }
 
   private setTheStage(what: string, { scene, session }: StageView): Answered {
@@ -245,6 +292,10 @@ export class PretendStory {
       this.tell({ type: 'PAGE_GONE', page: id });
     } else if (part === 'readers') {
       this.show(id, undefined, body as ReadersView);
+    } else if (part === 'sheet') {
+      const { monster: entry } = body as ChooseSheetRequest;
+      const emblem = this.catalogue.entry(entry ?? '')?.monster?.emblem;
+      this.change(id, (it) => ({ ...it, cover: { ...it.cover, entry, emblem } }));
     } else if (part === 'place') {
       const { parent, after } = body as { parent?: string; after?: string };
       this.pages.splice(this.pages.indexOf(page), 1);

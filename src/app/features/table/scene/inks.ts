@@ -16,7 +16,7 @@ import {
 } from 'three';
 import { DrawingView } from '../../../core/api/models';
 import { LETTERS, outline, WIDTHS } from '../geometry/drawing';
-import { Place } from '../geometry/grid';
+import { Place } from '../../../shared/geometry/grid';
 import { INKS } from '../inks';
 import { type Mood } from './mood';
 import { clamp, ease } from './motion';

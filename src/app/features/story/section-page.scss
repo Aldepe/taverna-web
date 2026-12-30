@@ -45,7 +45,7 @@ ul {
   list-style: none;
 }
 
-a {
+li a {
   display: flex;
   align-items: center;
   gap: 1.1rem;
@@ -110,6 +110,7 @@ p {
 
 // The people are seen better in a row of medals, with the name below.
 .PERSON,
+.CREATURE,
 .FACTION {
   grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
   gap: 1.6rem 1rem;

@@ -1,4 +1,4 @@
-import { PageKind, PageStatus, Weather } from '../api/models';
+import { CoverView, PageKind, PageStatus, Weather } from '../api/models';
 import { IconName } from '../../shared/codex/icon';
 
 /** How a kind of page is called and drawn. The colour is the one of its ribbon. */
@@ -69,6 +69,24 @@ export const KINDS: Record<PageKind, Kind> = {
     ...{ one: 'Saber', many: 'Saberes', another: 'Otro saber', fresh: 'Saber nuevo' },
     ...{ path: 'saberes', icon: 'lore', colour: '#3f4a5a' },
   },
+  ENCOUNTER: {
+    ...{
+      one: 'Encuentro',
+      many: 'Encuentros',
+      another: 'Otro encuentro',
+      fresh: 'Encuentro nuevo',
+    },
+    ...{ path: 'encuentros', icon: 'combat', colour: '#7a1a4c' },
+  },
+  CREATURE: {
+    ...{
+      one: 'Criatura',
+      many: 'Criaturas',
+      another: 'Otra criatura',
+      fresh: 'Criatura nueva',
+    },
+    ...{ path: 'criaturas', icon: 'beast', colour: '#5a2b74' },
+  },
   SESSION: {
     ...{ one: 'Sesión', many: 'Sesiones', another: 'Otra sesión', fresh: 'Sesión nueva' },
     ...{ path: 'sesiones', icon: 'session', colour: '#44414e' },
@@ -77,10 +95,11 @@ export const KINDS: Record<PageKind, Kind> = {
 
 /** The ones that have their own list, in the order of the index. */
 export const SECTIONS: readonly PageKind[] = [
-  ...(['PERSON', 'PLACE', 'FACTION', 'QUEST', 'ITEM', 'DOCUMENT', 'LORE', 'SESSION'] as const),
+  ...(['PERSON', 'PLACE', 'FACTION', 'QUEST', 'ENCOUNTER', 'ITEM', 'DOCUMENT', 'LORE'] as const),
+  ...(['CREATURE', 'SESSION'] as const),
 ];
 
-export const STATUSES: Record<PageStatus, string> = {
+const STATUSES: Record<PageStatus, string> = {
   DRAFT: 'Borrador',
   READY: 'Lista',
   DONE: 'Hecha',
@@ -88,11 +107,23 @@ export const STATUSES: Record<PageStatus, string> = {
   FAILED: 'Fracasada',
 };
 
+/** A scene is "Lista", and an encounter is "Listo". */
+const OF_HIM: Partial<Record<PageStatus, string>> = { READY: 'Listo', DONE: 'Hecho' };
+
+export function statusName({ kind, status }: Pick<CoverView, 'kind' | 'status'>): string {
+  if (!status) {
+    return '';
+  }
+  const isHim = kind === 'CHAPTER' || kind === 'ENCOUNTER';
+  return (isHim ? OF_HIM[status] : undefined) ?? STATUSES[status];
+}
+
 /** The ones that each kind can have. */
 export function statusesOf(kind: PageKind): readonly PageStatus[] {
   switch (kind) {
     case 'CHAPTER':
     case 'SCENE':
+    case 'ENCOUNTER':
     case 'SESSION':
       return ['DRAFT', 'READY', 'DONE'];
     case 'QUEST':

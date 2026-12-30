@@ -1,0 +1,163 @@
+@for (it of [token()]; track it?.id) {
+  @if (it) {
+    @let creature = it.creature;
+    <section [attr.aria-label]="'Ficha de ' + creature.name" tabindex="0">
+      <header>
+        <app-portrait [of]="creature" />
+        <div>
+          <h2>{{ creature.name }}</h2>
+          <p class="kind">{{ description() }}</p>
+        </div>
+        @if (monster(); as monster) {
+          <app-challenge [of]="monster.challenge" />
+        }
+      </header>
+
+      @if (health()) {
+        <p class="life">
+          @if (part() !== undefined) {
+            <app-life [part]="part()!" />
+          }
+          <b>{{ health() }}</b>
+        </p>
+        <app-strike [who]="creature.name" [temporary]="false" (struck)="strike($event)" />
+      }
+      @if (creature.states.length) {
+        <ul class="states" aria-label="Sus estados">
+          @for (state of creature.states; track state.condition) {
+            <li [title]="conditions[state.condition].what">
+              <app-seal [of]="state.condition" [level]="state.level" />
+              {{ conditions[state.condition].name }}
+            </li>
+          }
+        </ul>
+      }
+      <ul class="facts">
+        <li>
+          <b>{{ creature.sheet?.armorClass ?? '?' }}</b> <span>CA</span>
+        </li>
+        <li>
+          <b>{{ signed(creature.sheet?.initiativeBonus ?? 0) }}</b> <span>Iniciativa</span>
+        </li>
+        <li class="wide">
+          <b>{{ creature.sheet?.speed || '?' }}</b> <span>Velocidad</span>
+        </li>
+      </ul>
+
+      @if (monster(); as monster) {
+        <app-scores [of]="monster.abilities" />
+        @if (defences().length) {
+          <dl>
+            @for (line of defences(); track line.name) {
+              <div>
+                <dt>{{ line.name }}</dt>
+                <dd>{{ line.text }}</dd>
+              </div>
+            }
+          </dl>
+        }
+        @for (section of sections(); track section.section) {
+          <h3>
+            {{ section.name }}
+            @if (section.counted; as counted) {
+              <app-uses
+                [what]="section.name"
+                [times]="counted.times"
+                [used]="counted.used"
+                (changed)="use(counted, $event)"
+              />
+            }
+          </h3>
+          @if (section.intro) {
+            <p class="intro">{{ section.intro }}</p>
+          }
+          @for (each of section.deeds; track $index) {
+            <div class="act">
+              <h4>
+                {{ each.feature.name }}
+                @if (each.counted; as counted) {
+                  <app-uses
+                    [what]="each.feature.name"
+                    [times]="counted.times"
+                    [used]="counted.used"
+                    (changed)="use(counted, $event)"
+                  />
+                  <small>
+                    {{ usesOf(each.feature.uses!) }}
+                    @if (counted.rolled; as rolled) {
+                      · {{ counted.used ? 'no ha vuelto' : 'ha vuelto' }}, ha salido un {{ rolled }}
+                    }
+                  </small>
+                }
+              </h4>
+              @if (each.isADeed) {
+                <ul class="chips" [attr.aria-label]="each.feature.name + ', en números'">
+                  @if (each.deed.hit; as hit) {
+                    <li>
+                      <b class="hit">{{ hit }}</b>
+                    </li>
+                  }
+                  @if (each.deed.save; as save) {
+                    <li>
+                      <b class="dc">CD {{ save.dc }} {{ save.ability.slice(0, 3) }}</b>
+                    </li>
+                  }
+                  @for (hurt of each.deed.damage; track $index) {
+                    <li>
+                      <b class="hurt"
+                        >{{ hurt.average }}
+                        @if (hurt.dice) {
+                          <i>{{ hurt.dice }}</i>
+                        }
+                      </b>
+                      {{ hurt.type }}
+                    </li>
+                  }
+                  @if (each.deed.reach; as reach) {
+                    <li>{{ reach }}</li>
+                  }
+                </ul>
+              }
+              <app-rules-text [text]="each.feature.text" />
+              @if (each.spells.length) {
+                <ul class="spells" aria-label="Los que gasta">
+                  @for (spell of each.spells; track spell.index) {
+                    <li>
+                      <app-uses
+                        [what]="spell.name"
+                        [times]="spell.times"
+                        [used]="spell.used"
+                        (changed)="use(spell, $event)"
+                      />
+                      {{ spell.name }}
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+          }
+        }
+        @if (others().length) {
+          <dl>
+            @for (line of others(); track line.name) {
+              <div>
+                <dt>{{ line.name }}</dt>
+                <dd>{{ line.text }}</dd>
+              </div>
+            }
+          </dl>
+        }
+      } @else if (isLost()) {
+        <p class="none">Su ficha ya no está en el bestiario, pero conserva sus números.</p>
+      }
+    </section>
+  } @else {
+    <p class="none">
+      Aquí sale la ficha del monstruo que juega. Todavía no hay ninguno en el mapa: saca un
+      encuentro desde «Fichas», o busca uno en «Consultar».
+    </p>
+  }
+}
+@if (all().length > 1) {
+  <app-medals [of]="all()" [chosen]="token()?.id" (picked)="look($event)" />
+}

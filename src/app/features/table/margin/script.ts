@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, linkedSignal } from '@angular/core';
+import { Component, computed, effect, inject, linkedSignal, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CoverView } from '../../../core/api/models';
 import { explain } from '../../../core/problems/problems';
@@ -8,7 +8,6 @@ import { Icon } from '../../../shared/codex/icon';
 import { Menu } from '../../../shared/menu';
 import { Maps } from '../maps';
 import { Table } from '../table';
-import { Tools } from '../tools';
 import { ScriptPiece } from './script-piece';
 
 /**
@@ -22,10 +21,13 @@ import { ScriptPiece } from './script-piece';
   styleUrl: './script.scss',
 })
 export class Script {
+  /** Somebody of the story, or an encounter, has to come to the map. */
+  readonly summoned = output<string>();
+  readonly ambushed = output<string>();
+
   protected readonly story = inject(Story);
   private readonly table = inject(Table);
   private readonly maps = inject(Maps);
-  protected readonly tools = inject(Tools);
 
   protected readonly session = computed(() =>
     this.story.known().get(this.story.stage().session ?? ''),

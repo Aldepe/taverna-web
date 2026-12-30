@@ -57,7 +57,8 @@ export async function pretend(page: Page, answers: Answers, story?: PretendStory
   let knowsTheSession = false;
   await page.route('**/api/v1/**', async (route) => {
     const request = route.request();
-    const what = `${request.method()} ${new URL(request.url()).pathname.replace('/api/v1', '')}`;
+    const { pathname, searchParams } = new URL(request.url());
+    const what = `${request.method()} ${pathname.replace('/api/v1', '')}`;
     knowsTheSession ||= what === 'GET /session';
     if (request.method() !== 'GET' && !knowsTheSession) {
       // The real one does the same: that answer brings the cookie that every change has to show.
@@ -67,7 +68,11 @@ export async function pretend(page: Page, answers: Answers, story?: PretendStory
     const told =
       what in answers
         ? undefined
-        : story?.answer(what.replace(`/campaigns/${campaign.id}`, ''), jsonOf(request));
+        : story?.answer(
+            what.replace(`/campaigns/${campaign.id}`, ''),
+            jsonOf(request),
+            searchParams,
+          );
     if (!(what in answers) && !told) {
       throw new Error(`The test did not expect ${what}`);
     }

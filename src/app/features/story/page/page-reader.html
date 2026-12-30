@@ -16,7 +16,7 @@
           <span>{{ longDay(day) }}</span>
         }
         @if (it.kind === 'QUEST' && it.status; as status) {
-          <span class="status" [class]="status">{{ statuses[status] }}</span>
+          <span class="status" [class]="status">{{ statusName(it) }}</span>
         }
         @if (it.aside) {
           <span class="aside"><app-icon name="eye" /> No lo sabéis todos</span>
@@ -25,8 +25,12 @@
     </div>
   </header>
 
-  @if (it.picture && it.kind !== 'PERSON') {
+  @if (it.picture && it.kind !== 'PERSON' && it.kind !== 'CREATURE') {
     <img class="picture" [src]="address(it.picture)" [alt]="'Imagen de ' + it.title" />
+  }
+
+  @if (it.entry) {
+    <app-entry-of-page [cover]="it" />
   }
 
   @if (goals().length) {

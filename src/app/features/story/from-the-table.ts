@@ -1,6 +1,7 @@
 import { inject, Injectable, resource } from '@angular/core';
 import { Api } from '../../core/api/api';
-import { addTokenImage, listMaps, listTokenImages } from '../../core/api/functions';
+import { addTokenImage, getMap, listMaps, listTokenImages } from '../../core/api/functions';
+import { MapResponse } from '../../core/api/models';
 import { Story } from '../../core/story/story';
 
 /** What the DM has at the table that a page can use: the maps, and the faces of the tokens. */
@@ -18,6 +19,11 @@ export class FromTheTable {
     params: this.params,
     loader: ({ params }) => this.api.invoke(listTokenImages, params),
   });
+
+  /** A map with its squares, although nobody is looking at it. */
+  open(map: string): Promise<MapResponse> {
+    return this.api.invoke(getMap, { campaign: this.story.campaign, map });
+  }
 
   /** It is also there when that person gets to the map. Gives back its identifier. */
   async addFace(name: string, image: Blob): Promise<string> {

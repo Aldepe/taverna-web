@@ -1,5 +1,6 @@
 import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { HealthShown, TokenView } from '../../../core/api/models';
+import { Creatures } from '../creature/creatures';
 import { SHOWN } from '../creature/health';
 import { Portrait } from '../../../shared/codex/portrait';
 import { Panel } from '../panels/panel';
@@ -43,6 +44,13 @@ import { EndCombat } from './end-combat';
         <p>Están todos en el combate.</p>
       } @else {
         <p>Pon antes alguna ficha en el mapa.</p>
+      }
+      @if (hidden().length; as many) {
+        <button type="button" class="quiet" (click)="reveal()">
+          {{
+            many === 1 ? 'Que se vea la que está oculta' : 'Que se vean las ' + many + ' ocultas'
+          }}
+        </button>
       }
       <button type="button" class="quiet" (click)="tools.toggle('several')">
         Daño a varios a la vez
@@ -145,6 +153,7 @@ export class CombatPanel {
   protected readonly table = inject(Table);
   protected readonly tools = inject(Tools);
   protected readonly combat = inject(Combat);
+  private readonly creatures = inject(Creatures);
   protected readonly shown = SHOWN;
   protected readonly asShown = (value: string) => value as HealthShown;
 
@@ -165,6 +174,14 @@ export class CombatPanel {
               .map(({ id }) => [id, true]),
       ),
   });
+
+  protected readonly hidden = computed(() =>
+    [...this.table.tokens().values()].filter(({ hidden }) => hidden),
+  );
+
+  protected reveal(): void {
+    this.hidden().forEach(({ id }) => void this.creatures.hide(id, false));
+  }
 
   protected pick({ id }: TokenView, yes: boolean): void {
     this.picked.update((all) => (yes ? new Map(all).set(id, true) : without(all, [id])));

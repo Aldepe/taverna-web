@@ -3,6 +3,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { Header } from '../../core/layout/header';
+import { Catalogue } from '../../core/catalogue/catalogue';
+import { Encounters } from '../../core/encounters/encounters';
 import { Live } from '../../core/live/live';
 import { explain } from '../../core/problems/problems';
 import { CampaignInfo } from '../../core/story/campaign-info';
@@ -21,7 +23,10 @@ import { SearchDialog } from './search-dialog';
   imports: [RouterLink, RouterOutlet, Header, Icon, Contents, SearchDialog],
   templateUrl: './story-shell.html',
   styleUrl: './story-shell.scss',
-  providers: [Live, Story, Notes, Notice, CampaignInfo, FromTheTable],
+  providers: [
+    ...[Live, Story, Catalogue, Encounters],
+    ...[Notes, Notice, CampaignInfo, FromTheTable],
+  ],
   host: {
     '(document:keydown)': 'press($event)',
     '(document:visibilitychange)': 'save()',

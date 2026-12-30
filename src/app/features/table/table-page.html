@@ -35,7 +35,7 @@
           <app-eraser-panel />
         }
         @case ('bag') {
-          <app-bag-panel (picked)="put($event)" />
+          <app-bag-panel (picked)="put($event)" (ambushed)="ambushes.open()" />
         }
         @case ('maps') {
           <app-maps-panel />
@@ -79,9 +79,14 @@
 @if (showing.scene()) {
   <main [attr.inert]="showing.held() ? '' : null"><app-cinema /></main>
 }
-@if (isScripted()) {
-  <app-script />
+@if (hasMargin()) {
+  <app-margin
+    (wanted)="bring($event)"
+    (summoned)="summon($event)"
+    (ambushed)="ambushes.open($event)"
+  />
 }
+<app-bring-encounter #ambushes (brought)="ambush($event)" />
 @if (showing.held(); as held) {
   <app-held [it]="held" (put)="showing.put()" />
 }

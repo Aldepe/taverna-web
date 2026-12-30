@@ -170,7 +170,7 @@
             id="token-image"
             (change)="look(it, 'image', image.value || undefined, image)"
           >
-            <option value="">Su letra</option>
+            <option value="">{{ creature.emblem ? 'Su dibujo' : 'Su letra' }}</option>
             @for (each of images.all.value() ?? []; track each.id) {
               <option [value]="each.id" [selected]="each.id === creature.image">
                 {{ each.name }}

@@ -14,6 +14,7 @@ const NEW_ONES: readonly PageKind[] = [
   'PLACE',
   'DOCUMENT',
   'ITEM',
+  'ENCOUNTER',
   'QUEST',
   'FACTION',
   'LORE',

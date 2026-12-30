@@ -7,6 +7,7 @@ import {
   addPicture,
   addPiece,
   chooseFace,
+  chooseSheet,
   deletePage,
   deletePiece,
   editPage,
@@ -40,7 +41,7 @@ import {
   StageView,
   StoryMessage,
 } from '../api/models';
-import { isAboutTheTable, Live, LiveMessage } from '../live/live';
+import { isAboutTheStory, Live, LiveMessage } from '../live/live';
 import { newId } from '../new-id';
 import { isACut, reasonOf } from '../problems/problems';
 import { placed, without } from './story-state';
@@ -272,6 +273,11 @@ export class Story implements OnDestroy {
     return this.api.invoke(chooseFace, { campaign: this.campaign, page, body: { image } });
   }
 
+  /** The numbers of a monster, for when this person fights. Without one, they do not. */
+  chooseSheet(page: string, monster?: string): Promise<void> {
+    return this.api.invoke(chooseSheet, { campaign: this.campaign, page, body: { monster } });
+  }
+
   removePicture(page: string): Promise<void> {
     return this.api.invoke(removePicture, { campaign: this.campaign, page });
   }
@@ -398,7 +404,7 @@ export class Story implements OnDestroy {
   // What the server says
 
   private hear(message: LiveMessage): void {
-    if (isAboutTheTable(message)) {
+    if (!isAboutTheStory(message)) {
       return;
     }
     if (this.heard) {

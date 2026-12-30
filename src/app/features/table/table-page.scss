@@ -5,10 +5,10 @@
   --top: 8rem;
   --right: 7.2rem;
   --bottom: 1.7rem;
-  // What the script of the DM takes from the left, or from the bottom of a phone.
-  --script: 0rem;
+  // What the margin takes from the left, or from the bottom of a phone.
+  --margin: 0rem;
   --sheet: 0rem;
-  --left: calc(6.6rem + var(--script));
+  --left: calc(6.6rem + var(--margin));
   // On the table, what the frieze takes from the top.
   --over: 0rem;
 
@@ -50,13 +50,13 @@
   }
 }
 
-// The map and everything around it make room for the script.
-:host(.scripted) {
-  --script: clamp(20rem, 29vw, 26rem);
+// The map and everything around it make room for the margin.
+:host(.annotated) {
+  --margin: clamp(20rem, 29vw, 26rem);
 
-  // There is no room for the tools too, so they come back when the script is put away.
+  // There is no room for the tools too, so they come back when the margin is closed.
   @include small {
-    --script: 0rem;
+    --margin: 0rem;
     --sheet: 54dvh;
     --bottom: calc(1rem + var(--sheet));
 
@@ -160,7 +160,7 @@ app-view-rail {
   position: absolute;
   z-index: 13;
   top: calc(var(--top) + 0.8rem);
-  left: calc(50% + var(--script) / 2);
+  left: calc(50% + var(--margin) / 2);
   display: grid;
   justify-items: center;
   gap: 0.5rem;

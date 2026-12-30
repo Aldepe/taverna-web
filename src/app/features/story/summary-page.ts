@@ -3,7 +3,7 @@ import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { CoverView } from '../../core/api/models';
 import { CampaignInfo } from '../../core/story/campaign-info';
-import { STATUSES } from '../../core/story/kinds';
+import { statusName } from '../../core/story/kinds';
 import { Story } from '../../core/story/story';
 import { scenesInOrder } from '../../core/story/story-state';
 import { Icon } from '../../shared/codex/icon';
@@ -33,7 +33,7 @@ export class SummaryPage {
 
   protected readonly home = ['/campanas', this.story.campaign];
   protected readonly longDay = longDay;
-  protected readonly statuses = STATUSES;
+  protected readonly statusName = statusName;
 
   private of(kind: CoverView['kind']): CoverView[] {
     return this.story.covers().filter((cover) => cover.kind === kind);

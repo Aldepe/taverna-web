@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { PieceView, ReadersView } from '../../../core/api/models';
 import { KINDS } from '../../../core/story/kinds';
 import { Story } from '../../../core/story/story';
@@ -32,9 +32,22 @@ const NAMES: Record<PieceView['kind'], string> = {
         <app-emblem [of]="other" />
         <span>
           <strong>{{ other.title }}</strong>
-          <small>Verán «{{ theirTitle(other) }}»</small>
+          @if (other.kind === 'ENCOUNTER') {
+            <small>Solo tú sabes que existe</small>
+          } @else {
+            <small>Verán «{{ theirTitle(other) }}»</small>
+          }
         </span>
       </button>
+      @if (other.kind === 'ENCOUNTER') {
+        <button type="button" class="bring" (click)="ambushed.emit(other.id)">
+          Sacarlo al mapa
+        </button>
+      } @else if (other.kind === 'PERSON' && other.entry) {
+        <button type="button" class="quiet" (click)="summoned.emit(other.id)">
+          Ponerlo en el mapa
+        </button>
+      }
       @if (isOpen()) {
         <div class="inside">
           @for (each of inside(); track each.id) {
@@ -59,7 +72,7 @@ const NAMES: Record<PieceView['kind'], string> = {
     @if (it.text) {
       <app-marked [text]="it.text" />
     }
-    @if (it.kind !== 'NOTE' && it.kind !== 'TASK' && it.backstage; as backstage) {
+    @if (canBeShown() && it.backstage; as backstage) {
       <app-show-button
         [class.secret]="it.kind === 'SECRET'"
         [what]="other()?.title || it.title || name()"
@@ -156,6 +169,13 @@ const NAMES: Record<PieceView['kind'], string> = {
       }
     }
 
+    .bring {
+      min-height: 2.5rem;
+      margin-top: 0.4rem;
+      padding: 0 1rem;
+      font-size: 1.1rem;
+    }
+
     .inside {
       margin: 0.4rem 0 0.2rem 0.6rem;
       padding-left: 0.9rem;
@@ -183,6 +203,10 @@ export class ScriptPiece {
   /** It is part of the page of somebody, and there it does not go on opening. */
   readonly isInside = input(false);
 
+  /** Somebody of the story, or an encounter, has to come to the map. */
+  readonly summoned = output<string>();
+  readonly ambushed = output<string>();
+
   protected readonly story = inject(Story);
   private readonly table = inject(Table);
   protected readonly small = smallAddress;
@@ -190,6 +214,10 @@ export class ScriptPiece {
   protected readonly isOpen = signal(false);
 
   protected readonly other = computed(() => this.story.known().get(this.piece().link ?? ''));
+  protected readonly canBeShown = computed(() => {
+    const { kind } = this.piece();
+    return kind !== 'NOTE' && kind !== 'TASK' && this.other()?.kind !== 'ENCOUNTER';
+  });
   protected readonly name = computed(() => {
     const other = this.other();
     if (other) {

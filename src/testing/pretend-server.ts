@@ -51,9 +51,10 @@ export class PretendServer implements HttpBackend {
     return this;
   }
 
-  private inTheStory(what: string, body: unknown): Answer | undefined {
+  private inTheStory(what: string, { body, params }: HttpRequest<unknown>): Answer | undefined {
     const { of = '?', it } = this.story ?? {};
-    const answer = what.includes(of) ? it?.answer(what.replace(of, ''), body) : undefined;
+    const query = new URLSearchParams(params.toString());
+    const answer = what.includes(of) ? it?.answer(what.replace(of, ''), body, query) : undefined;
     const refused = answer?.refused;
     return (
       answer && (refused ? refuses(refused.status, refused.reason as Reason) : () => answer.body)
@@ -68,7 +69,7 @@ export class PretendServer implements HttpBackend {
         // The real one does the same: that answer brings the cookie that every change has to show.
         return throwError(() => new HttpErrorResponse({ status: 403 }));
       }
-      const answer = this.answers.get(what) ?? this.inTheStory(what, request.body);
+      const answer = this.answers.get(what) ?? this.inTheStory(what, request);
       if (!answer) {
         throw new Error(`The test did not expect ${what}`);
       }

@@ -1,0 +1,830 @@
+[
+  {
+    "id": "775b6114-b3c5-343b-abcb-ace656315db6",
+    "kind": "MONSTER",
+    "name": "Aboleth",
+    "english": "Aboleth",
+    "published": {
+      "source": "SRD",
+      "originalId": "aboleth",
+      "ruleset": "2024",
+      "version": "5.2.1",
+      "language": "SPANISH",
+      "licence": "CC-BY-4.0",
+      "page": 283,
+      "syncedAt": "2026-12-30T01:22:42.384933Z"
+    },
+    "monster": {
+      "emblem": {
+        "drawing": "brain-tentacle",
+        "enamel": "PURPLE"
+      },
+      "type": "ABERRATION",
+      "sizes": ["LARGE"],
+      "tags": "",
+      "alignment": "legal malvada",
+      "armorClass": 17,
+      "initiative": 7,
+      "hitPoints": 150,
+      "hitDice": "20d10 + 40",
+      "speed": "3 m, nadar 12 m",
+      "abilities": {
+        "strength": {
+          "score": 21,
+          "save": 5
+        },
+        "dexterity": {
+          "score": 9,
+          "save": 3
+        },
+        "constitution": {
+          "score": 15,
+          "save": 6
+        },
+        "intelligence": {
+          "score": 18,
+          "save": 8
+        },
+        "wisdom": {
+          "score": 15,
+          "save": 6
+        },
+        "charisma": {
+          "score": 18,
+          "save": 4
+        }
+      },
+      "details": {
+        "skills": "Historia +12, Percepción +10",
+        "senses": "visión en la oscuridad 36 m; Percepción pasiva 20",
+        "languages": "habla de las profundidades; telepatía 36 m"
+      },
+      "challenge": "10",
+      "experience": 5900,
+      "experienceInLair": 7200,
+      "proficiency": 4,
+      "traits": [
+        {
+          "name": "Anfibio",
+          "text": "El aboleth puede respirar tanto dentro como fuera del agua."
+        },
+        {
+          "name": "Nube mucosa",
+          "text": "Mientras permanezca bajo el agua, el aboleth estará rodeado por una mucosa. *Tirada de salvación de Constitución:* CD 14, todas las criaturas en una emanación de 1,5 m que se origina en el aboleth al final de su turno. *Fallo:* el objetivo estará maldito. Hasta que la maldición termine, la piel del objetivo se volverá viscosa, el objetivo podrá respirar tanto dentro como fuera del agua y no podrá recuperar puntos de golpe excepto si está bajo el agua.\n\nMientras la criatura maldita esté fuera de una masa de agua, recibirá 6 (1d12) de daño de ácido al final de cada periodo de 10 minutos, a menos que se le aplique humedad a su piel antes de que transcurra este tiempo."
+        },
+        {
+          "name": "Recuperación sobrenatural",
+          "text": "Si es destruido, el aboleth obtiene un nuevo cuerpo tras 5d10 días y revive con todos sus puntos de golpe en el Reino Lejano o en otro lugar a elección de cada GM."
+        },
+        {
+          "name": "Resistencia legendaria",
+          "uses": {
+            "per": "DAY",
+            "times": 3,
+            "timesInLair": 4
+          },
+          "text": "El aboleth puede elegir tener éxito en una tirada de salvación que haya fallado."
+        },
+        {
+          "name": "Telepatía inquisitiva",
+          "text": "Si una criatura a la que el aboleth pueda ver se comunica telepáticamente con este, el aboleth descubrirá cuáles son los deseos más intensos de la criatura."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Ataque múltiple",
+          "text": "El aboleth realiza dos ataques con sus tentáculos y usa o bien su acción de consumir recuerdos o bien la de dominar la mente si está disponible."
+        },
+        {
+          "name": "Tentáculo",
+          "text": "*Tirada de ataque cuerpo a cuerpo:* +9, alcance 4,5 m. *Acierto:* 12 (2d6 + 5) de daño contundente. Si el objetivo es una criatura Grande o más pequeña, tendrá el estado de agarrada (CD 14 para escapar) por uno de los cuatro tentáculos."
+        },
+        {
+          "name": "Consumir recuerdos",
+          "text": "*Tirada de salvación de Inteligencia:* CD 16, una criatura a 9 m o menos que esté agarrada o hechizada por el aboleth. *Fallo:* 10 (3d6) de daño psíquico. *Éxito:* la mitad del daño. *Fallo o éxito:* el aboleth obtendrá los recuerdos del objetivo si este es un humanoide y sus puntos de golpe se reducen a 0 por esta acción."
+        },
+        {
+          "name": "Dominar la mente",
+          "uses": {
+            "per": "DAY",
+            "times": 2
+          },
+          "text": "*Tirada de salvación de Sabiduría:* CD 16, una criatura que el aboleth pueda ver a 9 m o menos. *Fallo:* el objetivo tendrá el estado de hechizado hasta que el aboleth muera o esté en un plano de existencia diferente al del objetivo. Mientras esté hechizado, el objetivo actuará como aliado del aboleth y estará bajo su control si se encuentra a 18 m o menos de él. Además, el aboleth y el objetivo se podrán comunicar telepáticamente entre sí a cualquier distancia.\n\nEl objetivo repetirá la tirada de salvación siempre que reciba daño y tras cada 24 horas que pase a al menos 1,5 km de distancia del aboleth; si la supera, se librará del efecto."
+        }
+      ],
+      "legendaryActions": [
+        {
+          "name": "Drenaje psíquico",
+          "text": "Si el aboleth tiene al menos a una criatura agarrada o hechizada, usa su acción de consumir recuerdos y recupera 5 (1d10) puntos de golpe."
+        },
+        {
+          "name": "Latigazo",
+          "text": "El aboleth realiza un ataque con un tentáculo."
+        }
+      ],
+      "legendary": {
+        "times": 3,
+        "timesInLair": 4
+      }
+    }
+  },
+  {
+    "id": "375467bb-7c4e-3eaa-9ac8-175f60afa47c",
+    "kind": "MONSTER",
+    "name": "Merrow",
+    "english": "Merrow",
+    "published": {
+      "source": "SRD",
+      "originalId": "merrow",
+      "ruleset": "2024",
+      "version": "5.2.1",
+      "language": "SPANISH",
+      "licence": "CC-BY-4.0",
+      "page": 350,
+      "syncedAt": "2026-12-30T01:22:42.384933Z"
+    },
+    "monster": {
+      "emblem": {
+        "drawing": "fish-monster",
+        "enamel": "WINE"
+      },
+      "type": "MONSTROSITY",
+      "sizes": ["LARGE"],
+      "tags": "",
+      "alignment": "caótica malvada",
+      "armorClass": 13,
+      "initiative": 2,
+      "hitPoints": 45,
+      "hitDice": "6d10 + 12",
+      "speed": "3 m, nadar 12 m",
+      "abilities": {
+        "strength": {
+          "score": 18,
+          "save": 4
+        },
+        "dexterity": {
+          "score": 15,
+          "save": 2
+        },
+        "constitution": {
+          "score": 15,
+          "save": 2
+        },
+        "intelligence": {
+          "score": 8,
+          "save": -1
+        },
+        "wisdom": {
+          "score": 10,
+          "save": 0
+        },
+        "charisma": {
+          "score": 9,
+          "save": -1
+        }
+      },
+      "details": {
+        "senses": "visión en la oscuridad 18 m; Percepción pasiva 10",
+        "languages": "abisal, primordial (acuano)"
+      },
+      "challenge": "2",
+      "experience": 450,
+      "proficiency": 2,
+      "traits": [
+        {
+          "name": "Anfibio",
+          "text": "El merrow puede respirar tanto dentro como fuera del agua."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Ataque múltiple",
+          "text": "El merrow realiza dos ataques con su arpón, sus garras o su mordisco en cualquier combinación."
+        },
+        {
+          "name": "Arpón",
+          "text": "*Tirada de ataque cuerpo a cuerpo o a distancia:* +6, alcance 1,5 m o 6/18 m a distancia. *Acierto:* 11 (2d6 + 4) de daño perforante. Si el objetivo es una criatura Grande o más pequeña, el merrow la atrae hasta 4,5 m en línea recta hacia él."
+        },
+        {
+          "name": "Garra",
+          "text": "*Tirada de ataque cuerpo a cuerpo:* +6, alcance 1,5 m. *Acierto:* 9 (2d4 + 4) de daño cortante."
+        },
+        {
+          "name": "Mordisco",
+          "text": "*Tirada de ataque cuerpo a cuerpo:* +6, alcance 1,5 m. *Acierto:* 6 (1d4 + 4) de daño perforante y el objetivo tendrá el estado de envenenado hasta el final del siguiente turno del merrow."
+        }
+      ]
+    }
+  },
+  {
+    "id": "2aa69b34-12d4-336c-8c60-8685e61f3e29",
+    "kind": "MONSTER",
+    "name": "Guerrero sahuagin",
+    "english": "Sahuagin Warrior",
+    "published": {
+      "source": "SRD",
+      "originalId": "sahuagin-warrior",
+      "ruleset": "2024",
+      "version": "5.2.1",
+      "language": "SPANISH",
+      "licence": "CC-BY-4.0",
+      "page": 367,
+      "syncedAt": "2026-12-30T01:22:42.384933Z"
+    },
+    "monster": {
+      "emblem": {
+        "drawing": "fish-monster",
+        "enamel": "RED"
+      },
+      "type": "FIEND",
+      "sizes": ["MEDIUM"],
+      "tags": "",
+      "alignment": "legal malvado",
+      "armorClass": 12,
+      "initiative": 0,
+      "hitPoints": 22,
+      "hitDice": "4d8 + 4",
+      "speed": "9 m, nadar 12 m",
+      "abilities": {
+        "strength": {
+          "score": 13,
+          "save": 1
+        },
+        "dexterity": {
+          "score": 11,
+          "save": 0
+        },
+        "constitution": {
+          "score": 12,
+          "save": 1
+        },
+        "intelligence": {
+          "score": 12,
+          "save": 1
+        },
+        "wisdom": {
+          "score": 13,
+          "save": 1
+        },
+        "charisma": {
+          "score": 9,
+          "save": -1
+        }
+      },
+      "details": {
+        "skills": "Percepción +5",
+        "resistances": "ácido, frío",
+        "senses": "visión en la oscuridad 36 m; Percepción pasiva 15",
+        "languages": "sahuagin"
+      },
+      "challenge": "1/2",
+      "experience": 100,
+      "proficiency": 2,
+      "traits": [
+        {
+          "name": "Frenesí sangriento",
+          "text": "El sahuagin tiene ventaja en las tiradas de ataque contra cualquier criatura que no posea todos sus puntos de golpe."
+        },
+        {
+          "name": "Parcialmente anfibio",
+          "text": "El sahuagin puede respirar tanto dentro del agua como fuera de ella, pero necesita sumergirse cada 4 horas para evitar asfixiarse fuera del agua."
+        },
+        {
+          "name": "Telepatía con tiburones",
+          "text": "El sahuagin puede controlar mágicamente a los tiburones a 36 m o menos de él usando una telepatía especial."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Ataque múltiple",
+          "text": "El sahuagin realiza dos ataques con sus garras."
+        },
+        {
+          "name": "Garra",
+          "text": "*Tirada de ataque cuerpo a cuerpo:* +3, alcance 1,5 m. *Acierto:* 4 (1d6 + 1) de daño cortante."
+        }
+      ],
+      "bonusActions": [
+        {
+          "name": "Carga acuática",
+          "text": "El sahuagin nada hasta la mitad de su velocidad nadando en línea recta hacia un enemigo que pueda ver."
+        }
+      ]
+    }
+  },
+  {
+    "id": "2afbbb5d-2556-3156-a2ba-88fa3aa869b7",
+    "kind": "MONSTER",
+    "name": "Mago",
+    "english": "Mage",
+    "published": {
+      "source": "SRD",
+      "originalId": "mage",
+      "ruleset": "2024",
+      "version": "5.2.1",
+      "language": "SPANISH",
+      "licence": "CC-BY-4.0",
+      "page": 346,
+      "syncedAt": "2026-12-30T01:22:42.384933Z"
+    },
+    "monster": {
+      "emblem": {
+        "drawing": "wizard-face",
+        "enamel": "BLUE"
+      },
+      "type": "HUMANOID",
+      "sizes": ["MEDIUM", "SMALL"],
+      "tags": "mago",
+      "alignment": "neutral",
+      "armorClass": 15,
+      "initiative": 2,
+      "hitPoints": 81,
+      "hitDice": "18d8",
+      "speed": "9 m",
+      "abilities": {
+        "strength": {
+          "score": 9,
+          "save": -1
+        },
+        "dexterity": {
+          "score": 14,
+          "save": 2
+        },
+        "constitution": {
+          "score": 11,
+          "save": 0
+        },
+        "intelligence": {
+          "score": 17,
+          "save": 6
+        },
+        "wisdom": {
+          "score": 12,
+          "save": 4
+        },
+        "charisma": {
+          "score": 11,
+          "save": 0
+        }
+      },
+      "details": {
+        "skills": "Conocimiento arcano +6, Historia +6, Percepción +4",
+        "gear": "varita",
+        "senses": "Percepción pasiva 14",
+        "languages": "común y otros tres idiomas"
+      },
+      "challenge": "6",
+      "experience": 2300,
+      "proficiency": 3,
+      "actions": [
+        {
+          "name": "Ataque múltiple",
+          "text": "El mago realiza tres ataques con su estallido arcano."
+        },
+        {
+          "name": "Estallido arcano",
+          "text": "*Tirada de ataque cuerpo a cuerpo o a distancia:* +6, alcance 1,5 m o 36 m a distancia. *Acierto:* 16 (3d8 + 3) de daño de fuerza."
+        },
+        {
+          "name": "Lanzamiento de conjuros",
+          "text": "El mago lanza uno de los siguientes conjuros, que utiliza la Inteligencia como aptitud mágica (CD de salvación de conjuros 14):\n\n- **A voluntad:** *armadura de mago* (incluido en la CA), *detectar magia*, *luz*, *mano de mago*, *prestidigitación*\n- **2/día cada uno:** *bola de fuego* (versión de nivel 4), *invisibilidad*\n- **1/día cada uno:** *cono de frío*, *volar*"
+        }
+      ],
+      "bonusActions": [
+        {
+          "name": "Paso brumoso",
+          "uses": {
+            "per": "DAY",
+            "times": 3
+          },
+          "text": "El mago lanza *paso brumoso* usando la misma aptitud mágica que para su lanzamiento de conjuros."
+        }
+      ],
+      "reactions": [
+        {
+          "name": "Magia protectora",
+          "uses": {
+            "per": "DAY",
+            "times": 3
+          },
+          "text": "El mago lanza *contrahechizo* o *escudo* en respuesta al desencadenante de esos conjuros, usando la misma aptitud mágica que para su lanzamiento de conjuros."
+        }
+      ]
+    }
+  },
+  {
+    "id": "94bdb19a-f0bc-3b2d-ac05-a655bf0d3244",
+    "kind": "MONSTER",
+    "name": "Dragón rojo adulto",
+    "english": "Adult Red Dragon",
+    "published": {
+      "source": "SRD",
+      "originalId": "adult-red-dragon",
+      "ruleset": "2024",
+      "version": "5.2.1",
+      "language": "SPANISH",
+      "licence": "CC-BY-4.0",
+      "page": 313,
+      "syncedAt": "2026-12-30T01:22:42.384933Z"
+    },
+    "monster": {
+      "emblem": {
+        "drawing": "spiked-dragon-head",
+        "enamel": "RED"
+      },
+      "type": "DRAGON",
+      "sizes": ["HUGE"],
+      "tags": "cromático",
+      "alignment": "caótico malvado",
+      "armorClass": 19,
+      "initiative": 12,
+      "hitPoints": 256,
+      "hitDice": "19d12 + 133",
+      "speed": "12 m, trepar 12 m, volar 24 m",
+      "abilities": {
+        "strength": {
+          "score": 27,
+          "save": 8
+        },
+        "dexterity": {
+          "score": 10,
+          "save": 6
+        },
+        "constitution": {
+          "score": 25,
+          "save": 7
+        },
+        "intelligence": {
+          "score": 16,
+          "save": 3
+        },
+        "wisdom": {
+          "score": 13,
+          "save": 7
+        },
+        "charisma": {
+          "score": 23,
+          "save": 6
+        }
+      },
+      "details": {
+        "skills": "Percepción +13, Sigilo +6",
+        "immunities": "fuego",
+        "senses": "visión ciega 18 m, visión en la oscuridad 36 m; Percepción pasiva 23",
+        "languages": "común, dracónico"
+      },
+      "challenge": "17",
+      "experience": 18000,
+      "experienceInLair": 20000,
+      "proficiency": 6,
+      "traits": [
+        {
+          "name": "Resistencia legendaria",
+          "uses": {
+            "per": "DAY",
+            "times": 3,
+            "timesInLair": 4
+          },
+          "text": "El dragón puede elegir tener éxito en una tirada de salvación que haya fallado."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Ataque múltiple",
+          "text": "El dragón realiza tres ataques de desgarro. Puede sustituir un ataque por un uso de su lanzamiento de conjuros para lanzar *rayo abrasador*."
+        },
+        {
+          "name": "Desgarro",
+          "text": "*Tirada de ataque cuerpo a cuerpo:* +14, alcance 3 m. *Acierto:* 13 (1d10 + 8) de daño cortante más 5 (2d4) de daño de fuego."
+        },
+        {
+          "name": "Aliento de fuego",
+          "uses": {
+            "per": "RECHARGE",
+            "times": 1,
+            "from": 5
+          },
+          "text": "*Tirada de salvación de Destreza:* CD 21, todas las criaturas en un cono de 18 m. *Fallo:* 59 (17d6) de daño de fuego. *Éxito:* la mitad del daño."
+        },
+        {
+          "name": "Lanzamiento de conjuros",
+          "text": "El dragón lanza uno de los siguientes conjuros, que no requiere componentes materiales y utiliza el Carisma como aptitud mágica (CD de salvación de conjuros 20, +12 a acertar con ataques de conjuro):\n\n- **A voluntad:** *detectar magia*, *orden imperiosa* (versión de nivel 2), *rayo abrasador*\n- **1/día:** *bola de fuego*"
+        }
+      ],
+      "legendaryActions": [
+        {
+          "name": "Abalanzarse",
+          "text": "El dragón se mueve hasta la mitad de su velocidad y realiza un ataque de desgarro."
+        },
+        {
+          "name": "Presencia imponente",
+          "text": "El dragón utiliza su lanzamiento de conjuros para lanzar *orden imperiosa* (versión de nivel 2). El dragón no puede volver a realizar esta acción hasta el principio de su siguiente turno."
+        },
+        {
+          "name": "Rayos ardientes",
+          "text": "El dragón utiliza su lanzamiento de conjuros para lanzar *rayo abrasador*. El dragón no puede volver a realizar esta acción hasta el principio de su siguiente turno."
+        }
+      ],
+      "legendary": {
+        "times": 3,
+        "timesInLair": 4
+      }
+    }
+  },
+  {
+    "id": "5e0e0f43-7c3e-3e7b-9173-c28cfddbce2a",
+    "kind": "MONSTER",
+    "name": "Enjambre de murciélagos",
+    "english": "Swarm of Bats",
+    "published": {
+      "source": "SRD",
+      "originalId": "swarm-of-bats",
+      "ruleset": "2024",
+      "version": "5.2.1",
+      "language": "SPANISH",
+      "licence": "CC-BY-4.0",
+      "page": 384,
+      "syncedAt": "2026-12-30T01:22:42.384933Z"
+    },
+    "monster": {
+      "emblem": {
+        "drawing": "bat",
+        "enamel": "GREEN"
+      },
+      "type": "BEAST",
+      "sizes": ["LARGE"],
+      "swarmOf": "TINY",
+      "tags": "",
+      "alignment": "sin alineamiento",
+      "armorClass": 12,
+      "initiative": 2,
+      "hitPoints": 11,
+      "hitDice": "2d10",
+      "speed": "1,5 m, volar 9 m",
+      "abilities": {
+        "strength": {
+          "score": 5,
+          "save": -3
+        },
+        "dexterity": {
+          "score": 15,
+          "save": 2
+        },
+        "constitution": {
+          "score": 10,
+          "save": 0
+        },
+        "intelligence": {
+          "score": 2,
+          "save": -4
+        },
+        "wisdom": {
+          "score": 12,
+          "save": 1
+        },
+        "charisma": {
+          "score": 4,
+          "save": -3
+        }
+      },
+      "details": {
+        "resistances": "contundente, cortante, perforante",
+        "immunities": "agarrado, apresado, asustado, aturdido, derribado, hechizado, paralizado, petrificado",
+        "senses": "visión ciega 18 m; Percepción pasiva 11",
+        "languages": "ninguno"
+      },
+      "challenge": "1/4",
+      "experience": 50,
+      "proficiency": 2,
+      "traits": [
+        {
+          "name": "Enjambre",
+          "text": "El enjambre puede ocupar el espacio de otra criatura y viceversa, y es capaz de atravesar cualquier abertura por la que quepa un murciélago Diminuto. El enjambre no puede recuperar puntos de golpe ni obtener puntos de golpe temporales."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Mordiscos",
+          "text": "*Tirada de ataque cuerpo a cuerpo:* +4, alcance 1,5 m. *Acierto:* 5 (2d4) de daño perforante o 2 (1d4) de daño perforante si el enjambre está maltrecho."
+        }
+      ]
+    }
+  },
+  {
+    "id": "2ccccfd3-689f-3bdf-a0ac-ced7cf9f315c",
+    "kind": "SPELL",
+    "name": "Bola de fuego",
+    "english": "Fireball",
+    "published": {
+      "source": "SRD",
+      "originalId": "fireball",
+      "ruleset": "2024",
+      "version": "5.2.1",
+      "language": "SPANISH",
+      "licence": "CC-BY-4.0",
+      "page": 125,
+      "syncedAt": "2026-12-30T01:22:42.384933Z"
+    },
+    "spell": {
+      "level": 3,
+      "school": "EVOCATION",
+      "classes": ["SORCERER", "WIZARD"],
+      "castingTime": "Acción",
+      "range": "45 m",
+      "components": "V, S, M (una pelota de guano de murciélago y azufre)",
+      "duration": "Instantáneo",
+      "ritual": false,
+      "concentration": false,
+      "text": "Una ráfaga brillante surge de ti hacia un punto de tu elección dentro del alcance y luego estalla con un rugido sordo en una explosión ardiente. Todas las criaturas situadas en una esfera de 6 m de radio centrada en ese punto harán una tirada de salvación de Destreza; sufrirán 8d6 de daño de fuego si la fallan o la mitad del daño si la superan.\n\nLos objetos inflamables dentro del área que no lleve o vista nadie empezarán a arder.\n\n**Con un espacio de conjuro de nivel superior.** El daño aumenta en 1d6 por cada nivel por encima de 3 que tenga el espacio."
+    }
+  },
+  {
+    "id": "3d0e4444-4c74-31e9-b556-7bb4b73b4911",
+    "kind": "SPELL",
+    "name": "Luz",
+    "english": "Light",
+    "published": {
+      "source": "SRD",
+      "originalId": "light",
+      "ruleset": "2024",
+      "version": "5.2.1",
+      "language": "SPANISH",
+      "licence": "CC-BY-4.0",
+      "page": 163,
+      "syncedAt": "2026-12-30T01:22:42.384933Z"
+    },
+    "spell": {
+      "level": 0,
+      "school": "EVOCATION",
+      "classes": ["BARD", "CLERIC", "SORCERER", "WIZARD"],
+      "castingTime": "Acción",
+      "range": "Toque",
+      "components": "V, M (una luciérnaga o musgo fosforescente)",
+      "duration": "1 hora",
+      "ritual": false,
+      "concentration": false,
+      "text": "Tocas un objeto Grande o más pequeño que nadie lleve o vista. Hasta que el conjuro termine, el objeto emitirá luz brillante en un radio de 6 m y luz tenue otros 6 m más allá. La luz puede tener el color que desees.\n\nTapar completamente el objeto con un material opaco bloqueará la luz. El conjuro termina si lo vuelves a lanzar."
+    }
+  },
+  {
+    "id": "fdcb3362-433d-3fb2-84b9-27708325e906",
+    "kind": "SPELL",
+    "name": "Volar",
+    "english": "Fly",
+    "published": {
+      "source": "SRD",
+      "originalId": "fly",
+      "ruleset": "2024",
+      "version": "5.2.1",
+      "language": "SPANISH",
+      "licence": "CC-BY-4.0",
+      "page": 193,
+      "syncedAt": "2026-12-30T01:22:42.384933Z"
+    },
+    "spell": {
+      "level": 3,
+      "school": "TRANSMUTATION",
+      "classes": ["WARLOCK", "SORCERER", "WIZARD"],
+      "castingTime": "Acción",
+      "range": "Toque",
+      "components": "V, S, M (una pluma)",
+      "duration": "Concentración, hasta 10 minutos",
+      "ritual": false,
+      "concentration": true,
+      "text": "Tocas a una criatura voluntaria. Hasta que el conjuro termine, el objetivo consigue una velocidad volando de 18 m y puede levitar. Cuando el conjuro termine, el objetivo caerá si aún está en el aire, excepto si puede detener la caída.\n\n**Con un espacio de conjuro de nivel superior.** Puedes hacer objetivo a una criatura adicional por cada nivel por encima de 3 que tenga el espacio."
+    }
+  },
+  {
+    "id": "35198b5f-0a44-3943-8506-14069dab2b30",
+    "kind": "EQUIPMENT",
+    "name": "Arco largo",
+    "english": "Longbow",
+    "published": {
+      "source": "SRD",
+      "originalId": "longbow",
+      "ruleset": "2024",
+      "version": "5.2.1",
+      "language": "SPANISH",
+      "licence": "CC-BY-4.0",
+      "page": 99,
+      "syncedAt": "2026-12-30T01:22:42.384933Z"
+    },
+    "equipment": {
+      "category": "MARTIAL_RANGED",
+      "cost": "50 po",
+      "weight": "1 kg",
+      "facts": {
+        "damage": "1d8 perforante",
+        "properties": "A dos manos, munición (alcance 45/180; flecha), pesado",
+        "mastery": "Ralentizar"
+      },
+      "text": ""
+    }
+  },
+  {
+    "id": "026b6a90-425e-3363-8c14-b5b8ed5cf89c",
+    "kind": "EQUIPMENT",
+    "name": "Antorcha",
+    "english": "Torch",
+    "published": {
+      "source": "SRD",
+      "originalId": "torch",
+      "ruleset": "2024",
+      "version": "5.2.1",
+      "language": "SPANISH",
+      "licence": "CC-BY-4.0",
+      "page": 104,
+      "syncedAt": "2026-12-30T01:22:42.384933Z"
+    },
+    "equipment": {
+      "category": "GEAR",
+      "cost": "1 pc",
+      "weight": "0,5 kg",
+      "facts": {},
+      "text": "Una antorcha arde durante 1 hora y emite luz brillante en un radio de 6 m y luz tenue 6 m más allá. Cuando llevas a cabo la acción de atacar, puedes hacerlo con la antorcha como si fuera un arma cuerpo a cuerpo sencilla. Si acierta, el objetivo sufre 1 de daño de fuego."
+    }
+  },
+  {
+    "id": "cd513c63-7a99-3444-9bbf-5ab3d497eef0",
+    "kind": "MAGIC_ITEM",
+    "name": "Bolsa de contención",
+    "english": "Bag of Holding",
+    "published": {
+      "source": "SRD",
+      "originalId": "bag-of-holding",
+      "ruleset": "2024",
+      "version": "5.2.1",
+      "language": "SPANISH",
+      "licence": "CC-BY-4.0",
+      "page": 243,
+      "syncedAt": "2026-12-30T01:22:42.384933Z"
+    },
+    "magicItem": {
+      "category": "WONDROUS",
+      "rarity": "UNCOMMON",
+      "text": "Esta bolsa posee un espacio interior considerablemente mayor que sus dimensiones exteriores: unos 60 cm de lado y 1,2 m de profundidad en el interior. La bolsa puede contener hasta 250 kg, con un volumen máximo de 2 m³. La bolsa pesa 2,5 kg, independientemente de su contenido. Para sacar un objeto de la bolsa es necesaria una acción de utilizar.\n\nSi se sobrecarga, perfora o rasga la bolsa, esta se destruye y su contenido se dispersa por el Plano Astral. Si se pone la bolsa del revés, su contenido se vuelca sin sufrir daño, pero la bolsa debe volver a ponerse del derecho antes de usarla de nuevo. La bolsa contiene aire suficiente para respirar durante 10 minutos, divididos entre el número de criaturas que necesiten respirar en su interior.\n\nMeter una *bolsa de contención* en el espacio extradimensional creado por un *agujero portátil*, un *morral práctico* o un objeto similar destruye instantáneamente ambos objetos y abre un portal al Plano Astral. El portal se crea en el sitio en el que un objeto se introdujo dentro del otro. El portal absorbe a todas las criaturas situadas en una esfera de 3 m de radio centrada en él y las conduce a un lugar aleatorio del Plano Astral. Después, el portal se cierra. El portal funciona en un sentido y no puede volver a abrirse."
+    }
+  },
+  {
+    "id": "acc6a0ea-79b4-3558-823a-6677ab1d3ea3",
+    "kind": "RULE",
+    "name": "Agarrado",
+    "english": "Grappled",
+    "published": {
+      "source": "SRD",
+      "originalId": "grappled",
+      "ruleset": "2024",
+      "version": "5.2.1",
+      "language": "SPANISH",
+      "licence": "CC-BY-4.0",
+      "page": 194,
+      "syncedAt": "2026-12-30T01:22:42.384933Z"
+    },
+    "rule": {
+      "family": "CONDITION",
+      "group": "estado",
+      "text": "Mientras tengas el estado de agarrado, experimentarás los siguientes efectos:\n\n**Velocidad 0.** Tu velocidad es 0 y no puede aumentar.\n\n**Ataques afectados.** Tienes desventaja en las tiradas de ataque contra cualquier objetivo que no sea quien te agarra.\n\n**Desplazable.** Quien te agarra puede arrastrarte o transportarte al moverse, pero cada metro de movimiento le cuesta 1 m adicional, salvo que seas Diminuto o tu tamaño sea dos o más categorías inferior al suyo."
+    }
+  },
+  {
+    "id": "fed72151-1cfc-3eea-a51d-da475ce1836c",
+    "kind": "RULE",
+    "name": "Ralentizar",
+    "english": "",
+    "published": {
+      "source": "SRD",
+      "originalId": "ralentizar",
+      "ruleset": "2024",
+      "version": "5.2.1",
+      "language": "SPANISH",
+      "licence": "CC-BY-4.0",
+      "page": 98,
+      "syncedAt": "2026-12-30T01:22:42.384933Z"
+    },
+    "rule": {
+      "family": "WEAPON",
+      "group": "Armas",
+      "text": "Si aciertas a una criatura con esta arma y le causas daño, puedes reducir su velocidad en 3 m hasta el principio de tu siguiente turno. Si la criatura sufre más de un ataque con armas que tengan esta propiedad, la reducción de su velocidad no superará los 3 m."
+    }
+  },
+  {
+    "id": "2cd85230-757a-34af-89c9-040f93fe9d65",
+    "kind": "RULE",
+    "name": "Ritmo de viaje",
+    "english": "",
+    "published": {
+      "source": "SRD",
+      "originalId": "ritmo-de-viaje",
+      "ruleset": "2024",
+      "version": "5.2.1",
+      "language": "SPANISH",
+      "licence": "CC-BY-4.0",
+      "page": 211,
+      "syncedAt": "2026-12-30T01:22:42.384933Z"
+    },
+    "rule": {
+      "family": "PLAY",
+      "text": "Un grupo de personajes puede viajar por tierra a un ritmo normal, rápido o lento, como se describe en “Cómo jugar”. El terreno predominante marca el ritmo máximo de viaje de los personajes en cualquier etapa del mismo, según indica la columna “Ritmo máximo” de la tabla “Terreno de viaje”. Ciertos factores pueden afectar al ritmo de viaje del grupo.\n\n## Buenos caminos\n\nEl hecho de que haya un buen camino aumenta el ritmo máximo del grupo en un grado (de lento a normal o de normal a rápido).\n\n## Viajeros más lentos\n\nEl grupo deberá moverse a un ritmo lento si la velocidad de alguno de sus miembros se reduce a la mitad o a menos de la normal.\n\n## Viaje largo\n\nLos personajes pueden esforzarse y viajar más de 8 horas al día, pero correrán el riesgo de cansarse. Al final de cada hora extra que hagan tras las 8 horas, los personajes deberán superar una tirada de salvación de Constitución o sumarán 1 nivel de cansancio. La CD es 10 más 1 por cada hora a partir de las 8 horas.\n\n**Terreno de viaje**\n\n| Terreno | Ritmo máximo | Distancia en encuentros | CD para forrajear | CD para orientarse | CD de búsqueda |\n| --- | --- | --- | --- | --- | --- |\n| Acuático | Especial† | 6d6 × 3 m | 15 | 10 | 15 |\n| Bosque | Normal | 2d8 × 3 m | 10 | 15 | 15 |\n| Colina | Normal | 2d10 × 3 m | 15 | 10 | 15 |\n| Costa | Normal | 2d10 × 3 m | 10 | 5 | 15 |\n| Desierto | Normal | 6d6 × 3 m | 20 | 10 | 10 |\n| Glacial | Rápido\\* | 6d6 × 3 m | 20 | 10 | 10 |\n| Infraoscuridad | Normal | 2d6 × 3 m | 20 | 10 | 20 |\n| Localidad | Normal | 2d6 × 3 m | 20 | 15 | 15 |\n| Montaña | Lento | 4d10 × 3 m | 20 | 15 | 20 |\n| Pantano | Lento | 2d8 × 3 m | 10 | 15 | 20 |\n| Pradera | Rápido | 6d6 × 3 m | 15 | 5 | 15 |\n\n\\*Se necesita un equipo adecuado (como unos esquís) para mantener un ritmo rápido en el terreno glacial.\n\n## Movimiento especial\n\nSi un grupo puede desplazarse a gran velocidad durante un periodo largo de tiempo, como con el conjuro *viajar con el viento* o un objeto mágico como una *alfombra voladora*, aplica la velocidad del grupo al ritmo de viaje con estas reglas: **Kilómetros por hora** = velocidad ÷ 2 **Kilómetros al día** (ritmo normal) = kilómetros por hora × número de horas de viaje (8 habitualmente) **Ritmo rápido** = kilómetros al día × 1⅓ (redondear hacia abajo)\n\n**Ritmo lento** = kilómetros al día × 2/3 (redondear hacia abajo) Si los personajes van volando o su movimiento especial les permite ignorar el terreno difícil, podrán desplazarse a un ritmo rápido independientemente del terreno.\n\n## Vehículos\n\nLos personajes que viajen en un vehículo utilizarán la velocidad del mismo en kilómetros por hora (como aparece en “Equipo”) para determinar su ritmo de viaje, que no elegirán."
+    }
+  }
+]

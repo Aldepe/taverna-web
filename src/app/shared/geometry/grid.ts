@@ -1,4 +1,4 @@
-import { GridView } from '../../../core/api/models';
+import { GridView } from '../../core/api/models';
 
 /** A place on a map, in pixels of its image. */
 export interface Place {
@@ -60,21 +60,33 @@ export function next(grid: GridView, from: Place, size: number, dx: number, dy: 
   return snap(grid, { x: from.x + dx * step, y: from.y + dy * step }, size);
 }
 
-/** The nearest square to a place that has nobody in it, looking around in bigger and bigger rings. */
-export function freePlace(grid: GridView, around: Place, taken: readonly Place[]): Place {
+/** Somebody who is already there. Without a size, they take up one square. */
+export interface Taken extends Place {
+  size?: number;
+}
+
+/** The nearest place where one of this size does not step on anybody, looking around in bigger and bigger rings. */
+export function freePlace(grid: GridView, around: Place, taken: readonly Taken[], size = 1): Place {
   const isFree = (place: Place) =>
-    taken.every((other) => Math.hypot(other.x - place.x, other.y - place.y) > grid.size * 0.6);
-  for (let ring = 0; ring < 8; ring++) {
+    taken.every((other) => {
+      const [x, y] = [Math.abs(other.x - place.x), Math.abs(other.y - place.y)];
+      const apart = grid.kind === 'SQUARE' ? Math.max(x, y) : Math.hypot(x, y);
+      // Half of each one. A bit less, because hexagons do not fit as well as squares.
+      const [half, otherHalf] = [Math.max(1, size) / 2, Math.max(1, other.size ?? 1) / 2];
+      return apart > (half + otherHalf - 0.4) * grid.size;
+    });
+  for (let ring = 0; ring < 12; ring++) {
     for (let y = -ring; y <= ring; y++) {
       for (let x = -ring; x <= ring; x++) {
-        const place = snap(grid, { x: around.x + x * grid.size, y: around.y + y * grid.size }, 1);
+        const near = { x: around.x + x * grid.size, y: around.y + y * grid.size };
+        const place = snap(grid, near, size);
         if (Math.max(Math.abs(x), Math.abs(y)) === ring && isFree(place)) {
           return place;
         }
       }
     }
   }
-  return snap(grid, around, 1);
+  return snap(grid, around, size);
 }
 
 /** The column and the row, counting from the corner of the map, for whoever listens to it. */

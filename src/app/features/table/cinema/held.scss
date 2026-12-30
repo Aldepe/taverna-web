@@ -1,7 +1,7 @@
 :host {
   position: fixed;
   z-index: 12;
-  inset: 0 0 var(--sheet, 0rem) var(--script, 0rem);
+  inset: 0 0 var(--sheet, 0rem) var(--margin, 0rem);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -53,6 +53,29 @@ app-emblem,
 app-wax {
   flex: none;
   width: 5rem;
+}
+
+// It is said under the name, and not at one side.
+.creature + .aside {
+  text-align: center;
+}
+
+// Something that they have never seen before, as big as it fits.
+.creature {
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  padding: 0.8rem 0;
+  text-align: center;
+
+  app-emblem {
+    width: min(19rem, 44dvh, 100%);
+    animation: loom 1.1s 0.2s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  }
+
+  h2 {
+    font-size: 2.3rem;
+  }
 }
 
 .over {
@@ -131,6 +154,13 @@ li {
   color: var(--red);
   font-weight: 600;
   font-style: italic;
+}
+
+@keyframes loom {
+  from {
+    filter: brightness(0) blur(6px);
+    transform: scale(0.55) rotate(-9deg);
+  }
 }
 
 @keyframes darken {

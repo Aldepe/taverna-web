@@ -1,0 +1,13 @@
+{
+  "name": "taverna-medals",
+  "private": true,
+  "type": "module",
+  "description": "Takes the drawings of the medals from game-icons.net and makes them lighter",
+  "scripts": {
+    "draw": "node draw.mjs"
+  },
+  "dependencies": {
+    "@iconify-json/game-icons": "1.2.4",
+    "svgo": "4.1.0"
+  }
+}
