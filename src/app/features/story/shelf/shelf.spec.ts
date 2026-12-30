@@ -120,6 +120,7 @@ describe('the bestiary', () => {
     await web.settle();
     expect(web.names()).toEqual(['Bola de fuego', 'Luz', 'Volar']);
     await web.pick('Volar');
+    expect(web.find('app-entry-sheet dl').textContent).toMatch(/Duración\s*Concentración, hasta/);
     expect(web.has('Enseñar')).toBe(false);
   });
 
@@ -281,6 +282,9 @@ describe('where everything comes from', () => {
     await web.press('Mirar ahora');
 
     expect(web.sent('POST /catalogue/updates')).toHaveLength(1);
-    await vi.waitFor(() => expect(web.text()).toContain('Buscando…'), { timeout: 3000 });
+    expect(web.text()).toContain('Buscando…');
+    const [source] = web.story.catalogue.sources;
+    web.story.catalogue.sources = [{ ...source, state: 'DONE', added: 0 }];
+    await vi.waitFor(() => expect(web.text()).toContain('no había nada nuevo'), { timeout: 3000 });
   });
 });

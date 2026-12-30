@@ -166,6 +166,9 @@ export class SourcesPage {
   protected async update(): Promise<void> {
     this.busy.set(true);
     if (await this.notice.try(this.catalogue.update())) {
+      const running = { source: 'PUBLIC_API', state: 'RUNNING', added: 0 } as const;
+      const others = (this.sources.value() ?? []).filter(({ source }) => source !== running.source);
+      this.sources.set([...others, { ...running, beganAt: new Date().toISOString() }]);
       this.follow();
     }
     this.busy.set(false);

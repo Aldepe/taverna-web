@@ -17,6 +17,10 @@ interface Part {
   leads?: Named;
 }
 
+/** The ones that come from the public API have it apart, and the ones of the document inside the text. */
+const unless = (text: string, isSo: boolean, word: string) =>
+  isSo && !/ritual|concentra/i.test(text) ? word : '';
+
 /** Commas, but not the ones that are between brackets. */
 const COMMAS = /, (?![^(]*\))/;
 
@@ -136,10 +140,13 @@ export class EntrySheet {
       }
     };
     if (spell) {
-      add('Lanzamiento', `${spell.castingTime}${spell.ritual ? ' o ritual' : ''}`);
+      add('Lanzamiento', spell.castingTime + unless(spell.castingTime, spell.ritual, ' o ritual'));
       add('Alcance', spell.range);
       add('Componentes', spell.components);
-      add('Duración', `${spell.concentration ? 'Concentración, ' : ''}${spell.duration}`);
+      add(
+        'Duración',
+        unless(spell.duration, spell.concentration, 'Concentración, ') + spell.duration,
+      );
     }
     if (equipment) {
       add('Precio', equipment.cost);
