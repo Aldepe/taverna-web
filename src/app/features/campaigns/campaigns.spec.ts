@@ -167,7 +167,7 @@ describe('an invitation', () => {
     const server = new PretendServer()
       .on('GET /api/v1/session', { firstAccount: false })
       .on('POST /api/v1/invitations/preview', offer)
-      .on('POST /api/v1/sign-ups', null);
+      .on('POST /api/v1/sign-ups', {});
     const web = await open(server, '/unirse#secreto');
     web.write('Correo electrónico', 'lucia@example.com');
 

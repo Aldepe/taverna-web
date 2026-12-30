@@ -14,6 +14,9 @@ export class Session {
   /** In a new Taverna nobody has an account yet, and the first one needs no invitation. */
   readonly firstAccount = computed(() => !!this.answer()?.firstAccount);
 
+  /** Without messages, an invitation is enough to open an account, and nobody recovers a password alone. */
+  readonly sendsMail = computed(() => this.answer()?.sendsMail ?? true);
+
   /** Asks the server the first time, which also brings the cookie that protects the forms. */
   async known(): Promise<SessionResponse> {
     const known = this.answer() ?? (await this.api.invoke(getSession));
@@ -32,7 +35,7 @@ export class Session {
   }
 
   signedInAs(account: AccountResponse): void {
-    this.answer.set({ account, firstAccount: false });
+    this.answer.set({ account, firstAccount: false, sendsMail: this.sendsMail() });
   }
 
   async signOut(): Promise<void> {

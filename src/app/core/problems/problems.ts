@@ -45,6 +45,7 @@ export const WORDS: Record<Reason, string> = {
   PASSWORD_TOO_LONG: 'Puede tener hasta 128 caracteres.',
   PASSWORD_TOO_EASY:
     'Es demasiado fácil de adivinar. Prueba con varias palabras que no tengan que ver contigo.',
+  WITHOUT_MAIL: 'Esta Taverna no envía correos. Pide el enlace a quien la tiene en su PC.',
   MAIL_NOT_SENT:
     'El servidor de correo no ha aceptado el mensaje. Avisa a quien se encarga de Taverna.',
   NAME_NOT_VALID: 'El nombre está vacío o es demasiado largo.',
