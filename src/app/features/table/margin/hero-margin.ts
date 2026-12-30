@@ -21,6 +21,7 @@ import { SpellCard } from '../../../shared/hero/spell-card';
 import { Touching } from '../../../shared/hero/touching';
 import { Table } from '../table';
 import { Aiming } from './aiming';
+import { TurnParts } from './turn-parts';
 
 /** The sheet of a character next to the map, with what somebody needs in the middle of a fight. */
 @Component({
@@ -28,7 +29,7 @@ import { Aiming } from './aiming';
   imports: [
     ...[Aiming, Dialog, HeroAbilities, HeroAttacks, HeroFacts, HeroFeatures, HeroResources],
     ...[HeroCompanions, HeroForm, HeroSpells, HeroStates, Inspiration, NumberCard],
-    ...[Portrait, RouterLink, SpellCard],
+    ...[Portrait, RouterLink, SpellCard, TurnParts],
   ],
   template: `
     @let it = hero();
@@ -44,6 +45,7 @@ import { Aiming } from './aiming';
           <app-inspiration [hero]="it" />
         </header>
         <app-hero-facts [hero]="it" [creature]="creature" [small]="true" />
+        <app-turn-parts [hero]="it" />
         <app-hero-form [hero]="it" />
         <app-aiming [of]="it.id" />
         <app-hero-attacks [hero]="it" />

@@ -152,6 +152,44 @@ describe('the dice of the DM', () => {
   });
 });
 
+describe('the turn of a character', () => {
+  const combat: CombatView = {
+    ...{ round: 1, playing: 'token of aldric' },
+    fighters: [
+      { token: 'token of aldric', initiative: 20 },
+      { token: 'merrow', initiative: 9 },
+    ],
+  };
+  const spent = (web: Table) =>
+    web
+      .all('app-turn-parts [aria-pressed=true]')
+      .map((part) => part.textContent.trim())
+      .join();
+
+  it('has an action, a bonus action and a reaction, and what has been done goes out', async () => {
+    const web = await table('jon', combat);
+    await web.margin('Ficha');
+    expect(web.all('app-turn-parts button').map(wordsOf)).toEqual([
+      ...['Acción', 'Adicional', 'Reacción'],
+    ]);
+
+    await web.press('Reacción');
+    expect(spent(web)).toBe('Reacción');
+    await web.press('Reacción');
+    expect(spent(web)).toBe('');
+    expect(web.sent(`PATCH /heroes/${ALDRIC}/play`)).toEqual([
+      { used: { 'turn/reaction': 1 } },
+      { used: { 'turn/reaction': 0 } },
+    ]);
+  });
+
+  it('is only counted while they fight', async () => {
+    const web = await table();
+    await web.margin('Ficha');
+    expect(web.all('app-turn-parts button')).toHaveLength(0);
+  });
+});
+
 describe('what the DM asks somebody for', () => {
   it('waits until they put down what they are reading', async () => {
     const web = await table();

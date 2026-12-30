@@ -9,7 +9,7 @@ test.use({ contextOptions: { reducedMotion: 'reduce' }, deviceScaleFactor: 1 });
 const visit = (page: Page, address: string, me?: typeof jon) =>
   openCampaign(page, address, { me, story: withHeroes(lighthouse(me)) });
 
-/** Sir Aldric and Lía are on the map, in front of a goblin. */
+/** Sir Aldric and Lía are on the map, in front of a goblin. The fight has begun, and he goes first. */
 async function sit(page: Page, me?: typeof jon): Promise<PretendTable> {
   const story = withHeroes(lighthouse(me));
   const { party } = story;
@@ -21,6 +21,14 @@ async function sit(page: Page, me?: typeof jon): Promise<PretendTable> {
       token('lias', 'Lía', 9, 9, { ...party.characters.get(LIA)!, points: 32 }),
       token('goblin', 'Trasgo', 12, 8, { points: 10 }),
     ],
+    combat: {
+      ...{ round: 1, playing: 'aldrics' },
+      fighters: [
+        { token: 'aldrics', initiative: 18 },
+        { token: 'goblin', initiative: 12 },
+        { token: 'lias', initiative: 7 },
+      ],
+    },
   });
   await table.ready();
   return table;
@@ -100,6 +108,9 @@ test('a player fights from the margin of the map', async ({ page }) => {
   }
   const sheet = page.locator('app-hero-margin');
   await expect(sheet.getByRole('heading', { name: 'Sir Aldric' })).toBeVisible();
+  const reaction = sheet.getByRole('button', { name: 'Reacción' });
+  await reaction.click();
+  await expect(reaction).toHaveAttribute('aria-pressed', 'true');
   await expectForEveryone(page);
 
   await sheet.getByRole('button', { name: 'A Trasgo' }).click();

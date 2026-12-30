@@ -11074,7 +11074,7 @@
               "type" : "integer",
               "format" : "int32"
             },
-            "description" : "By the key of each resource, all that has been used"
+            "description" : "By the key of each resource, all that has been used. Everybody has turn/action, turn/bonus-action and turn/reaction, which come back when their turn begins"
           }
         }
       },
