@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CoverView, PageKind } from '../../core/api/models';
-import { KINDS, STATUSES } from '../../core/story/kinds';
+import { KINDS, statusName } from '../../core/story/kinds';
 import { Story } from '../../core/story/story';
 import { Icon } from '../../shared/codex/icon';
 import { Emblem } from '../../shared/story/emblem';
@@ -86,7 +86,7 @@ const NOTHING: Partial<Record<PageKind, [string, string]>> = {
                 @if (cover.id === story.stage().session) {
                   <span class="live">Se está jugando</span>
                 } @else if (cover.status && (story.dm() || kind() === 'QUEST')) {
-                  <span>{{ statuses[cover.status] }}</span>
+                  <span>{{ statusName(cover) }}</span>
                 }
                 @if (cover.steps) {
                   <span>{{ cover.done }} de {{ cover.steps }}</span>
@@ -120,7 +120,7 @@ export class SectionPage {
   private readonly router = inject(Router);
 
   protected readonly longDay = longDay;
-  protected readonly statuses = STATUSES;
+  protected readonly statusName = statusName;
   protected readonly about = computed(() => KINDS[this.kind()]);
   protected readonly nothing = computed(() => NOTHING[this.kind()]?.[this.story.dm() ? 0 : 1]);
   private readonly all = computed(() =>

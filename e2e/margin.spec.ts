@@ -36,21 +36,23 @@ test('an encounter comes to the map, and its sheet follows the turn', async ({ p
   await expectForEveryone(page);
 
   // Whoever plays in the frieze is the one of the margin, unless it is a character.
+  const nameOf = async (what: string) =>
+    (await page.locator(what).textContent())!.replace(/\s+/g, ' ').trim();
+  const playing = () => nameOf('app-frieze [aria-current] .name');
   for (let i = 0; i < 5; i++) {
-    const playing = (await page.locator('app-frieze [aria-current] .name').textContent())!
-      .replace(/\s+/g, ' ')
-      .trim();
-    if (playing !== 'Sir Aldric') {
-      await expect(sheet.getByRole('heading', { level: 2 })).toHaveText(playing);
+    const now = await playing();
+    if (now !== 'Sir Aldric') {
+      await expect(sheet.getByRole('heading', { level: 2 })).toHaveText(now);
     }
     await page.getByRole('button', { name: 'Siguiente', exact: true }).click();
+    await expect.poll(playing).not.toBe(now);
   }
   expect(table.commands.filter(({ type }) => type === 'NEXT_TURN')).toHaveLength(6);
 });
 
 test('a monster goes from the bestiary to the map', async ({ page }) => {
   const table = await sit(page);
-  await page.getByRole('button', { name: 'Guion, fichas y reglas' }).click();
+  await page.getByRole('button', { name: 'Margen' }).click();
   await page.getByRole('button', { name: 'Consultar', exact: true }).click();
   const look = page.locator('app-look-up');
   await look.getByRole('searchbox').fill('aboleth');
@@ -104,7 +106,7 @@ test('a player looks up the rules, and sees what the DM shows', async ({ page })
 test('in a phone the margin is under the map', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await sit(page);
-  await page.getByRole('button', { name: 'Guion, fichas y reglas' }).click();
+  await page.getByRole('button', { name: 'Margen' }).click();
   await page.getByRole('button', { name: 'Consultar', exact: true }).click();
   await expect(page.locator('app-look-up .rows li').first()).toBeVisible();
   await expectForEveryone(page);

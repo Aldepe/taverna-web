@@ -1,4 +1,4 @@
-import { PageKind, PageStatus, Weather } from '../api/models';
+import { CoverView, PageKind, PageStatus, Weather } from '../api/models';
 import { IconName } from '../../shared/codex/icon';
 
 /** How a kind of page is called and drawn. The colour is the one of its ribbon. */
@@ -99,13 +99,21 @@ export const SECTIONS: readonly PageKind[] = [
   ...(['CREATURE', 'SESSION'] as const),
 ];
 
-export const STATUSES: Record<PageStatus, string> = {
+const STATUSES: Record<PageStatus, string> = {
   DRAFT: 'Borrador',
   READY: 'Lista',
   DONE: 'Hecha',
   OPEN: 'Abierta',
   FAILED: 'Fracasada',
 };
+
+/** A scene is "Lista", and an encounter is "Listo". */
+const OF_HIM: Partial<Record<PageStatus, string>> = { READY: 'Listo', DONE: 'Hecho' };
+
+export function statusName({ kind, status }: Pick<CoverView, 'kind' | 'status'>): string {
+  const isHim = kind === 'CHAPTER' || kind === 'ENCOUNTER';
+  return status ? (isHim && OF_HIM[status]) || STATUSES[status] : '';
+}
 
 /** The ones that each kind can have. */
 export function statusesOf(kind: PageKind): readonly PageStatus[] {

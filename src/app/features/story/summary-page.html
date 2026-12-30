@@ -45,8 +45,8 @@
           @for (scene of plan(); track $index) {
             <li [class]="scene.status">
               <a [routerLink]="story.way(scene.id)">{{ scene.title }}</a>
-              @if (scene.status; as status) {
-                <small>{{ statuses[status] }}</small>
+              @if (scene.status) {
+                <small>{{ statusName(scene) }}</small>
               }
             </li>
           }

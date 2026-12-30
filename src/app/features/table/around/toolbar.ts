@@ -52,9 +52,9 @@ const PANELS: readonly { panel: Panel & ('combat' | 'bag' | 'maps' | 'grid'); na
       <div role="group" aria-label="Para el DM">
         <button
           type="button"
-          aria-label="Guion, fichas y reglas"
+          aria-label="Margen"
           aria-keyshortcuts="G"
-          data-name="Guion, fichas y reglas (G)"
+          data-name="Margen: guion, ficha y reglas (G)"
           [attr.aria-expanded]="!!tools.margin()"
           (click)="tools.toggleMargin()"
         >

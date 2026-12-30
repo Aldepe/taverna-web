@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, output, signal, viewChild } from '
 import { EncounterView, EnemyView } from '../../../core/api/models';
 import { Encounters } from '../../../core/encounters/encounters';
 import { Story } from '../../../core/story/story';
-import { STATUSES } from '../../../core/story/kinds';
+import { statusName } from '../../../core/story/kinds';
 import { Icon } from '../../../shared/codex/icon';
 import { Portrait } from '../../../shared/codex/portrait';
 import { Dialog } from '../../../shared/dialog/dialog';
@@ -84,7 +84,7 @@ const WHEN = new Intl.DateTimeFormat('es', { dateStyle: 'long', timeStyle: 'shor
                 <button type="button" class="choice" (click)="choose(each.id)">
                   <app-icon name="combat" />
                   <span>{{ each.title }}</span>
-                  <small>{{ statuses[each.status!] }}</small>
+                  <small>{{ statusName(each) }}</small>
                 </button>
               </li>
             }
@@ -173,7 +173,7 @@ export class BringEncounter {
   protected readonly combat = inject(Combat);
   private readonly dialog = viewChild.required<Dialog>('dialog');
 
-  protected readonly statuses = STATUSES;
+  protected readonly statusName = statusName;
   protected readonly chosen = signal<string | undefined>(undefined);
   protected readonly hidden = signal(true);
   protected readonly fight = signal(false);

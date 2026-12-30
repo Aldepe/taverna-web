@@ -1,5 +1,5 @@
 import { Component, computed, inject, output, signal } from '@angular/core';
-import { STATUSES } from '../../../core/story/kinds';
+import { statusName } from '../../../core/story/kinds';
 import { Story } from '../../../core/story/story';
 import { Icon } from '../../../shared/codex/icon';
 import { Notice } from '../notice';
@@ -16,7 +16,7 @@ import { Notice } from '../notice';
             <button type="button" class="choice" (click)="picked.emit(cover.id)">
               <app-icon name="combat" />
               <span>{{ cover.title }}</span>
-              <small>{{ statuses[cover.status!] }}</small>
+              <small>{{ statusName(cover) }}</small>
             </button>
           </li>
         }
@@ -99,7 +99,7 @@ export class EncounterPicker {
 
   private readonly story = inject(Story);
   private readonly notice = inject(Notice);
-  protected readonly statuses = STATUSES;
+  protected readonly statusName = statusName;
   protected readonly busy = signal(false);
   /** What is still to be played goes first. */
   protected readonly all = computed(() =>

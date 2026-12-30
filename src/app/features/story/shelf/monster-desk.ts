@@ -122,10 +122,18 @@ export class MonsterDesk {
   private async send(it: Written, version: number): Promise<'done' | 'clash' | 'failed'> {
     const { rows, name: called } = it;
     const features = Object.fromEntries(
-      SECTIONS.map(([section]) => [section, rows[section].map(({ name, text, uses }) => ({ name, text, uses }))]),
+      SECTIONS.map(([section]) => [
+        section,
+        rows[section].map(({ name, text, uses }) => ({ name, text, uses })),
+      ]),
     );
     try {
-      await this.catalogue.rewrite(this.entry().id, called, { ...it.monster, ...features }, version);
+      await this.catalogue.rewrite(
+        this.entry().id,
+        called,
+        { ...it.monster, ...features },
+        version,
+      );
       return 'done';
     } catch (problem) {
       if (reasonOf(problem) === 'ENTRY_CHANGED') {

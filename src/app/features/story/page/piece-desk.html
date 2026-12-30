@@ -67,7 +67,12 @@
           @if (page().kind === 'SESSION') {
             {{ it.done ? 'Jugada en esta sesión' : 'Por jugar' }}
           } @else {
-            {{ kindOfOther().one }}. Verán «{{ theirTitle(other) }}»
+            {{ kindOfOther().one }}.
+            {{
+              other.kind === 'ENCOUNTER'
+                ? 'Solo tú sabes que existe'
+                : 'Verán «' + theirTitle(other) + '»'
+            }}
           }
         </p>
       </div>
@@ -96,7 +101,7 @@
 }
 
 <div class="controls">
-  @if (it.kind !== 'NOTE' && it.kind !== 'TASK' && page().kind !== 'SESSION') {
+  @if (canBeShown()) {
     <app-show-button
       class="small"
       [class.secret]="it.kind === 'SECRET'"

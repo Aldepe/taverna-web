@@ -40,7 +40,9 @@
                 (change)="edit({ status: asStatus(chosen.value) })"
               >
                 @for (each of possible(); track each) {
-                  <option [value]="each" [selected]="each === status">{{ statuses[each] }}</option>
+                  <option [value]="each" [selected]="each === status">
+                    {{ statusName({ kind: it.kind, status: each }) }}
+                  </option>
                 }
               </select>
             }

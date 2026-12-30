@@ -11,6 +11,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import {
   CoverView,
+  PageKind,
   PageResponse,
   PageStatus,
   PieceKind,
@@ -18,7 +19,7 @@ import {
   ReadersView,
   Weather,
 } from '../../../core/api/models';
-import { KINDS, STATUSES, statusesOf, WEATHERS } from '../../../core/story/kinds';
+import { KINDS, statusName, statusesOf, WEATHERS } from '../../../core/story/kinds';
 import { CoverChange, Story } from '../../../core/story/story';
 import { rowOf, titleForThePlayers } from '../../../core/story/story-state';
 import { Icon } from '../../../shared/codex/icon';
@@ -81,7 +82,7 @@ export class PageDesk {
   private readonly faces = viewChild.required<Dialog>('faces');
 
   protected readonly small = smallAddress;
-  protected readonly statuses = STATUSES;
+  protected readonly statusName = statusName;
   protected readonly weathers = Object.entries(WEATHERS) as [Weather, string][];
   protected readonly additions = ADDITIONS;
   protected readonly kind = computed(() => KINDS[this.cover().kind]);
@@ -130,10 +131,10 @@ export class PageDesk {
   );
   protected readonly names = computed(() => {
     type Name = (cover: CoverView) => string;
-    const named = (how: Name, other: Name): Named[] =>
+    const named = (how: Name, other: Name, without?: PageKind): Named[] =>
       this.story
         .covers()
-        .filter(({ id, kind }) => id !== this.cover().id && !!KINDS[kind].path)
+        .filter(({ id, kind }) => id !== this.cover().id && !!KINDS[kind].path && kind !== without)
         .map((cover) => ({
           page: cover.id,
           name: how(cover),
@@ -144,7 +145,8 @@ export class PageDesk {
         }));
     return {
       mine: named(({ title }) => title, titleForThePlayers),
-      theirs: named(titleForThePlayers, ({ title }) => title),
+      // They never get to know an encounter.
+      theirs: named(titleForThePlayers, ({ title }) => title, 'ENCOUNTER'),
     };
   });
 

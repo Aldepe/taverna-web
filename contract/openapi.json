@@ -374,14 +374,6 @@
           }
         }, {
           "in" : "query",
-          "name" : "size",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "enum" : [ "TINY", "SMALL", "MEDIUM", "LARGE", "HUGE", "GARGANTUAN" ]
-          }
-        }, {
-          "in" : "query",
           "name" : "rarity",
           "required" : false,
           "schema" : {

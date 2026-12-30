@@ -119,7 +119,7 @@ async function sit({
     },
     async margin(part: string) {
       if (!find('app-margin')) {
-        await web.press(dm ? 'Guion, fichas y reglas' : 'Consultar las reglas');
+        await web.press(dm ? 'Margen' : 'Consultar las reglas');
       }
       if (dm) {
         all('app-margin .parts button')

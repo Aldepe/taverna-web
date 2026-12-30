@@ -16,7 +16,7 @@ test('the DM reads the script and shows the scene bit by bit', async ({ page }) 
   const script = page.getByRole('region', { name: 'Guion' });
   const cinema = page.locator('app-cinema');
 
-  await page.getByRole('button', { name: 'Guion, fichas y reglas' }).click();
+  await page.getByRole('button', { name: 'Margen' }).click();
   await script.getByRole('button', { name: 'Ir a otra escena, o terminar' }).click();
   await script.getByRole('button', { name: 'La puerta del faro', exact: true }).click();
   await expectForEveryone(page);

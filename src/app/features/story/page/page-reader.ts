@@ -1,7 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CoverView, PageResponse, PieceView } from '../../../core/api/models';
-import { KINDS, STATUSES } from '../../../core/story/kinds';
+import { KINDS, statusName } from '../../../core/story/kinds';
 import { Story } from '../../../core/story/story';
 import { Icon } from '../../../shared/codex/icon';
 import { Shield } from '../../../shared/codex/shield';
@@ -27,7 +27,7 @@ export class PageReader {
   protected readonly story = inject(Story);
   protected readonly address = address;
   protected readonly longDay = longDay;
-  protected readonly statuses = STATUSES;
+  protected readonly statusName = statusName;
   protected readonly kind = computed(() => KINDS[this.cover().kind]);
   protected readonly parent = computed(() => this.story.known().get(this.cover().parent ?? ''));
   protected readonly inside = computed(() =>
