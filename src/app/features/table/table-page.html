@@ -117,8 +117,8 @@
       <button type="button" class="quiet" (click)="table.open()">Volver a la mesa</button>
     </div>
   }
-  <!-- The initiative asks in the same place, and it goes first. -->
-  @if (!combat.waiting().length) {
+  <!-- The initiative asks in the same place, so it goes first. And it would cover what somebody is reading. -->
+  @if (!combat.waiting().length && !showing.held()) {
     <app-asked />
   }
   <p class="notice" role="status" [class.gone]="!notice()">{{ notice() }}</p>

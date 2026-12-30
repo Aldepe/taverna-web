@@ -152,6 +152,24 @@ describe('the dice of the DM', () => {
   });
 });
 
+describe('what the DM asks somebody for', () => {
+  it('waits until they put down what they are reading', async () => {
+    const web = await table();
+    const isAsked = () => !!web.find('app-asked section');
+    web.story.add('DOCUMENT', 'letter', 'La carta');
+    web.story.show('letter');
+    await vi.waitFor(() => expect(web.has('Dejarlo')).toBe(true));
+
+    const whom = { characters: [ALDRIC], tokens: [], blind: false };
+    web.party.ask({ id: 'read', kind: 'SKILL', key: 'ARCANA', ...whom });
+    await web.settle();
+    expect(isAsked()).toBe(false);
+
+    await web.press('Dejarlo');
+    expect(isAsked()).toBe(true);
+  });
+});
+
 describe('a spell that several can resist', () => {
   it('is asked to the ones that the DM says, and then each one gets their part', async () => {
     const web = await table('nerea');

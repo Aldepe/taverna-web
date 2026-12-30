@@ -3,7 +3,11 @@
   @let page = cover();
   @let part = piece();
   @if (page) {
-    <article [class.letter]="page.kind === 'DOCUMENT' && !part" [class.framed]="!!picture()">
+    <article
+      [class.letter]="page.kind === 'DOCUMENT' && !part"
+      [class.framed]="!!picture()"
+      [class.wide]="entry()?.heroClass"
+    >
       @if (page.kind === 'CREATURE' && !part) {
         <div class="creature">
           <app-emblem [of]="page" />
