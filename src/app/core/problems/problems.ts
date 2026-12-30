@@ -182,7 +182,7 @@ export function explain(error: unknown): string {
   }
   switch (error instanceof HttpErrorResponse ? error.status : undefined) {
     case 0:
-      return 'Taverna no responde. Comprueba que está encendida y que sigues en la misma red.';
+      return 'Taverna no responde. Comprueba que tienes conexión y que quien la tiene en su PC la ha encendido.';
     case 413:
       return WORDS.IMAGE_TOO_BIG;
     case 429:

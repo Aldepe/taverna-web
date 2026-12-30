@@ -11926,7 +11926,7 @@
           },
           "firstAccount" : {
             "type" : "boolean",
-            "description" : "Whether Taverna is new, and the first account needs no invitation"
+            "description" : "Whether Taverna is new, and the first account needs no invitation. Only for whoever is in its PC or in the same network"
           }
         },
         "required" : [ "firstAccount" ]
