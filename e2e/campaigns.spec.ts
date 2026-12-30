@@ -58,7 +58,7 @@ test('somebody new opens the link and ends up in the campaign', async ({ page })
   const answers: Answers = {
     'GET /session': { firstAccount: false },
     'POST /invitations/preview': { campaign: campaign.name, dm: 'Nerea' },
-    'POST /sign-ups': null,
+    'POST /sign-ups': {},
     'POST /email-links/check': { purpose: 'CREATE_ACCOUNT', email: lucia.email },
     'POST /accounts': lucia,
     'POST /invitations/acceptance': { campaign: campaign.id },

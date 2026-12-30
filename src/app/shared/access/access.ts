@@ -16,8 +16,10 @@ export class Access {
   private readonly api = inject(Api);
   private readonly session = inject(Session);
 
-  askForAccount(email: string, invitation?: string): Promise<void> {
-    return this.api.invoke(requestAccount, { body: { email, invitation } });
+  /** When Taverna does not send messages, it gives here the secret that would have been in the link. */
+  async askForAccount(email: string, invitation?: string): Promise<string | undefined> {
+    const { secret } = await this.api.invoke(requestAccount, { body: { email, invitation } });
+    return secret;
   }
 
   askForReset(email: string): Promise<void> {

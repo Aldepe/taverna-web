@@ -5485,6 +5485,13 @@
         },
         "responses" : {
           "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SignUpResponse"
+                }
+              }
+            },
             "description" : "The message has been sent. It does not say if there was an account"
           },
           "4XX" : {
@@ -5587,7 +5594,7 @@
       },
       "AccountProblem" : {
         "type" : "string",
-        "enum" : [ "WRONG_CREDENTIALS", "WRONG_PASSWORD", "INVITATION_NEEDED", "LINK_NOT_VALID", "EMAIL_TAKEN", "EMAIL_NOT_VALID", "NAME_NOT_VALID", "PASSWORD_TOO_SHORT", "PASSWORD_TOO_LONG", "PASSWORD_TOO_EASY", "MAIL_NOT_SENT" ]
+        "enum" : [ "WRONG_CREDENTIALS", "WRONG_PASSWORD", "INVITATION_NEEDED", "LINK_NOT_VALID", "EMAIL_TAKEN", "EMAIL_NOT_VALID", "NAME_NOT_VALID", "PASSWORD_TOO_SHORT", "PASSWORD_TOO_LONG", "PASSWORD_TOO_EASY", "MAIL_NOT_SENT", "WITHOUT_MAIL" ]
       },
       "AccountProblemResponse" : {
         "type" : "object",
@@ -11927,9 +11934,13 @@
           "firstAccount" : {
             "type" : "boolean",
             "description" : "Whether Taverna is new, and the first account needs no invitation. Only for whoever is in its PC or in the same network"
+          },
+          "sendsMail" : {
+            "type" : "boolean",
+            "description" : "Without messages, an account is created at once, and whoever has the PC of Taverna makes the links for a lost password"
           }
         },
-        "required" : [ "firstAccount" ]
+        "required" : [ "firstAccount", "sendsMail" ]
       },
       "SettleRollRequest" : {
         "type" : "object",
@@ -12102,6 +12113,15 @@
           }
         },
         "required" : [ "email" ]
+      },
+      "SignUpResponse" : {
+        "type" : "object",
+        "properties" : {
+          "secret" : {
+            "type" : "string",
+            "description" : "Only when Taverna does not send messages: the one of the link, to create the account right now"
+          }
+        }
       },
       "SkillChoiceView" : {
         "type" : "object",
