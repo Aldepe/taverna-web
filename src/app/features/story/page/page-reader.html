@@ -25,8 +25,12 @@
     </div>
   </header>
 
-  @if (it.picture && it.kind !== 'PERSON') {
+  @if (it.picture && it.kind !== 'PERSON' && it.kind !== 'CREATURE') {
     <img class="picture" [src]="address(it.picture)" [alt]="'Imagen de ' + it.title" />
+  }
+
+  @if (it.entry) {
+    <app-entry-of-page [cover]="it" />
   }
 
   @if (goals().length) {

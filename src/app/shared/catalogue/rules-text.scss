@@ -1,0 +1,112 @@
+@use '../writing/text' as *;
+
+:host {
+  display: block;
+  overflow-wrap: anywhere;
+
+  @include text;
+}
+
+h3 {
+  margin-block: 0.7em 0;
+  color: var(--title);
+  font-size: 1.15em;
+}
+
+em {
+  color: var(--soft);
+}
+
+a,
+.word {
+  font-style: italic;
+}
+
+.word {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  color: var(--blue);
+  background: none;
+  font: inherit;
+  font-style: italic;
+  font-weight: 600;
+  text-align: inherit;
+  text-decoration: underline;
+  text-shadow: none;
+  text-underline-offset: 0.2em;
+
+  &::after {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--red);
+  }
+}
+
+.hit,
+.dc,
+.hurt {
+  font-weight: 750;
+  font-variant-numeric: lining-nums;
+}
+
+.hit {
+  color: var(--blue);
+}
+
+.dc {
+  color: var(--violet);
+}
+
+.hurt {
+  color: var(--red);
+}
+
+.table {
+  overflow-x: auto;
+  scrollbar-width: thin;
+
+  &:focus-visible {
+    outline: 3px solid var(--red);
+  }
+}
+
+table {
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95em;
+  line-height: 1.25;
+  font-variant-numeric: lining-nums;
+}
+
+th,
+td {
+  padding: 0.25rem 0.7rem 0.3rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  border-bottom: 2px solid var(--gold);
+  color: var(--red);
+  vertical-align: bottom;
+}
+
+tbody tr:nth-child(odd) {
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+}
+
+tbody th {
+  color: var(--title);
+  font-weight: 700;
+
+  em {
+    color: inherit;
+  }
+}

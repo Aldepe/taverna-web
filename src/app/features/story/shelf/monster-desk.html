@@ -1,0 +1,322 @@
+@if (now(); as it) {
+  @let monster = it.monster;
+  <header>
+    <button type="button" class="face" (click)="faces.open()">
+      <app-portrait [of]="{ name: it.name, image: face(), emblem: monster.emblem }" />
+      <span class="spoken">Cambiar su dibujo</span>
+    </button>
+    <div>
+      <h2>
+        <app-line label="Nombre" [needed]="true" [most]="36" [value]="it.name" [save]="rename" />
+      </h2>
+      <p class="kind">
+        <select #type aria-label="Tipo" (change)="chooseType(type.value)">
+          @for (each of types; track each.key) {
+            <option [value]="each.key" [selected]="each.key === monster.type">
+              {{ each.name }}
+            </option>
+          }
+        </select>
+        <select #size aria-label="Tamaño" (change)="chooseSize(size.value)">
+          @if (monster.sizes.length > 1) {
+            <option value="" selected>De dos tamaños</option>
+          }
+          @for (each of sizes; track each.key) {
+            <option
+              [value]="each.key"
+              [selected]="monster.sizes.length === 1 && each.key === monster.sizes[0]"
+            >
+              {{ each.name }}
+            </option>
+          }
+        </select>
+        <app-line
+          label="Alineamiento"
+          hint="alineamiento"
+          [most]="80"
+          [value]="monster.alignment"
+          [save]="writer.alignment"
+        />
+      </p>
+    </div>
+    <label class="challenge" title="Valor de desafío">
+      <span class="spoken">Valor de desafío</span>
+      <app-challenge [of]="monster.challenge" />
+      <select #challenge (change)="chooseChallenge(challenge.value)">
+        @for (each of challenges; track each) {
+          <option [value]="each" [selected]="each === monster.challenge">{{ each }}</option>
+        }
+      </select>
+    </label>
+  </header>
+
+  @if (draft.clash()) {
+    <app-clash (mine)="draft.keepMine(entry().own!.version)" (theirs)="takeTheirs()">
+      Este monstruo ha cambiado en otra ventana mientras escribías.
+    </app-clash>
+  }
+
+  <ul class="facts">
+    <li>
+      <b>
+        <app-figure
+          label="Clase de armadura"
+          [value]="monster.armorClass"
+          (changed)="write({ armorClass: $event! })"
+        />
+      </b>
+      <span>CA</span>
+    </li>
+    <li>
+      <b>
+        <app-figure
+          label="Puntos de golpe"
+          [least]="1"
+          [most]="9999"
+          [value]="monster.hitPoints"
+          (changed)="write({ hitPoints: $event! })"
+        />
+      </b>
+      <span>
+        PG
+        <app-line
+          label="Dados de golpe"
+          hint="6d10 + 12"
+          [most]="20"
+          [value]="monster.hitDice"
+          [save]="writer.hitDice"
+        />
+      </span>
+    </li>
+    <li>
+      <b>
+        <app-figure
+          label="Bonificador de iniciativa"
+          [least]="-50"
+          [most]="50"
+          [signed]="true"
+          [value]="monster.initiative"
+          (changed)="write({ initiative: $event! })"
+        />
+      </b>
+      <span>Iniciativa</span>
+    </li>
+    <li class="wide">
+      <b>
+        <app-line
+          label="Velocidad"
+          hint="9 m"
+          [most]="120"
+          [value]="monster.speed"
+          [save]="writer.speed"
+        />
+      </b>
+      <span>Velocidad</span>
+    </li>
+  </ul>
+
+  <ul class="scores">
+    @for (ability of abilities; track ability[0]) {
+      @let score = monster.abilities[ability[0]];
+      <li [class.good]="score.save !== modifier(score.score)">
+        <span class="ability" aria-hidden="true">{{ ability[1] }}</span>
+        <b>
+          <app-figure
+            [label]="ability[2]"
+            [least]="1"
+            [most]="30"
+            [value]="score.score"
+            (changed)="this.score(ability[0], $event!)"
+          />
+        </b>
+        <span class="modifier">{{ signed(modifier(score.score)) }}</span>
+        <span class="save">
+          salv.
+          <app-figure
+            [label]="'Salvación de ' + ability[2]"
+            [least]="-10"
+            [most]="30"
+            [signed]="true"
+            [value]="score.save"
+            (changed)="save(ability[0], $event!)"
+          />
+        </span>
+      </li>
+    }
+  </ul>
+
+  <dl>
+    @for (detail of details; track detail[0]) {
+      <div>
+        <dt>{{ detail[1] }}</dt>
+        <dd>
+          <app-line
+            hint="nada"
+            [label]="detail[1]"
+            [most]="400"
+            [value]="monster.details[detail[0]] ?? ''"
+            [save]="detailWriter[detail[0]]"
+          />
+        </dd>
+      </div>
+    }
+    <div>
+      <dt>Experiencia</dt>
+      <dd>
+        <app-figure
+          label="Puntos de experiencia"
+          [most]="999999"
+          [value]="monster.experience"
+          (changed)="write({ experience: $event! })"
+        />
+        PX, y en su guarida
+        <app-figure
+          label="Puntos de experiencia en su guarida"
+          hint="igual"
+          [most]="999999"
+          [value]="monster.experienceInLair"
+          (changed)="write({ experienceInLair: $event })"
+        />. Bonificador por competencia
+        <app-figure
+          label="Bonificador por competencia"
+          [most]="12"
+          [signed]="true"
+          [value]="monster.proficiency"
+          (changed)="write({ proficiency: $event! })"
+        />
+      </dd>
+    </div>
+  </dl>
+
+  @for (part of parts; track part[0]) {
+    @let section = part[0];
+    <section>
+      <h3>
+        {{ part[1] }}
+        <button type="button" class="quiet" (click)="add(section)">+ {{ another[section] }}</button>
+      </h3>
+      @if (section === 'legendaryActions' && monster.legendary; as legendary) {
+        <p class="legendary">
+          Tiene
+          <app-figure
+            label="Acciones legendarias"
+            [least]="1"
+            [most]="10"
+            [value]="legendary.times"
+            (changed)="
+              write({
+                legendary: {
+                  times: $event!,
+                  timesInLair: legendary.timesInLair < $event! ? $event! : legendary.timesInLair,
+                },
+              })
+            "
+          />
+          entre uno de sus turnos y el siguiente, y
+          <app-figure
+            label="Acciones legendarias en su guarida"
+            [least]="legendary.times"
+            [most]="10"
+            [value]="legendary.timesInLair"
+            (changed)="write({ legendary: { times: legendary.times, timesInLair: $event! } })"
+          />
+          en su guarida.
+        </p>
+      }
+      @for (row of it.rows[section]; track row.key) {
+        <div class="row" role="group" [attr.aria-label]="row.name">
+          <div class="top">
+            <strong>
+              <app-line
+                label="Cómo se llama"
+                [needed]="true"
+                [most]="120"
+                [value]="row.name"
+                [save]="namer(section, row)"
+              />
+            </strong>
+            <select
+              #per
+              [attr.aria-label]="'Cuántas veces puede usar ' + row.name"
+              (change)="use(section, row, per.value)"
+            >
+              <option value="" [selected]="!row.uses">Siempre</option>
+              <option value="DAY" [selected]="row.uses?.per === 'DAY'">Al día</option>
+              <option value="RECHARGE" [selected]="row.uses?.per === 'RECHARGE'">Recarga</option>
+              <option value="REST" [selected]="row.uses?.per === 'REST'">Por descanso</option>
+            </select>
+            @if (row.uses; as uses) {
+              @if (uses.per === 'RECHARGE') {
+                <span>
+                  con
+                  <app-figure
+                    label="Desde qué número del dado se recarga"
+                    [least]="2"
+                    [most]="6"
+                    [value]="uses.from"
+                    (changed)="count(section, row, { from: $event! })"
+                  />
+                  o más
+                </span>
+              } @else {
+                <span>
+                  <app-figure
+                    label="Cuántas veces"
+                    [least]="1"
+                    [most]="9"
+                    [value]="uses.times"
+                    (changed)="count(section, row, { times: $event! })"
+                  />
+                  {{ uses.times === 1 ? 'vez' : 'veces' }}
+                </span>
+              }
+            }
+            <app-menu [label]="'Más opciones: ' + row.name">
+              <ng-template let-close="close">
+                <button
+                  type="button"
+                  class="choice"
+                  [disabled]="$first"
+                  (click)="step(section, row, -1); close()"
+                >
+                  <app-icon name="up" /> Subir
+                </button>
+                <button
+                  type="button"
+                  class="choice"
+                  [disabled]="$last"
+                  (click)="step(section, row, 1); close()"
+                >
+                  <app-icon name="down" /> Bajar
+                </button>
+                <button type="button" class="choice danger" (click)="close(); delete(section, row)">
+                  <app-icon name="close" /> Borrar
+                </button>
+              </ng-template>
+            </app-menu>
+          </div>
+          <app-editor
+            [text]="row.text"
+            [label]="row.name"
+            [hint]="hints[section]"
+            (written)="rewrite(section, row, $event)"
+            (finished)="draft.flush()"
+          />
+        </div>
+      }
+    </section>
+  }
+
+  <app-dialog #faces title="Su medalla">
+    <ng-template>
+      <app-emblem-chooser
+        [name]="it.name"
+        [emblem]="monster.emblem"
+        [face]="face()"
+        [save]="putFace"
+        (chosen)="chooseEmblem($event)"
+        (faceless)="takeFaceAway()"
+      />
+    </ng-template>
+  </app-dialog>
+}

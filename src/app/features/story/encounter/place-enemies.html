@@ -1,0 +1,84 @@
+@if (opened.hasValue() && opened.value(); as map) {
+  <div class="around">
+    <div
+      #sheet
+      class="map"
+      role="group"
+      [attr.aria-label]="'Dónde esperan en ' + map.name"
+      [class.near]="near()"
+      [style.aspect-ratio]="map.width + ' / ' + map.height"
+    >
+      <img [src]="address(map.image)" alt="" draggable="false" />
+      @if (map.grid.visible && map.grid.kind === 'SQUARE') {
+        <svg [attr.viewBox]="'0 0 ' + map.width + ' ' + map.height" aria-hidden="true">
+          <defs>
+            <pattern
+              id="squares"
+              patternUnits="userSpaceOnUse"
+              [attr.x]="map.grid.x"
+              [attr.y]="map.grid.y"
+              [attr.width]="map.grid.size"
+              [attr.height]="map.grid.size"
+            >
+              <path
+                [attr.d]="'M' + map.grid.size + ' 0H0V' + map.grid.size"
+                fill="none"
+                stroke="#1f1a14"
+                stroke-opacity=".45"
+                stroke-width="2"
+              />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#squares)" />
+        </svg>
+      }
+      @for (it of placed(); track keyOf(it)) {
+        <button
+          type="button"
+          [attr.data-key]="keyOf(it)"
+          [attr.aria-label]="describe(it)"
+          title="Arrástralo, o muévelo con las flechas. Con Supr vuelve fuera"
+          [style.left.%]="(it.spot.x / map.width) * 100"
+          [style.top.%]="(it.spot.y / map.height) * 100"
+          [style.width.%]="((it.enemy.size * map.grid.size) / map.width) * 94"
+          [appCarry]="medallion(it.enemy)"
+          (letGo)="leave(it.enemy, $event, it.index)"
+          (keydown)="press($event, it)"
+          (blur)="held.set('')"
+        >
+          <app-portrait [of]="medallion(it.enemy)" />
+        </button>
+      }
+    </div>
+  </div>
+  <div class="waiting">
+    @for (it of waiting(); track it.enemy.id) {
+      <button
+        type="button"
+        class="choice"
+        [appCarry]="medallion(it.enemy)"
+        (tapped)="put(it.enemy)"
+        (letGo)="leave(it.enemy, $event)"
+      >
+        <app-portrait [of]="medallion(it.enemy)" />
+        <span>{{ it.enemy.name }}</span>
+        <em>×{{ it.many }}</em>
+      </button>
+    } @empty {
+      @if (placed().length) {
+        <p>Todos tienen su sitio.</p>
+      } @else {
+        <p>Añade antes a alguien.</p>
+      }
+    }
+    @if (waiting().length) {
+      <p>Arrástralos al mapa. Los que no coloques saldrán donde estés mirando.</p>
+    }
+    @if (placed().length) {
+      <button type="button" class="quiet" (click)="clear()">Quitarlos del mapa</button>
+    }
+  </div>
+  <app-carried />
+} @else {
+  <p>{{ opened.error() ? 'No se puede abrir el mapa.' : 'Abriendo el mapa…' }}</p>
+}

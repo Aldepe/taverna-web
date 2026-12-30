@@ -1,15 +1,22 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { CoverView, FoundResponse, FragmentResponse } from '../../core/api/models';
+import { CoverView, EntryRowView, FoundResponse, FragmentResponse } from '../../core/api/models';
+import { Catalogue } from '../../core/catalogue/catalogue';
+import { emblemOf } from '../../core/catalogue/emblems';
+import { ALL_SHELVES, detailOf, SHELVES } from '../../core/catalogue/shelves';
+import { wayTo } from '../../core/catalogue/words';
 import { explain } from '../../core/problems/problems';
 import { KINDS } from '../../core/story/kinds';
 import { Story } from '../../core/story/story';
 import { Icon } from '../../shared/codex/icon';
+import { Portrait } from '../../shared/codex/portrait';
 import { Dialog } from '../../shared/dialog/dialog';
 import { Emblem } from '../../shared/story/emblem';
 import { Notes } from './notes/notes';
 
 const PAUSE = 180;
+/** How many things of the catalogue, which go after everything of the campaign. */
+const MOST_ENTRIES = 6;
 
 interface Result {
   id: string;
@@ -17,15 +24,17 @@ interface Result {
   cover?: CoverView;
   /** What was found is a note about this one. */
   page?: string;
+  /** What was found is not of the campaign, but of the rules. */
+  entry?: EntryRowView;
   title: string;
   kind: string;
   words: readonly FragmentResponse[];
 }
 
-/** Finds words in everything that this person can read. */
+/** Finds words in everything that this person can read: the campaign, their notes, and the names of the catalogue. */
 @Component({
   selector: 'app-search-dialog',
-  imports: [Dialog, Emblem, Icon],
+  imports: [Dialog, Emblem, Icon, Portrait],
   template: `
     <app-dialog #dialog title="Buscar en la campaña" (closed)="forget()">
       <ng-template>
@@ -58,6 +67,10 @@ interface Result {
             >
               @if (it.cover; as cover) {
                 <app-emblem [of]="cover" />
+              } @else if (it.entry; as entry) {
+                <app-portrait
+                  [of]="{ name: entry.name, image: entry.monster?.face, emblem: emblemOf(entry) }"
+                />
               } @else {
                 <app-icon name="draw" />
               }
@@ -84,7 +97,7 @@ interface Result {
           @if (problem()) {
             {{ problem() }}
           } @else if (asked() && !busy() && !found().length) {
-            No aparece en ninguna página.
+            No aparece en ningún sitio.
           }
         </p>
       </ng-template>
@@ -128,6 +141,7 @@ interface Result {
     }
 
     app-emblem,
+    app-portrait,
     li > app-icon {
       flex: none;
       width: 2.6rem;
@@ -176,11 +190,14 @@ interface Result {
 })
 export class SearchDialog {
   private readonly story = inject(Story);
+  private readonly catalogue = inject(Catalogue);
   private readonly notes = inject(Notes);
   private readonly router = inject(Router);
   private readonly dialog = viewChild.required<Dialog>('dialog');
 
+  protected readonly emblemOf = emblemOf;
   private readonly answer = signal<readonly FoundResponse[]>([]);
+  private readonly entries = signal<readonly EntryRowView[]>([]);
   protected readonly asked = signal('');
   protected readonly busy = signal(false);
   protected readonly problem = signal('');
@@ -189,23 +206,29 @@ export class SearchDialog {
   private questions = 0;
 
   /** With what is already known of each page and each note. */
-  protected readonly found = computed<Result[]>(() =>
-    this.answer().flatMap(({ page, note, words }) => {
+  protected readonly found = computed<Result[]>(() => [
+    ...this.answer().flatMap(({ page, note, words }): Result[] => {
       const cover = this.story.known().get(page ?? '');
       if (cover) {
-        return { id: cover.id, cover, title: cover.title, kind: KINDS[cover.kind].one, words };
+        return [{ id: cover.id, cover, title: cover.title, kind: KINDS[cover.kind].one, words }];
       }
       const written = this.notes.all().find(({ id }) => id === note);
       const about = this.story.known().get(written?.page ?? '');
       const otherwise = about ? `Sobre ${about.title}` : 'Sin título';
       return written
-        ? {
-            ...{ id: written.id, page: about?.id, kind: 'Nota', words },
-            title: written.title === '' ? otherwise : written.title,
-          }
+        ? [
+            {
+              ...{ id: written.id, page: about?.id, kind: 'Nota', words },
+              title: written.title === '' ? otherwise : written.title,
+            },
+          ]
         : [];
     }),
-  );
+    ...this.entries().map((entry) => ({
+      ...{ id: entry.id, entry, title: entry.name, words: [] },
+      kind: detailOf(entry),
+    })),
+  ]);
 
   open(): void {
     this.dialog().open();
@@ -215,6 +238,7 @@ export class SearchDialog {
     clearTimeout(this.timer);
     this.questions++;
     this.answer.set([]);
+    this.entries.set([]);
     this.asked.set('');
     this.problem.set('');
     this.busy.set(false);
@@ -226,6 +250,7 @@ export class SearchDialog {
     const question = ++this.questions;
     if (!words.trim()) {
       this.answer.set([]);
+      this.entries.set([]);
       this.busy.set(false);
       return;
     }
@@ -235,14 +260,21 @@ export class SearchDialog {
 
   /** The answers can arrive in another order, and only the last question matters. */
   private async look(words: string, question: number): Promise<void> {
-    let [answer, problem]: [FoundResponse[], string] = [[], ''];
+    let [answer, entries, problem]: [FoundResponse[], EntryRowView[], string] = [[], [], ''];
+    const kinds = ALL_SHELVES.filter((shelf) => shelf !== 'MONSTERS' || this.story.dm()).flatMap(
+      (shelf) => SHELVES[shelf].kinds,
+    );
     try {
-      answer = await this.story.search(words);
+      [answer, entries] = await Promise.all([
+        this.story.search(words),
+        this.catalogue.look({ kinds, text: words, limit: MOST_ENTRIES }),
+      ]);
     } catch (error) {
       problem = explain(error);
     }
     if (question === this.questions) {
       this.answer.set(answer);
+      this.entries.set(entries);
       this.problem.set(problem);
       this.chosen.set(0);
       this.busy.set(false);
@@ -265,8 +297,12 @@ export class SearchDialog {
     }
   }
 
-  protected go({ id, cover, page }: Result): void {
+  protected go({ id, cover, page, entry }: Result): void {
     this.dialog().close();
+    if (entry) {
+      void this.router.navigate(wayTo(this.story.campaign, entry));
+      return;
+    }
     // A note about a page is read in its margin, and the others are in the notebook.
     const way = this.story.way(cover?.id ?? page ?? '');
     void this.router.navigate(way ?? ['/campanas', this.story.campaign, 'notas'], {

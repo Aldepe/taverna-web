@@ -47,7 +47,8 @@ export function read(text: string): Block[] {
   return blocks;
 }
 
-function readLine(line: string): Span[] {
+/** Only what is in a line, whatever it begins with. */
+export function readLine(line: string): Span[] {
   const spans: Span[] = [];
   let [bold, italic, end] = [false, false, 0];
   const add = (text: string, page?: string) => {

@@ -1,0 +1,179 @@
+<search>
+  <label class="look">
+    <app-icon name="search" />
+    <span class="spoken">Buscar en {{ about().name }}</span>
+    <input
+      #box
+      type="search"
+      autocomplete="off"
+      spellcheck="false"
+      maxlength="100"
+      [placeholder]="about().hint"
+      (input)="write(box.value)"
+      (keydown.arrowdown)="step($event, 1)"
+    />
+  </label>
+
+  @if (medals().length) {
+    <div class="medals" role="group" aria-label="Solo los de este tipo">
+      @for (medal of medals(); track medal.key) {
+        <button
+          type="button"
+          [attr.aria-label]="medal.name"
+          [title]="medal.name"
+          [attr.aria-pressed]="filters().categories.has(medal.key)"
+          (click)="toggle(medal.key)"
+        >
+          <app-portrait [of]="medal" />
+        </button>
+      }
+    </div>
+  }
+
+  @switch (shelf()) {
+    @case ('MONSTERS') {
+      <p class="line">
+        <label>
+          Desafío <span class="spoken">desde</span>
+          <select #from (change)="filter({ from: +from.value || undefined })">
+            @for (level of levels(); track level.value) {
+              <option [value]="level.value" [selected]="level.value === (filters().from ?? 0)">
+                {{ level.name }}
+              </option>
+            }
+          </select>
+        </label>
+        <label>
+          a
+          <select #to (change)="filter({ to: +to.value === highest() ? undefined : +to.value })">
+            @for (level of levels(); track level.value) {
+              <option
+                [value]="level.value"
+                [selected]="level.value === (filters().to ?? highest())"
+              >
+                {{ level.name }}
+              </option>
+            }
+          </select>
+        </label>
+        <label class="own">
+          <input
+            #own
+            type="checkbox"
+            [checked]="filters().own"
+            (change)="filter({ own: own.checked })"
+          />
+          Solo los tuyos
+        </label>
+      </p>
+    }
+    @case ('SPELLS') {
+      <p class="line">
+        <label>
+          <span class="spoken">Nivel</span>
+          <select
+            #level
+            (change)="
+              filter({
+                from: level.value ? +level.value : undefined,
+                to: level.value ? +level.value : undefined,
+              })
+            "
+          >
+            <option value="">Cualquier nivel</option>
+            @for (each of levels(); track each.value) {
+              <option [value]="each.value" [selected]="each.value === filters().from">
+                {{ each.name }}
+              </option>
+            }
+          </select>
+        </label>
+        <label>
+          <span class="spoken">Clase</span>
+          <select #class (change)="filter({ forClass: asClass(class.value) })">
+            <option value="">Cualquier clase</option>
+            @for (each of classes; track each[0]) {
+              <option [value]="each[0]" [selected]="each[0] === filters().forClass">
+                {{ each[1] }}
+              </option>
+            }
+          </select>
+        </label>
+      </p>
+    }
+    @case ('THINGS') {
+      <p class="line">
+        <label>
+          <span class="spoken">Qué es</span>
+          <select #category (change)="only(category.value)">
+            <option value="">De todo</option>
+            @for (group of things; track group.name) {
+              <optgroup [label]="group.name">
+                @for (each of group.all; track each[0]) {
+                  <option [value]="each[0]" [selected]="filters().categories.has(each[0])">
+                    {{ each[1] }}
+                  </option>
+                }
+              </optgroup>
+            }
+          </select>
+        </label>
+        <label>
+          <span class="spoken">Rareza</span>
+          <select #rarity (change)="filter({ rarity: asRarity(rarity.value) })">
+            <option value="">Cualquier rareza</option>
+            @for (each of rarities; track each[0]) {
+              <option [value]="each[0]" [selected]="each[0] === filters().rarity">
+                {{ each[1] }}
+              </option>
+            }
+          </select>
+        </label>
+      </p>
+    }
+  }
+  <div class="last">
+    <p class="count" role="status">
+      {{ count() }}
+      @if (names()) {
+        <span>· {{ names() }}</span>
+      }
+    </p>
+    <ng-content />
+  </div>
+</search>
+
+<ol class="rows" [class.waiting]="answer.isLoading()">
+  @for (row of rows() ?? []; track row.id) {
+    <li>
+      <button
+        type="button"
+        [tabindex]="row.id === reachable() ? 0 : -1"
+        [attr.aria-current]="row.id === chosen() ? true : null"
+        [class.loose]="loose()"
+        [appCarry]="medallion(row)"
+        [loose]="loose()"
+        (tapped)="picked.emit(row)"
+        (letGo)="letGo.emit({ row, at: $event })"
+        (keydown.arrowdown)="step($event, 1)"
+        (keydown.arrowup)="step($event, -1)"
+      >
+        <app-portrait [of]="medallion(row)" />
+        <span class="name">
+          <b>{{ row.name }}</b>
+          <small>{{ detailOf(row) }}</small>
+        </span>
+        @if (row.monster; as monster) {
+          <span class="value"><span class="spoken">, desafío </span>{{ monster.challenge }}</span>
+        } @else if (row.spell; as spell) {
+          <span class="value" aria-hidden="true">{{ spell.level }}</span>
+        }
+      </button>
+    </li>
+  }
+</ol>
+@if (answer.error(); as error) {
+  <p class="none" role="alert">{{ explain(error) }}</p>
+} @else if (rows()?.length === 0) {
+  <p class="none">No hay nada así.</p>
+}

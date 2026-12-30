@@ -2,13 +2,21 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   AccountProblem,
   CampaignProblem,
+  CatalogueProblem,
+  EncounterProblem,
   ImageProblem,
   StoryProblem,
   TabletopProblem,
 } from '../api/models';
 
 export type Reason =
-  AccountProblem | CampaignProblem | ImageProblem | StoryProblem | TabletopProblem;
+  | AccountProblem
+  | CampaignProblem
+  | CatalogueProblem
+  | EncounterProblem
+  | ImageProblem
+  | StoryProblem
+  | TabletopProblem;
 
 /** The server has said no to a command. Without a reason, something has failed there. */
 export class Refusal extends Error {
@@ -69,6 +77,7 @@ export const WORDS: Record<Reason, string> = {
   WITHOUT_HEALTH: 'Nadie ha apuntado cuántos puntos de golpe tiene.',
   STATE_NOT_VALID: 'Un estado puede durar de 1 a 100 asaltos.',
   NOTES_TOO_LONG: 'Los apuntes pueden tener hasta 4000 caracteres.',
+  POWER_NOT_VALID: 'Esta criatura no puede hacer eso tantas veces.',
   NO_COMBAT: 'En este mapa no hay ningún combate.',
   NOT_FIGHTING: 'Esta ficha no está en el combate.',
   NOT_YOUR_TURN: 'Ahora no te toca a ti.',
@@ -88,7 +97,7 @@ export const WORDS: Record<Reason, string> = {
   PIECE_NOT_FOUND: 'Esto ya no está en la página.',
   PIECE_NOT_VALID: 'El título de esto es demasiado largo.',
   PIECE_CHANGED: 'Esto ha cambiado en otra ventana mientras escribías.',
-  TEXT_TOO_LONG: 'Cada texto puede tener hasta 8000 letras. Sigue en otro.',
+  TEXT_TOO_LONG: 'Este texto es demasiado largo. Sigue en otro.',
   TOO_MANY_PIECES: 'En esta página no cabe nada más. Sigue en otra.',
   NEVER_SHOWN: 'Las notas y las tareas son solo para ti.',
   READER_NOT_FOUND: 'Esta persona ya no juega en la campaña.',
@@ -99,6 +108,18 @@ export const WORDS: Record<Reason, string> = {
   NOTE_CHANGED: 'Otra persona ha cambiado esta nota mientras escribías.',
   NOT_YOUR_NOTE: 'Esta nota es de otra persona.',
   TOO_MANY_NOTES: 'No puedes tener más de 300 notas en una campaña.',
+  ENTRY_NOT_FOUND: 'Esto ya no está en el catálogo.',
+  NOT_YOUR_MONSTER: 'Los monstruos del libro no se cambian. Haz una variante.',
+  ENTRY_CHANGED: 'Este monstruo ha cambiado en otra ventana. Vuelve a abrirlo.',
+  MONSTER_NOT_VALID: 'Hay algún número o algún nombre que no puede ser.',
+  TOO_MANY_MONSTERS: 'No puedes tener más de 500 monstruos tuyos. Borra alguno antes.',
+  ALREADY_UPDATING: 'Ya se está buscando, o se acaba de buscar. Espera un minuto.',
+  NOBODY_TO_ASK: 'Este servidor está configurado para no preguntar a nadie.',
+  ENEMY_NOT_FOUND: 'Este enemigo ya no está en el encuentro.',
+  ENEMY_NOT_VALID: 'Necesita un nombre de hasta 36 letras y números que puedan ser.',
+  PARTY_NOT_VALID: 'Caben de 1 a 12 personajes, de nivel 1 a 20.',
+  TOO_MANY_ENEMIES: 'En un encuentro caben 30 enemigos distintos, y 100 en total.',
+  WITHOUT_A_SHEET: 'Este personaje no tiene ficha. Elígele una en su página.',
 };
 
 /** Why a rule of the server refused something, if that is what happened. */

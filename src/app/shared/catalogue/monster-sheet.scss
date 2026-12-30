@@ -1,0 +1,53 @@
+@use './sheet' as *;
+
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+header {
+  @include head;
+}
+
+.kind {
+  @include kind;
+}
+
+.facts {
+  @include facts;
+}
+
+.flow {
+  @include flow;
+
+  // As in the book, if there is room for both.
+  @container (min-width: 38rem) {
+    columns: 2;
+    column-gap: 2.1rem;
+  }
+}
+
+dl {
+  @include lines;
+}
+
+.intro {
+  margin-bottom: 0.4rem;
+  color: var(--soft);
+}
+
+@container (max-width: 28rem) {
+  header {
+    gap: 0.8rem;
+
+    app-portrait {
+      width: 4.2rem;
+      border-width: 3px;
+    }
+
+    app-challenge {
+      width: 3.6rem;
+      font-size: 1.2rem;
+    }
+  }
+}

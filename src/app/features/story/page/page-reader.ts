@@ -11,11 +11,12 @@ import { Emblem } from '../../../shared/story/emblem';
 import { Marked } from '../../../shared/writing/marked';
 import { PageNotes } from '../notes/page-notes';
 import { longDay } from '../days';
+import { EntryOfPage } from './entry-of-page';
 
 /** A page in the diary of a player: what they have been shown of it, and what they write about it. */
 @Component({
   selector: 'app-page-reader',
-  imports: [RouterLink, Emblem, Icon, Marked, PageNotes, Shield, Wax],
+  imports: [RouterLink, Emblem, EntryOfPage, Icon, Marked, PageNotes, Shield, Wax],
   templateUrl: './page-reader.html',
   styleUrl: './page-reader.scss',
 })

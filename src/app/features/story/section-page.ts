@@ -29,6 +29,14 @@ const NOTHING: Partial<Record<PageKind, [string, string]>> = {
     'Leyendas, dioses y lo que pasó hace cien años.',
     'Aquí saldrá lo que vayáis aprendiendo del mundo.',
   ],
+  ENCOUNTER: [
+    'Contra quién van a pelear, cuántos son y dónde esperan. Solo los ves tú.',
+    'Tu DM no enseña sus encuentros.',
+  ],
+  CREATURE: [
+    'Los monstruos que les enseñes desde el bestiario quedarán aquí, con su dibujo y su nombre.',
+    'Aquí saldrán las criaturas que vayáis encontrando.',
+  ],
   SESSION: [
     'Cada tarde de juego: qué escenas quieres jugar y qué te falta por preparar.',
     'Aquí saldrán vuestras tardes de juego.',
@@ -43,7 +51,11 @@ const NOTHING: Partial<Record<PageKind, [string, string]>> = {
     <div class="top">
       <h1>{{ about().many }}</h1>
       @if (story.dm()) {
-        <button type="button" (click)="add()">{{ about().another }}</button>
+        @if (kind() === 'CREATURE') {
+          <a class="button" [routerLink]="['/campanas', story.campaign, 'bestiario']">Bestiario</a>
+        } @else {
+          <button type="button" (click)="add()">{{ about().another }}</button>
+        }
       }
     </div>
     @if (tags().length) {

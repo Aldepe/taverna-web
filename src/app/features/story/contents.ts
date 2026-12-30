@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CoverView, PageKind } from '../../core/api/models';
+import { ALL_SHELVES, SHELVES } from '../../core/catalogue/shelves';
 import { CampaignInfo } from '../../core/story/campaign-info';
 import { KINDS, roman, SECTIONS } from '../../core/story/kinds';
 import { Story } from '../../core/story/story';
@@ -10,6 +11,9 @@ import { Icon } from '../../shared/codex/icon';
 import { Sort, Sorted } from '../../shared/sort';
 import { Notes } from './notes/notes';
 import { Notice } from './notice';
+
+/** Nobody writes one from nothing, so there is no list for them until there is one. */
+const FROM_THE_CATALOGUE: readonly PageKind[] = ['CREATURE'];
 
 interface Chapter {
   cover: CoverView;
@@ -53,9 +57,18 @@ export class Contents {
   protected readonly sections = computed(() =>
     SECTIONS.map((kind) => ({
       ...KINDS[kind],
+      kind,
       many: KINDS[kind].many,
       count: this.story.covers().filter((cover) => cover.kind === kind).length,
-    })).filter(({ count }) => count || this.story.dm()),
+    })).filter(
+      ({ kind, count }) => count || (this.story.dm() && !FROM_THE_CATALOGUE.includes(kind)),
+    ),
+  );
+  /** The monsters are only for the DM. */
+  protected readonly shelves = computed(() =>
+    ALL_SHELVES.filter((shelf) => shelf !== 'MONSTERS' || this.story.dm()).map(
+      (shelf) => SHELVES[shelf],
+    ),
   );
 
   protected to(page: string): string[] {

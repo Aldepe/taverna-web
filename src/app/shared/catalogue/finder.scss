@@ -1,0 +1,243 @@
+:host {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 0.6rem;
+  min-height: 0;
+}
+
+search {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.look {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 0.7rem;
+  border: 2px solid var(--line);
+  background: var(--field);
+
+  &:focus-within {
+    outline: 3px solid var(--blue);
+  }
+
+  app-icon {
+    flex: none;
+    width: 1.35rem;
+    color: var(--soft);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 2.6rem;
+    border: 0;
+    outline: 0;
+    color: var(--ink);
+    background: none;
+    font: 500 1.15rem var(--text-font);
+
+    &::placeholder {
+      color: var(--soft);
+      opacity: 1;
+    }
+  }
+}
+
+.medals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+
+  button {
+    width: 2.1rem;
+    min-height: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 50%;
+    outline: 0;
+    background: none;
+    transition:
+      transform 0.2s,
+      opacity 0.2s;
+
+    &::after {
+      display: none;
+    }
+
+    &:hover {
+      transform: translateY(-2px) scale(1.1);
+    }
+
+    &[aria-pressed='true'] {
+      box-shadow: 0 0 0 4px var(--red);
+      transform: scale(1.1);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 3px;
+    }
+  }
+
+  &:has([aria-pressed='true']) [aria-pressed='false'] {
+    opacity: 0.55;
+  }
+
+  app-portrait {
+    width: 100%;
+    border-width: 2px;
+  }
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  color: var(--soft);
+  font-size: 1.1rem;
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  select {
+    max-width: 11.5rem;
+    min-height: 2.1rem;
+    padding: 0 0.3rem;
+    border-width: 1.5px;
+    font-size: 1.05rem;
+  }
+
+  .own {
+    margin-left: auto;
+    color: var(--ink);
+    font-weight: 600;
+  }
+}
+
+.last {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.count {
+  color: var(--soft);
+  font-size: 1.05rem;
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.rows {
+  margin: 0;
+  padding: 2px 0.4rem 1rem 3px;
+  overflow: auto;
+  list-style: none;
+  scrollbar-color: var(--gold) transparent;
+  scrollbar-width: thin;
+  transition: opacity 0.2s;
+
+  &.waiting {
+    opacity: 0.7;
+    transition-delay: 0.3s;
+  }
+
+  li {
+    border-bottom: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+    // There are hundreds of them, and only some are in sight.
+    content-visibility: auto;
+    contain-intrinsic-height: auto 3.4rem;
+  }
+
+  button {
+    display: flex;
+    justify-content: flex-start;
+    gap: 0.8rem;
+    width: 100%;
+    min-height: 3.3rem;
+    padding: 0.3rem 0.5rem 0.3rem 0.3rem;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    color: var(--ink);
+    background: none;
+    font-weight: 500;
+    line-height: 1.14;
+    text-align: left;
+    text-shadow: none;
+
+    &::after {
+      display: none;
+    }
+
+    &:hover {
+      background: color-mix(in srgb, var(--gold) 20%, transparent);
+    }
+
+    &[aria-current] {
+      background: color-mix(in srgb, var(--gold) 38%, transparent);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--red);
+      outline-offset: -3px;
+    }
+  }
+
+  .loose {
+    cursor: grab;
+    // The finger can still go up and down the list.
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  app-portrait {
+    flex: none;
+    width: 2.7rem;
+    border-width: 2.5px;
+  }
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+
+  b {
+    display: block;
+    font-size: 1.15rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    color: var(--soft);
+    font-size: 1rem;
+  }
+}
+
+.value {
+  flex: none;
+  min-width: 2rem;
+  padding: 0 0.3rem;
+  border: 1.5px solid #e3b448;
+  outline: 1px solid var(--outline);
+  color: #fff8e2;
+  background: #a01f18;
+  font: 750 1rem/1.5 var(--title-font);
+  font-variant-numeric: lining-nums;
+  text-align: center;
+}
+
+.none {
+  padding: 1rem;
+  color: var(--soft);
+}

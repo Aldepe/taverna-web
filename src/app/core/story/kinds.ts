@@ -69,6 +69,24 @@ export const KINDS: Record<PageKind, Kind> = {
     ...{ one: 'Saber', many: 'Saberes', another: 'Otro saber', fresh: 'Saber nuevo' },
     ...{ path: 'saberes', icon: 'lore', colour: '#3f4a5a' },
   },
+  ENCOUNTER: {
+    ...{
+      one: 'Encuentro',
+      many: 'Encuentros',
+      another: 'Otro encuentro',
+      fresh: 'Encuentro nuevo',
+    },
+    ...{ path: 'encuentros', icon: 'combat', colour: '#7a1a4c' },
+  },
+  CREATURE: {
+    ...{
+      one: 'Criatura',
+      many: 'Criaturas',
+      another: 'Otra criatura',
+      fresh: 'Criatura nueva',
+    },
+    ...{ path: 'criaturas', icon: 'beast', colour: '#5a2b74' },
+  },
   SESSION: {
     ...{ one: 'Sesión', many: 'Sesiones', another: 'Otra sesión', fresh: 'Sesión nueva' },
     ...{ path: 'sesiones', icon: 'session', colour: '#44414e' },
@@ -77,7 +95,8 @@ export const KINDS: Record<PageKind, Kind> = {
 
 /** The ones that have their own list, in the order of the index. */
 export const SECTIONS: readonly PageKind[] = [
-  ...(['PERSON', 'PLACE', 'FACTION', 'QUEST', 'ITEM', 'DOCUMENT', 'LORE', 'SESSION'] as const),
+  ...(['PERSON', 'PLACE', 'FACTION', 'QUEST', 'ENCOUNTER', 'ITEM', 'DOCUMENT', 'LORE'] as const),
+  ...(['CREATURE', 'SESSION'] as const),
 ];
 
 export const STATUSES: Record<PageStatus, string> = {
@@ -93,6 +112,7 @@ export function statusesOf(kind: PageKind): readonly PageStatus[] {
   switch (kind) {
     case 'CHAPTER':
     case 'SCENE':
+    case 'ENCOUNTER':
     case 'SESSION':
       return ['DRAFT', 'READY', 'DONE'];
     case 'QUEST':

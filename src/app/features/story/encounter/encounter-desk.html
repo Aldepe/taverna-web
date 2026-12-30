@@ -1,0 +1,131 @@
+@if (encounter(); as it) {
+  <section aria-labelledby="enemies">
+    <h2 id="enemies">Contra quién</h2>
+    @if (it.enemies.length) {
+      <ul>
+        @for (enemy of it.enemies; track enemy.id) {
+          <li>
+            <app-portrait [of]="{ name: enemy.name, image: enemy.face, emblem: enemy.emblem }" />
+            <div class="who">
+              <strong>
+                <app-line
+                  [label]="'Nombre de ' + enemy.monsterName"
+                  [needed]="true"
+                  [most]="36"
+                  [value]="enemy.name"
+                  [save]="namer(enemy)"
+                />
+              </strong>
+              <p>
+                <a [routerLink]="wayTo(enemy)">{{
+                  enemy.name === enemy.monsterName ? 'Su ficha' : enemy.monsterName
+                }}</a>
+                · Desafío {{ enemy.challenge }} · {{ thousands(enemy.experience) }} PX
+                @if (enemy.person; as person) {
+                  · <a [routerLink]="story.way(person)">Su página</a>
+                }
+              </p>
+            </div>
+            <div class="number">
+              <span aria-hidden="true">PG</span>
+              <app-figure
+                [label]="'Puntos de golpe de ' + enemy.name"
+                [hint]="'' + enemy.monsterHitPoints"
+                [least]="1"
+                [most]="9999"
+                [value]="enemy.hitPoints"
+                (changed)="edit(enemy, { hitPoints: $event })"
+              />
+            </div>
+            <div class="number">
+              <span aria-hidden="true">CA</span>
+              <app-figure
+                [label]="'Clase de armadura de ' + enemy.name"
+                [hint]="'' + enemy.monsterArmorClass"
+                [value]="enemy.armorClass"
+                (changed)="edit(enemy, { armorClass: $event })"
+              />
+            </div>
+            <app-steps
+              [of]="enemy.name"
+              [value]="enemy.count"
+              [least]="0"
+              [most]="enemy.person ? 1 : most"
+              (changed)="count(enemy, $event)"
+            />
+            <button
+              type="button"
+              class="quiet remove"
+              [attr.aria-label]="'Quitar a ' + enemy.name"
+              title="Quitarlo del encuentro"
+              (click)="remove(enemy)"
+            >
+              <app-icon name="close" />
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="nothing">Todavía no hay nadie esperándolos.</p>
+    }
+    <div class="actions">
+      <button type="button" (click)="look()">
+        <app-icon name="beast" /> Buscar en el bestiario
+      </button>
+      <button type="button" class="quiet" (click)="people.open()">+ Alguien de la historia</button>
+    </div>
+  </section>
+
+  <section class="party" aria-labelledby="party">
+    <h2 id="party">Para quién</h2>
+    <p>
+      <app-steps
+        of="personajes"
+        [value]="it.characters"
+        [most]="12"
+        (changed)="party($event, it.level)"
+      />
+      personajes de nivel
+      <app-steps
+        of="nivel"
+        [value]="it.level"
+        [most]="20"
+        (changed)="party(it.characters, $event)"
+      />
+    </p>
+    <app-weight [of]="it" />
+    <label class="check">
+      <input #lair type="checkbox" [checked]="it.inLair" (change)="setLair(lair.checked)" />
+      <span>
+        En su guarida
+        <small>Algunos monstruos pueden hacer más cosas, y valen más experiencia</small>
+      </span>
+    </label>
+    @if (begun(); as when) {
+      <p class="begun">Salió a la mesa el {{ when }}.</p>
+    }
+  </section>
+
+  <section aria-labelledby="places">
+    <h2 id="places">Dónde esperan</h2>
+    @if (map(); as map) {
+      <app-place-enemies [encounter]="it" [map]="map" />
+    } @else {
+      <p class="nothing">
+        Elige el mapa del encuentro y podrás dejarlos colocados. Sin mapa, saldrán donde estés
+        mirando.
+      </p>
+    }
+  </section>
+}
+
+<app-dialog #people title="¿Quién más pelea?">
+  <ng-template>
+    <app-link-picker
+      only="PERSON"
+      [page]="cover().id"
+      [without]="invited()"
+      (picked)="invite($event)"
+    />
+  </ng-template>
+</app-dialog>

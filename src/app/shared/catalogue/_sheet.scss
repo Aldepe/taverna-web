@@ -1,0 +1,162 @@
+// How the sheet of something of the catalogue looks, both when it is read and when it is written.
+
+@mixin head {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+
+  > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  app-portrait {
+    flex: none;
+    width: 5.6rem;
+    border-width: 4px;
+  }
+
+  h2 {
+    color: var(--title);
+    font-size: clamp(1.7rem, 3vw, 2.2rem);
+    overflow-wrap: anywhere;
+  }
+}
+
+@mixin kind {
+  color: var(--soft);
+  font-size: 1.2rem;
+  font-style: italic;
+  line-height: 1.2;
+}
+
+@mixin facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: lining-nums;
+
+  li {
+    display: grid;
+    flex: 1 1 5.5rem;
+    justify-items: center;
+    align-content: center;
+    padding: 0.3rem 0.5rem 0.4rem;
+    border: 1.5px solid var(--line);
+    background: color-mix(in srgb, var(--field) 80%, transparent);
+    box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--gold) 55%, transparent);
+    text-align: center;
+  }
+
+  .wide {
+    flex: 1.7 1 9rem;
+  }
+
+  b {
+    font: 750 1.55rem/1.1 var(--title-font);
+  }
+
+  .wide b {
+    font-size: 1.1rem;
+    line-height: 1.5;
+  }
+
+  span {
+    color: var(--soft);
+    font-size: 0.98rem;
+    line-height: 1.1;
+  }
+}
+
+@mixin scores {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: lining-nums;
+
+  li {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-items: center;
+    align-items: baseline;
+    padding: 0.2rem 0.25rem 0.3rem;
+    border-top: 3px solid var(--red);
+    background: color-mix(in srgb, var(--gold) 13%, transparent);
+    line-height: 1.15;
+  }
+
+  .ability,
+  .save {
+    grid-column: 1 / -1;
+  }
+
+  .ability {
+    color: var(--red);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  b {
+    font: 750 1.25rem/1.1 var(--title-font);
+  }
+
+  .modifier {
+    font-weight: 700;
+  }
+
+  .save {
+    color: var(--soft);
+    font-size: 0.95rem;
+  }
+
+  // Better than its ability says.
+  .good .save {
+    color: var(--green);
+    font-weight: 700;
+  }
+}
+
+@mixin flow {
+  margin-top: 0.9rem;
+  font-size: 1.15rem;
+  line-height: 1.32;
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0.9rem 0 0.4rem;
+    padding-bottom: 0.1rem;
+    border-bottom: 2px solid var(--gold);
+    color: var(--red);
+    font-size: 1.3rem;
+    break-after: avoid;
+  }
+
+  app-rules-text + app-rules-text {
+    margin-top: 0.5rem;
+  }
+}
+
+@mixin lines {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+
+  dt,
+  dd {
+    display: inline;
+    margin: 0;
+  }
+
+  dt {
+    margin-right: 0.35em;
+    font-weight: 700;
+  }
+}
