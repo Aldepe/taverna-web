@@ -23,7 +23,7 @@ The first drawings of it were an image with buttons on top. The table already ha
 - When somebody comes near, the places and the roads grow less than the map. The names of the regions are painted on the land, and grow more.
 - The names are HTML over the picture, so that they can be read by anything that reads a page, and reached with the keyboard. When two of them do not fit, the one of the bigger place stays.
 - There is also a list with every place, for whoever knows the name and not where it is, and for the browsers that cannot draw.
-- The sixteen drawings are ours. The one that a new place gets depends on its name: «La Torre del Vigía» begins as a tower.
+- The fifteen drawings are ours. The one that a new place gets depends on its name: «La Torre del Vigía» begins as a tower.
 - A road is drawn with the finger from a place to another one, and is saved with as few bends as it needs.
 
 ## Why

@@ -226,12 +226,17 @@ app-dice-overlay {
   }
 
   .rail {
-    bottom: 5rem;
+    bottom: 0.7rem;
     left: 0.5rem;
   }
 
-  :host(.dm) .rail div {
-    display: none;
+  // The tools of the DM are under it.
+  :host(.dm) .rail {
+    bottom: 5rem;
+
+    div {
+      display: none;
+    }
   }
 
   :host(.open) .rail,
