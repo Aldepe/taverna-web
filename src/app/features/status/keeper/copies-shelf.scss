@@ -1,6 +1,6 @@
 ol {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr));
+  grid-template-columns: repeat(14, minmax(0, 1fr));
   gap: 0.4rem;
   max-width: 52rem;
   margin: 0.5rem 0 0.7rem;
@@ -17,7 +17,7 @@ li {
   svg,
   app-wax {
     display: block;
-    width: 2.6rem;
+    width: min(2.6rem, 100%);
     margin: 0 auto;
   }
 
@@ -120,5 +120,11 @@ td {
 @keyframes breathe {
   to {
     opacity: 0.55;
+  }
+}
+
+@media (max-width: 47.5rem) {
+  ol {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 }

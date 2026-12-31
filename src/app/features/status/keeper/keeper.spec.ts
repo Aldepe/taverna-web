@@ -62,6 +62,7 @@ function taverna(more: Record<string, unknown> = {}, keeper = true): PretendServ
     'GET /api/v1/status/troubles': [],
     'GET /api/v1/copies': shelf,
     'GET /api/v1/failures': [],
+    'GET /api/v1/logbook': { lines: [], more: false },
     ...more,
   };
   for (const [what, answer] of Object.entries(answers)) {
@@ -186,6 +187,77 @@ describe('how Taverna is going', () => {
     expect(web.text()).toMatch(
       /Se cerró sola el 30 de diciembre a las \d+:07 y volvió a las \d+:09/,
     );
+  });
+
+  it('brings back only one campaign from the copy of another day', async () => {
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'],
+      shouldAdvanceTime: true,
+    });
+    const campaigns = [{ id: '7', name: 'La sombra del faro', dm: 'Nerea' }];
+    const withOne = { ...shelf, copies: [copy(3, { campaigns })] };
+    const server = taverna({ 'GET /api/v1/copies': withOne }).on(
+      'POST /api/v1/copies/copy-3/campaigns/7',
+      null,
+    );
+    const web = await open(server, '/estado');
+    await web.press('La sombra del faro');
+    expect(web.text()).toContain('como una campaña nueva de Nerea');
+
+    server.on('GET /api/v1/copies', { ...withOne, busy: true });
+    await web.press('Recuperarla');
+    await vi.advanceTimersByTimeAsync(1_600);
+    await web.settle();
+    expect(web.text()).toContain('Sacando la campaña de la copia');
+
+    const recovery = { name: 'La sombra del faro', dm: 'Nerea', campaign: '9', why: '', at: '' };
+    server.on('GET /api/v1/copies', { ...withOne, recovery });
+    await vi.advanceTimersByTimeAsync(1_600);
+    await web.settle();
+    expect(web.text()).toContain('«La sombra del faro» ha vuelto como una campaña nueva.');
+    vi.useRealTimers();
+  });
+
+  it('says why a campaign could not come back', async () => {
+    const recovery = {
+      ...{ name: 'La sombra del faro', dm: 'Nerea', at: '2026-12-31T20:00:00Z' },
+      why: 'The copy could not be read.',
+    };
+    const web = await open(taverna({ 'GET /api/v1/copies': { ...shelf, recovery } }), '/estado');
+
+    expect(web.text()).toContain('«La sombra del faro» no ha podido volver.');
+    expect(web.text()).toContain('The copy could not be read.');
+  });
+
+  it('has who comes in and what is deleted, day by day and in pieces', async () => {
+    const line = (id: number, what: string, at: string, more: object = {}) => ({
+      ...{ id, what, who: 'Jon', campaign: '', fromOutside: true, times: 1, at, lastAt: at },
+      ...{ browser: 'Mozilla/5.0 (Linux; Android 16) Chrome/143.0 Mobile' },
+      ...more,
+    });
+    const lines = [
+      line(9, 'CAME_IN', '2026-12-31T20:02:00'),
+      line(8, 'WRONG_PASSWORD', '2026-12-31T19:58:00', { times: 3 }),
+      line(7, 'THROWN_AWAY', '2026-12-30T21:00:00', {
+        ...{ who: 'Nerea', kind: 'PAGE', campaign: 'El faro', fromOutside: false },
+      }),
+    ];
+    const server = taverna({ 'GET /api/v1/logbook': { lines, more: true } });
+    const web = await open(server, '/estado');
+    expect(web.text()).toMatch(/20:02 Jon ha entrado Chrome en Android, desde Internet/);
+    expect(web.text()).toContain('Alguien ha fallado la contraseña de Jon 3 veces');
+    expect(web.text()).toMatch(/Nerea ha borrado una página en «El faro» Chrome en Android, desde/);
+    expect(web.page.querySelectorAll('app-log h3')).toHaveLength(2);
+
+    server.on('GET /api/v1/logbook', {
+      lines: [line(2, 'JOINED', '2026-12-01T10:00:00', { campaign: 'El faro' })],
+      more: false,
+    });
+    await web.press('Ver lo anterior');
+
+    expect(web.text()).toContain('Jon se ha unido a «El faro»');
+    expect(web.text()).toContain('Jon ha entrado');
+    expect(web.has('Ver lo anterior')).toBe(false);
   });
 
   it('shows the rest when one part fails', async () => {

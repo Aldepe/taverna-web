@@ -68,6 +68,8 @@
         class="written wide"
         [style.--order]="3"
         [copies]="care.copies.value()"
+        [recovering]="care.isRecovering()"
+        [recover]="recover"
         (asked)="care.makeCopy()"
       />
     } @else if (care.copies.error()) {
@@ -82,6 +84,7 @@
         (seen)="care.markFailuresAsSeen()"
       />
     }
+    <app-log class="written wide" [style.--order]="5" />
   </div>
 } @else {
   <p>Mirando cómo va todo…</p>

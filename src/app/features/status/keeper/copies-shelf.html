@@ -19,7 +19,13 @@
     }
   </ol>
   @if (all.busy) {
-    <p class="busy" role="status">Haciendo una copia y comprobando que se puede leer…</p>
+    <p class="busy" role="status">
+      {{
+        recovering()
+          ? 'Sacando la campaña de la copia. Puede tardar un minuto…'
+          : 'Haciendo una copia y comprobando que se puede leer…'
+      }}
+    </p>
   } @else if (last(); as copy) {
     <p>
       La última, <strong>el {{ copy.madeAt | date: "d 'de' MMMM 'a las' H:mm" }}</strong
@@ -44,6 +50,21 @@
       <p class="why" lang="en">{{ setback.why }}</p>
     </div>
   }
+  @if (all.recovery; as it) {
+    @if (it.campaign) {
+      <p role="status">
+        <strong>«{{ it.name }}» ha vuelto</strong> como una campaña nueva. Está en «Mis campañas» de
+        {{ it.dm }}.
+      </p>
+    } @else {
+      <div class="setback" role="alert">
+        <p>
+          <strong>«{{ it.name }}» no ha podido volver.</strong> No ha cambiado nada.
+        </p>
+        <p class="why" lang="en">{{ it.why }}</p>
+      </div>
+    }
+  }
   <div class="actions">
     <button type="button" [disabled]="all.busy" (click)="asked.emit()">
       Hacer una copia ahora
@@ -62,8 +83,9 @@
     <details>
       <summary>Ver todas</summary>
       <p>
-        Para volver a una de ellas, abre <code>restore.bat</code> en el PC donde está Taverna. Lo
-        que hay ahora se guarda antes en otra copia.
+        Para que todo vuelva a estar como en una de ellas, abre <code>restore.bat</code> en el PC
+        donde está Taverna. Para recuperar solo una campaña, pulsa su nombre: vuelve como otra más,
+        sin tocar nada.
       </p>
       <table>
         <thead>
@@ -72,6 +94,7 @@
             <th scope="col">Por qué</th>
             <th scope="col">Dónde está</th>
             <th scope="col">Ocupa</th>
+            <th scope="col">Recuperar solo</th>
           </tr>
         </thead>
         <tbody>
@@ -81,6 +104,18 @@
               <td>{{ reasons[copy.reason] }}</td>
               <td>{{ where(copy) }}</td>
               <td>{{ size(copy) }}</td>
+              <td>
+                @for (campaign of copy.campaigns; track campaign.id) {
+                  <button
+                    type="button"
+                    class="quiet"
+                    [disabled]="all.busy"
+                    (click)="ask(copy, campaign)"
+                  >
+                    {{ campaign.name }}
+                  </button>
+                }
+              </td>
             </tr>
           }
         </tbody>
@@ -88,3 +123,15 @@
     </details>
   }
 }
+
+<app-dialog #question title="¿Recuperar esta campaña?">
+  <ng-template>
+    @if (chosen(); as it) {
+      <app-confirmation action="Recuperarla" [confirm]="bringBack" (cancelled)="question.close()">
+        <strong>{{ it.campaign.name }}</strong> vuelve como estaba el
+        {{ it.copy.madeAt | date: "d 'de' MMMM 'a las' H:mm" }}, como una campaña nueva de
+        {{ it.campaign.dm }}. La que hay ahora no cambia, y después se puede borrar la que sobre.
+      </app-confirmation>
+    }
+  </ng-template>
+</app-dialog>

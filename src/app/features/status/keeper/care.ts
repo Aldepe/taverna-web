@@ -6,9 +6,11 @@ import {
   listFailures,
   makeCopy,
   markFailuresAsSeen,
+  recoverCampaign,
 } from '../../../core/api/functions';
 import { explain } from '../../../core/problems/problems';
 import { Troubles } from '../../../core/status/troubles';
+import { LogReader } from './log-reader';
 
 /** How often the page looks again, while somebody is looking at it. */
 const EVERY = 15_000;
@@ -25,7 +27,10 @@ export class Care implements OnDestroy {
   readonly details = resource({ loader: () => this.api.invoke(getStatusDetails) });
   readonly copies = resource({ loader: () => this.api.invoke(listCopies) });
   readonly failures = resource({ loader: () => this.api.invoke(listFailures) });
+  readonly log = new LogReader(this.api);
 
+  /** Whether what the scripts are doing now is bringing back only one campaign. */
+  readonly isRecovering = signal(false);
   /** Why something that they have asked for was not possible. */
   readonly problem = signal('');
 
@@ -40,6 +45,7 @@ export class Care implements OnDestroy {
     this.details.reload();
     this.copies.reload();
     this.failures.reload();
+    void this.log.lookAgain();
     void this.troubles.look();
   }
 
@@ -53,6 +59,12 @@ export class Care implements OnDestroy {
     }
   }
 
+  async recover(copy: string, campaign: string): Promise<void> {
+    await this.api.invoke(recoverCampaign, { copy, campaign });
+    this.isRecovering.set(true);
+    this.follow();
+  }
+
   /** Until it has finished. */
   private follow(): void {
     this.soon = setTimeout(async () => {
@@ -63,6 +75,7 @@ export class Care implements OnDestroy {
       if (!now || now.busy) {
         this.follow();
       } else {
+        this.isRecovering.set(false);
         void this.troubles.look();
       }
     }, SOON);
