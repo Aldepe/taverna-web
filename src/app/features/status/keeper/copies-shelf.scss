@@ -127,4 +127,9 @@ td {
   ol {
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
+
+  // There is only room for when, where and what comes back.
+  .extra {
+    display: none;
+  }
 }

@@ -91,9 +91,9 @@
         <thead>
           <tr>
             <th scope="col">Cuándo</th>
-            <th scope="col">Por qué</th>
+            <th scope="col" class="extra">Por qué</th>
             <th scope="col">Dónde está</th>
-            <th scope="col">Ocupa</th>
+            <th scope="col" class="extra">Ocupa</th>
             <th scope="col">Recuperar solo</th>
           </tr>
         </thead>
@@ -101,9 +101,9 @@
           @for (copy of all.copies; track copy.id) {
             <tr>
               <th scope="row">{{ copy.madeAt | date: 'd MMM, H:mm' }}</th>
-              <td>{{ reasons[copy.reason] }}</td>
+              <td class="extra">{{ reasons[copy.reason] }}</td>
               <td>{{ where(copy) }}</td>
-              <td>{{ size(copy) }}</td>
+              <td class="extra">{{ size(copy) }}</td>
               <td>
                 @for (campaign of copy.campaigns; track campaign.id) {
                   <button

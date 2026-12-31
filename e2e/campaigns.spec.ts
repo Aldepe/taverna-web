@@ -99,7 +99,7 @@ test('what a DM changes is seen at once', async ({ page }) => {
   await page.getByRole('button', { name: 'Cambiar el nombre o de qué va' }).click();
   await page.getByLabel('Nombre').fill('La luz del faro');
   answers[read] = { ...withJon, name: 'El faro', version: 1 };
-  await page.getByRole('button', { name: 'Guardar' }).click();
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('ha cambiado desde que la abriste');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('link', { name: 'El faro' })).toBeVisible();
@@ -109,7 +109,7 @@ test('what a DM changes is seen at once', async ({ page }) => {
   answers[read] = { ...withJon, name: 'La luz del faro', version: 2 };
   answers[write] = null;
   const sent = page.waitForRequest((request) => request.method() === 'PUT');
-  await page.getByRole('button', { name: 'Guardar' }).click();
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   expect((await sent).postDataJSON()).toMatchObject({ name: 'La luz del faro', version: 1 });
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByRole('link', { name: 'La luz del faro' })).toBeVisible();

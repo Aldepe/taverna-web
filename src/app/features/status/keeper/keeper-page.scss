@@ -45,7 +45,7 @@ header {
   }
 
   // The figure goes first for whoever looks, and its name for whoever listens.
-  dd {
+  dd:not(.meter) {
     grid-row: 1;
     margin: 0;
     color: var(--title);
@@ -57,7 +57,7 @@ header {
     font-weight: 600;
   }
 
-  .main dd {
+  .main dd:not(.meter) {
     font-size: 3.2rem;
     line-height: 0.95;
   }
@@ -67,11 +67,12 @@ header {
   }
 }
 
+// How full it is, only for the eyes: the numbers already say it.
 .meter {
   display: block;
   align-self: end;
   height: 0.5rem;
-  margin-top: 0.35rem;
+  margin: 0.35rem 0 0;
   border-radius: 4px;
   background: color-mix(in srgb, var(--blue) 22%, transparent);
 

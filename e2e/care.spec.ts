@@ -105,6 +105,12 @@ test('whoever has Taverna in their PC sees how it is going', async ({ page }) =>
   await page.waitForTimeout(1_500);
   await expectForEveryone(page);
 
+  // The tables are open, and they are the widest thing that there is on a phone.
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.setViewportSize(size);
+
   // With the arrows, for whoever does not have a mouse.
   await page.getByRole('img', { name: /Lo que ha tardado/ }).focus();
   await page.keyboard.press('ArrowLeft');

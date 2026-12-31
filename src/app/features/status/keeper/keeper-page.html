@@ -34,16 +34,18 @@
       <dd>
         {{ memory().value }} <small>{{ memory().unit }}</small>
       </dd>
-      <i class="meter"><i [style.width.%]="part(it.now.memory, it.now.mostMemory)"></i></i>
+      <dd class="meter" aria-hidden="true">
+        <i [style.width.%]="part(it.now.memory, it.now.mostMemory)"></i>
+      </dd>
     </div>
     <div>
       <dt>libres en el disco</dt>
       <dd>
         {{ disk().value }} <small>{{ disk().unit }}</small>
       </dd>
-      <i class="meter"
-        ><i [style.width.%]="part(it.now.wholeDisk - it.now.freeDisk, it.now.wholeDisk)"></i
-      ></i>
+      <dd class="meter" aria-hidden="true">
+        <i [style.width.%]="part(it.now.wholeDisk - it.now.freeDisk, it.now.wholeDisk)"></i>
+      </dd>
     </div>
     <div>
       @if (it.outside; as outside) {
