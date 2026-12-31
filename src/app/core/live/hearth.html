@@ -37,7 +37,16 @@
       }
     } @else if (isStrange()) {
       <h2>Sigue sin responder</h2>
-      <p>Avisa a quien tiene Taverna en su PC. Cuando la encienda, la página volverá sola.</p>
+      <p>
+        {{ silent() === 'unknown' ? 'Si tu conexión va bien, avisa' : 'Avisa' }} a quien tiene
+        Taverna en su PC. Cuando la encienda, la página volverá sola.
+      </p>
+    } @else if (silent() === 'unknown') {
+      <h2>Taverna no contesta</h2>
+      <p>
+        Puede que se esté encendiendo otra vez, o que falle tu conexión. No cierres la página:
+        volverá sola, como estaba.
+      </p>
     } @else {
       <h2>Se ha apagado el fuego</h2>
       <p>

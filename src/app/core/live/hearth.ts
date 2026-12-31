@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Session } from '../session/session';
 import { Live } from './live';
+import { Silence, whoIsSilent } from './silence';
 
 /** A cut of the network usually lasts less. */
 const UNTIL_IT_IS_LOOKED_AT = 5_000;
@@ -10,8 +11,8 @@ const UNTIL_IT_IS_STRANGE = 5 * 60_000;
 const UNTIL_IT_IS_NEW = 2_500;
 
 /**
- * What people see when Taverna closes: before, how much is left; after, that it is not their connection. When it comes
- * back, the page goes on where it was, or is loaded again if there is a new version.
+ * What people see when Taverna closes: before, how much is left; after, that it is not their connection, if that can be
+ * known. When it comes back, the page goes on where it was, or is loaded again if there is a new version.
  */
 @Component({
   selector: 'app-hearth',
@@ -26,6 +27,7 @@ export class Hearth {
   private readonly now = signal(Date.now());
   protected readonly isOut = signal(false);
   private readonly outSince = signal(0);
+  protected readonly silent = signal<Silence>('unknown');
 
   protected readonly secondsLeft = computed(() => {
     const at = this.live.closing()?.at.getTime();
@@ -43,8 +45,8 @@ export class Hearth {
     });
     effect((clean) => {
       if (this.live.status() === 'lost') {
-        const clock = setTimeout(() => void this.look(), UNTIL_IT_IS_LOOKED_AT);
-        clean(() => clearTimeout(clock));
+        const clock = setInterval(() => void this.look(), UNTIL_IT_IS_LOOKED_AT);
+        clean(() => clearInterval(clock));
       } else {
         this.isOut.set(false);
       }
@@ -59,11 +61,27 @@ export class Hearth {
   private async look(): Promise<void> {
     try {
       await this.session.isStillOpen();
-    } catch {
+    } catch (error) {
       if (this.live.status() === 'lost') {
-        this.outSince.set(Date.now());
-        this.isOut.set(true);
+        this.goOut(error);
       }
+    }
+  }
+
+  /** Without a connection there is already a notice, and nobody knows anything about Taverna. */
+  private goOut(error: unknown): void {
+    const window = this.document.defaultView;
+    const silent = whoIsSilent(
+      error,
+      window?.navigator.onLine ?? true,
+      this.document.location.hostname,
+    );
+    this.silent.set(silent);
+    if (silent === 'connection') {
+      this.isOut.set(false);
+    } else if (!this.isOut()) {
+      this.outSince.set(Date.now());
+      this.isOut.set(true);
     }
   }
 
