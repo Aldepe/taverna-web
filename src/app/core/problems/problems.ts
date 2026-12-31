@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   AccountProblem,
+  CopyProblem,
   AtlasProblem,
   CampaignProblem,
   CatalogueProblem,
@@ -14,6 +15,7 @@ import {
 
 export type Reason =
   | AccountProblem
+  | CopyProblem
   | AtlasProblem
   | CampaignProblem
   | CatalogueProblem
@@ -24,9 +26,12 @@ export type Reason =
   | StoryProblem
   | TabletopProblem;
 
-/** The server has said no to a command. Without a reason, something has failed there. */
+/** The server has said no to a command. Without a reason something has failed there, and it has a code. */
 export class Refusal extends Error {
-  constructor(readonly reason?: string) {
+  constructor(
+    readonly reason?: string,
+    readonly code?: string,
+  ) {
     super(reason);
   }
 }
@@ -38,6 +43,11 @@ export class ConnectionLost extends Error {}
 export const WORDS: Record<Reason, string> = {
   WRONG_CREDENTIALS: 'El correo o la contraseña no son correctos.',
   WRONG_PASSWORD: 'La contraseña actual no es correcta.',
+  ONLY_THE_KEEPER: 'Esto solo puede hacerlo quien tiene Taverna en su PC.',
+  COPIES_NOT_POSSIBLE:
+    'Esta Taverna no se ha abierto con start.bat, así que no puede hacer copias sola.',
+  ALREADY_COPYING: 'Ya se está haciendo una copia. Espera a que acabe.',
+  COPY_NOT_FOUND: 'Esa copia ya no está, o la campaña no está en ella.',
   INVITATION_NEEDED:
     'Para crear una cuenta hace falta una invitación que funcione. Pide a tu DM un enlace nuevo.',
   LINK_NOT_VALID: 'Este enlace ya no sirve. Duran una hora y funcionan una sola vez.',
@@ -191,16 +201,24 @@ export function reasonOf(error: unknown): Reason | undefined {
 }
 
 /** In the requests that expect no answer, Angular leaves what the server says as plain text. */
-function bodyOf({ error }: HttpErrorResponse): { reason?: string } | null {
+function bodyOf({ error }: HttpErrorResponse): { reason?: string; code?: string } | null {
   if (typeof error !== 'string') {
-    return error as { reason?: string } | null;
+    return error as { reason?: string; code?: string } | null;
   }
   try {
-    return JSON.parse(error) as { reason?: string } | null;
+    return JSON.parse(error) as { reason?: string; code?: string } | null;
   } catch {
     return null;
   }
 }
+
+/** What whoever looks after Taverna needs to know which failure it was. Only when nobody expected it. */
+const codeOf = (error: unknown): string | undefined =>
+  error instanceof Refusal
+    ? error.code
+    : error instanceof HttpErrorResponse
+      ? bodyOf(error)?.code
+      : undefined;
 
 /** The server has not been reached. It is only a matter of asking again. */
 export const isACut = (problem: unknown): boolean =>
@@ -224,7 +242,12 @@ export function explain(error: unknown): string {
       return 'Demasiados intentos seguidos. Espera un cuarto de hora y prueba otra vez.';
     case 503:
       return 'La base de datos no responde. Espera un momento y prueba otra vez.';
-    default:
-      return 'Algo ha fallado en Taverna. Prueba otra vez.';
+    default: {
+      const code = codeOf(error);
+      const again = 'Algo ha fallado en Taverna. Prueba otra vez.';
+      return code
+        ? `${again} Si sigue igual, dile este código a quien la tiene en su PC: ${code}.`
+        : again;
+    }
   }
 }

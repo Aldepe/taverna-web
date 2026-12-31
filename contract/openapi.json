@@ -6287,6 +6287,55 @@
         "tags" : [ "campaigns" ]
       }
     },
+    "/api/v1/copies" : {
+      "get" : {
+        "operationId" : "listCopies",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CopiesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CopyProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "The copies of everything, the newest first. Only whoever has Taverna in their PC",
+        "tags" : [ "copies" ]
+      },
+      "post" : {
+        "operationId" : "makeCopy",
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CopyProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "Make one now. It goes on after the answer, and the list says when it is",
+        "tags" : [ "copies" ]
+      }
+    },
     "/api/v1/email-links/check" : {
       "post" : {
         "operationId" : "checkEmailLink",
@@ -6324,6 +6373,76 @@
         },
         "summary" : "What a link that was sent by email is for, without using it",
         "tags" : [ "sign-up" ]
+      }
+    },
+    "/api/v1/failures" : {
+      "get" : {
+        "operationId" : "listFailures",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/FailureResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What has failed in the last month. Only whoever has Taverna in their PC",
+        "tags" : [ "failures" ]
+      },
+      "post" : {
+        "operationId" : "tellFailure",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "User-Agent",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : ""
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FailureRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FailureCodeResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Something has failed in the browser of whoever is asking",
+        "tags" : [ "failures" ]
+      }
+    },
+    "/api/v1/failures/seen" : {
+      "put" : {
+        "operationId" : "markFailuresAsSeen",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "They do not ask to be looked at until they happen again",
+        "tags" : [ "failures" ]
       }
     },
     "/api/v1/images/{image}" : {
@@ -6669,6 +6788,47 @@
         "summary" : "Which version is running and since when",
         "tags" : [ "status" ]
       }
+    },
+    "/api/v1/status/details" : {
+      "get" : {
+        "operationId" : "getStatusDetails",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StatusDetailsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "How everything is going: how fast, who is here and when it closed. Only whoever has it in their PC",
+        "tags" : [ "status" ]
+      }
+    },
+    "/api/v1/status/troubles" : {
+      "get" : {
+        "operationId" : "listTroubles",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TroubleResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What has to be looked at. Nothing, when all is well. Only whoever has it in their PC",
+        "tags" : [ "status" ]
+      }
     }
   },
   "components" : {
@@ -6726,7 +6886,7 @@
       },
       "AccountProblem" : {
         "type" : "string",
-        "enum" : [ "WRONG_CREDENTIALS", "WRONG_PASSWORD", "INVITATION_NEEDED", "LINK_NOT_VALID", "EMAIL_TAKEN", "EMAIL_NOT_VALID", "NAME_NOT_VALID", "PASSWORD_TOO_SHORT", "PASSWORD_TOO_LONG", "PASSWORD_TOO_EASY", "MAIL_NOT_SENT", "WITHOUT_MAIL" ]
+        "enum" : [ "WRONG_CREDENTIALS", "WRONG_PASSWORD", "INVITATION_NEEDED", "LINK_NOT_VALID", "EMAIL_TAKEN", "EMAIL_NOT_VALID", "NAME_NOT_VALID", "PASSWORD_TOO_SHORT", "PASSWORD_TOO_LONG", "PASSWORD_TOO_EASY", "MAIL_NOT_SENT", "WITHOUT_MAIL", "ONLY_THE_KEEPER" ]
       },
       "AccountProblemResponse" : {
         "type" : "object",
@@ -6755,11 +6915,15 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "keeper" : {
+            "type" : "boolean",
+            "description" : "Whether they are who has Taverna in their PC"
+          },
           "name" : {
             "type" : "string"
           }
         },
-        "required" : [ "email", "id", "name" ]
+        "required" : [ "email", "id", "keeper", "name" ]
       },
       "AddEnemyRequest" : {
         "type" : "object",
@@ -7079,6 +7243,10 @@
         "type" : "object",
         "description" : "What happened with a command. It only goes to the device that sent it",
         "properties" : {
+          "code" : {
+            "type" : "string",
+            "description" : "Only when something has failed. Whoever looks after Taverna finds it with this"
+          },
           "command" : {
             "type" : "string",
             "description" : "The one in the header command-id"
@@ -8483,6 +8651,25 @@
         },
         "required" : [ "class", "level", "name" ]
       },
+      "ClosingMessage" : {
+        "type" : "object",
+        "description" : "Whoever has Taverna in their PC is going to close it",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "comesBack" : {
+            "type" : "boolean",
+            "description" : "Whether it is only for a moment"
+          },
+          "type" : {
+            "type" : "string",
+            "const" : "CLOSING"
+          }
+        },
+        "required" : [ "at", "comesBack", "type" ]
+      },
       "Colour" : {
         "type" : "string",
         "enum" : [ "BLACK", "RED", "BLUE", "GREEN", "GOLD", "PURPLE", "WHITE" ]
@@ -8569,6 +8756,27 @@
         "type" : "string",
         "enum" : [ "TURN", "RECHARGE", "REST", "DAY" ]
       },
+      "ComfortCommand" : {
+        "type" : "object",
+        "description" : "How it goes in the device that sends it",
+        "properties" : {
+          "delay" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "What the last command took to be answered, in milliseconds",
+            "maximum" : 600000,
+            "minimum" : 0
+          },
+          "frames" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The pictures of the map in a second. Only at a table",
+            "maximum" : 1000,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "delay" ]
+      },
       "CompanionGoneMessage" : {
         "type" : "object",
         "properties" : {
@@ -8643,6 +8851,109 @@
       "Condition" : {
         "type" : "string",
         "enum" : [ "BLINDED", "CHARMED", "DEAFENED", "EXHAUSTION", "FRIGHTENED", "GRAPPLED", "INCAPACITATED", "INVISIBLE", "PARALYZED", "PETRIFIED", "POISONED", "PRONE", "RESTRAINED", "STUNNED", "UNCONSCIOUS" ]
+      },
+      "CopiedCampaignResponse" : {
+        "type" : "object",
+        "properties" : {
+          "dm" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "dm", "id", "name" ]
+      },
+      "CopiesResponse" : {
+        "type" : "object",
+        "properties" : {
+          "busy" : {
+            "type" : "boolean",
+            "description" : "Whether one is being made now"
+          },
+          "copies" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CopyResponse"
+            }
+          },
+          "otherPlace" : {
+            "type" : "string",
+            "description" : "The folder where they also have to be, if there is one"
+          },
+          "possible" : {
+            "type" : "boolean",
+            "description" : "Whether this Taverna can make them. Only the one that is opened with its scripts can"
+          },
+          "setback" : {
+            "$ref" : "#/components/schemas/SetbackResponse",
+            "description" : "What went wrong the last time, if anything did"
+          }
+        },
+        "required" : [ "busy", "copies", "possible" ]
+      },
+      "CopyProblem" : {
+        "type" : "string",
+        "enum" : [ "COPIES_NOT_POSSIBLE", "ALREADY_COPYING", "COPY_NOT_FOUND" ]
+      },
+      "CopyProblemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "$ref" : "#/components/schemas/CopyProblem",
+            "description" : "Only when a rule refused it"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "status" ]
+      },
+      "CopyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "away" : {
+            "type" : "boolean",
+            "description" : "Whether it is also in the other place"
+          },
+          "bytes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "campaigns" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CopiedCampaignResponse"
+            }
+          },
+          "here" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "madeAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "reason" : {
+            "type" : "string",
+            "enum" : [ "HAND", "EVENING", "DAY", "LONG", "UPDATE", "STOP", "RESTORE" ]
+          },
+          "tried" : {
+            "type" : "boolean",
+            "description" : "Whether it has been restored to see that it works"
+          }
+        },
+        "required" : [ "away", "bytes", "campaigns", "here", "id", "madeAt", "reason", "tried" ]
       },
       "CoverBackstageView" : {
         "type" : "object",
@@ -10070,6 +10381,100 @@
           }
         }
       },
+      "FailureCodeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code" ]
+      },
+      "FailureRequest" : {
+        "type" : "object",
+        "properties" : {
+          "doing" : {
+            "type" : "string",
+            "description" : "The page, without its identifiers",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "message" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "trace" : {
+            "type" : "string",
+            "maxLength" : 8000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "doing", "message", "trace" ]
+      },
+      "FailureResponse" : {
+        "type" : "object",
+        "properties" : {
+          "browser" : {
+            "type" : "string",
+            "description" : "Empty when it was not in one"
+          },
+          "code" : {
+            "type" : "string",
+            "description" : "What people see when it happens to them"
+          },
+          "doing" : {
+            "type" : "string",
+            "description" : "The request, the command or the page"
+          },
+          "firstAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "lastAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "seen" : {
+            "type" : "boolean",
+            "description" : "Whether it has been looked at since then"
+          },
+          "side" : {
+            "type" : "string",
+            "enum" : [ "SERVER", "BROWSER" ]
+          },
+          "times" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "trace" : {
+            "type" : "string"
+          },
+          "who" : {
+            "type" : "string",
+            "description" : "The last one that it happened to, if they were doing something"
+          }
+        },
+        "required" : [ "browser", "code", "doing", "firstAt", "lastAt", "message", "seen", "side", "times", "trace" ]
+      },
+      "FallResponse" : {
+        "type" : "object",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "The last time that it was seen working"
+          },
+          "backAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "at", "backAt" ]
+      },
       "FeatCategory" : {
         "type" : "string",
         "enum" : [ "ORIGIN", "GENERAL", "FIGHTING_STYLE", "EPIC_BOON" ]
@@ -10359,6 +10764,46 @@
             "enum" : [ "SHORT", "LONG" ]
           }
         }
+      },
+      "GaugesResponse" : {
+        "type" : "object",
+        "description" : "The sizes are in bytes, and the times in milliseconds",
+        "properties" : {
+          "database" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "What the database takes to answer"
+          },
+          "databaseSize" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "freeDisk" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "memory" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "mostMemory" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "processor" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "How much of the PC it uses, of each hundred"
+          },
+          "speed" : {
+            "$ref" : "#/components/schemas/SpeedResponse"
+          },
+          "wholeDisk" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "database", "databaseSize", "freeDisk", "memory", "mostMemory", "processor", "speed", "wholeDisk" ]
       },
       "GiftMessage" : {
         "type" : "object",
@@ -12202,6 +12647,21 @@
         "type" : "string",
         "enum" : [ "CRITICAL", "HIT", "MISS", "FUMBLE" ]
       },
+      "OutsideResponse" : {
+        "type" : "object",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "milliseconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "What it took to answer, or nothing when nobody can come in"
+          }
+        },
+        "required" : [ "at" ]
+      },
       "OwnTraitView" : {
         "type" : "object",
         "properties" : {
@@ -12878,6 +13338,8 @@
           "$ref" : "#/components/schemas/PeopleMessage"
         }, {
           "$ref" : "#/components/schemas/OutMessage"
+        }, {
+          "$ref" : "#/components/schemas/ClosingMessage"
         } ]
       },
       "PresentSceneRequest" : {
@@ -12975,6 +13437,32 @@
           }
         },
         "required" : [ "language", "licence", "originalId", "ruleset", "source", "syncedAt", "version" ]
+      },
+      "PulseResponse" : {
+        "type" : "object",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "failures" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "here" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "messages" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "What the tables were told since the one before"
+          },
+          "speed" : {
+            "$ref" : "#/components/schemas/SpeedResponse"
+          }
+        },
+        "required" : [ "at", "failures", "here", "messages", "speed" ]
       },
       "Purpose" : {
         "type" : "string",
@@ -13612,9 +14100,31 @@
           "sendsMail" : {
             "type" : "boolean",
             "description" : "Without messages, an account is created at once, and whoever has the PC of Taverna makes the links for a lost password"
+          },
+          "version" : {
+            "type" : "string",
+            "description" : "The one of the server. If it changes while a page is open, that page is an old one"
           }
         },
-        "required" : [ "firstAccount", "sendsMail" ]
+        "required" : [ "firstAccount", "sendsMail", "version" ]
+      },
+      "SetbackResponse" : {
+        "type" : "object",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "NOT_MADE", "NOT_AWAY" ]
+          },
+          "why" : {
+            "type" : "string",
+            "description" : "What the script said, in English"
+          }
+        },
+        "required" : [ "at", "kind", "why" ]
       },
       "SettleRollRequest" : {
         "type" : "object",
@@ -13943,6 +14453,32 @@
         },
         "required" : [ "creatureType", "emblem", "features", "size", "sizes", "speed" ]
       },
+      "SpeedResponse" : {
+        "type" : "object",
+        "description" : "How long the answers take, in milliseconds",
+        "properties" : {
+          "answers" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "half" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "Half of them take less"
+          },
+          "most" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "95 of each 100 take less"
+          },
+          "slow" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "99 of each 100 take less"
+          }
+        },
+        "required" : [ "answers", "half", "most", "slow" ]
+      },
       "SpellChoiceView" : {
         "type" : "object",
         "properties" : {
@@ -14216,6 +14752,40 @@
           }
         },
         "required" : [ "condition", "level" ]
+      },
+      "StatusDetailsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "falls" : {
+            "type" : "array",
+            "description" : "The times that it closed by itself in the last month, the newest first",
+            "items" : {
+              "$ref" : "#/components/schemas/FallResponse"
+            }
+          },
+          "lastDay" : {
+            "type" : "array",
+            "description" : "Every five minutes of the last day",
+            "items" : {
+              "$ref" : "#/components/schemas/PulseResponse"
+            }
+          },
+          "now" : {
+            "$ref" : "#/components/schemas/GaugesResponse"
+          },
+          "outside" : {
+            "$ref" : "#/components/schemas/OutsideResponse",
+            "description" : "Only when it is open to the Internet and it has already been tried"
+          },
+          "people" : {
+            "type" : "array",
+            "description" : "Whoever has a campaign open, once for each device",
+            "items" : {
+              "$ref" : "#/components/schemas/VisitorResponse"
+            }
+          }
+        },
+        "required" : [ "falls", "lastDay", "now", "people" ]
       },
       "StatusResponse" : {
         "type" : "object",
@@ -15124,6 +15694,16 @@
           }
         }
       },
+      "TroubleResponse" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "FAILURES", "NO_COPY", "LITTLE_DISK", "NOT_FROM_OUTSIDE" ]
+          }
+        },
+        "required" : [ "kind" ]
+      },
       "TurnTokenCommand" : {
         "type" : "object",
         "properties" : {
@@ -15240,6 +15820,33 @@
           }
         },
         "required" : [ "per", "times" ]
+      },
+      "VisitorResponse" : {
+        "type" : "object",
+        "properties" : {
+          "account" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "browser" : {
+            "type" : "string",
+            "description" : "What it says about itself"
+          },
+          "delay" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "What takes an answer to get to them, in milliseconds"
+          },
+          "frames" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many pictures of the map they see in each second. Only at a table"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "account", "browser", "name" ]
       },
       "WallView" : {
         "type" : "object",
