@@ -46,7 +46,7 @@ async function openMap(page: Page, me: { id: string; name: string } = nerea, add
   });
   await expect(page.locator('.place').first()).toBeVisible();
   // The names are where the places are once the picture is there.
-  await expect.poll(() => spot(page, 'Cabo Hondo').then(({ x }) => x)).toBeGreaterThan(60);
+  await expect.poll(() => spot(page, 'Cabo Hondo').then(({ y }) => y)).toBeGreaterThan(60);
   return { ...opened, atlas: opened.story.atlas, pieces };
 }
 
