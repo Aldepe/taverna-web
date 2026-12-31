@@ -7,7 +7,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { HealthShown, TokenView } from '../../../core/api/models';
+import { HealthShown, Light, TokenView } from '../../../core/api/models';
 import { Heroes } from '../../../core/heroes/heroes';
 import { classesOf } from '../../../core/heroes/words';
 import { newId } from '../../../core/new-id';
@@ -16,7 +16,7 @@ import { Combat } from '../combat/combat';
 import { freePlace, snap } from '../../../shared/geometry/grid';
 import { Table } from '../table';
 import { TokenImages } from '../token-images';
-import { nextName, SIZES, takenBy, twinOf } from '../token-look';
+import { LIGHTS, nextName, SIZES, takenBy, twinOf } from '../token-look';
 import { Tools } from '../tools';
 import { ConditionPicker } from './condition-picker';
 import { CONDITIONS } from '../../../shared/health/conditions';
@@ -50,6 +50,7 @@ export class CreatureSheet {
   protected readonly classesOf = classesOf;
   protected readonly sizes = SIZES;
   protected readonly shown = SHOWN;
+  protected readonly lights = LIGHTS;
   protected readonly conditions = CONDITIONS;
   protected readonly eighth = EIGHTH;
   protected readonly players = computed(() => this.table.people().filter(({ dm }) => !dm));
@@ -112,6 +113,10 @@ export class CreatureSheet {
     void this.orAsItIs(done, control, () => this.inBox(what, numbersOf(this.now(id)?.creature)));
   }
 
+  protected carry({ id }: TokenView, control: HTMLSelectElement): void {
+    void this.creatures.carry(id, (control.value || undefined) as Light | undefined);
+  }
+
   /** A bonus always says its sign. */
   protected inBox(what: keyof Numbers, numbers: Numbers): string {
     const value = numbers[what];
@@ -139,7 +144,7 @@ export class CreatureSheet {
     void this.look(token, 'size', size, control);
     const place = snap(this.table.map()!.grid, token, size);
     if (place.x !== token.x || place.y !== token.y) {
-      this.table.move(token.id, place);
+      void this.table.move(token.id, place);
     }
   }
 

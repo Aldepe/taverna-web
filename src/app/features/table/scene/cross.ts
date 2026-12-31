@@ -1,5 +1,5 @@
 import { Mesh, PlaneGeometry, ShaderMaterial } from 'three';
-import { type Mood } from './mood';
+import { type Mood } from '../../../shared/scene/mood';
 
 /**
  * Two strokes of a thick pen, first one and then the other. The place goes from -1 to 1, and what comes out is how much

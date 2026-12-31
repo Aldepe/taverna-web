@@ -13,10 +13,11 @@ import {
   Vector4,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
-import { GridView } from '../../../core/api/models';
+import { GridView } from '../../core/api/models';
 import { Measures } from './eye';
 import { type Mood } from './mood';
 import { ease, Span } from './motion';
+import { COVER_IT, FOG, type Veil } from './veil';
 
 /** How much parchment there is around the map, in squares. */
 const EDGE = 0.85;
@@ -73,6 +74,7 @@ float light = dot(textureLod(image, seat, blur).rgb, vec3(0.3, 0.59, 0.11));
 vec3 line = mix(vec3(0.5), vec3(0.014), smoothstep(0.006, 0.018, light));
 picture = mix(picture, line, (1.0 - smoothstep(0.35, 1.35, near)) * grid * step(0.5, kind));
 
+${COVER_IT}
 // It gets painted from the middle, with the wet edge darker.
 float order = cloudsAt(vSquare * 0.33) * 0.75 + length((vSquare / size - 0.5) * vec2(1.0, 0.8)) * 0.75;
 float wet = shown * 1.35 - order;
@@ -131,7 +133,11 @@ export class Sheet {
   constructor(
     private readonly mood: Mood,
     paper: Texture,
+    /** How many squares wide and high the map is. The fog also needs it. */
+    size: Vector2,
+    private readonly veil: Veil,
   ) {
+    this.uniforms.size.value = size;
     paper.wrapS = paper.wrapT = RepeatWrapping;
     this.uniforms.paper.value = paper;
     const material = mood.light(
@@ -148,6 +154,8 @@ export class Sheet {
             varying vec2 vSquare;
             ${HEXAGON}`,
           )
+          // The light of the room comes before this, and the fog needs it.
+          .replace('void main() {', `${FOG}\nvoid main() {`)
           .replace('#include <map_fragment>', PAINT);
       },
     );
@@ -192,10 +200,10 @@ export class Sheet {
     }
   }
 
-  /** How big it is, and where its squares are. */
-  lay({ width, height, square }: Measures, { kind, x, y, visible }: GridView): void {
-    this.uniforms.kind.value = visible ? KINDS[kind] : 0;
-    this.uniforms.start.value.set(x / square, y / square);
+  /** How big it is, and where its squares are if it has them. */
+  lay({ width, height, square }: Measures, grid?: GridView): void {
+    this.uniforms.kind.value = grid?.visible ? KINDS[grid.kind] : 0;
+    this.uniforms.start.value.set((grid?.x ?? 0) / square, (grid?.y ?? 0) / square);
     this.uniforms.size.value.set(width / square, height / square);
     const { image, blur } = this.uniforms;
     const pixels = (image.value?.userData['width'] as number | undefined) ?? width;
@@ -251,7 +259,7 @@ export class Sheet {
 
   /** The shadow only needs to know where each point is, and not where it looks. */
   private move(shader: WebGLProgramParametersWithUniforms, lit: boolean): void {
-    Object.assign(shader.uniforms, this.uniforms);
+    Object.assign(shader.uniforms, this.uniforms, this.veil.uniforms);
     const place = /* glsl */ `
       vec3 rolled = position * vec3(size.x + ${2 * EDGE}, 1.0, size.y + ${2 * EDGE});
       vSquare = rolled.xz + size * 0.5;

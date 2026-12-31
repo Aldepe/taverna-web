@@ -1,6 +1,7 @@
 import {
   AddPageRequest,
   AddPieceRequest,
+  AddTieRequest,
   ArrivalsRequest,
   ChooseSheetRequest,
   CoverBackstageView,
@@ -15,9 +16,13 @@ import {
   ReadersView,
   ShowEntryRequest,
   StageView,
+  TieKind,
+  TieView,
   TokenRollRequest,
+  WriteTieRequest,
 } from '../app/core/api/models';
 import { LiveMessage } from '../app/core/live/live';
+import { PretendAtlas } from './pretend-atlas';
 import { PretendCatalogue } from './pretend-catalogue';
 import { PretendEncounters } from './pretend-encounters';
 import { PretendParty } from './pretend-party';
@@ -36,6 +41,12 @@ type More = Partial<Omit<CoverView, 'backstage'>> &
 export interface Answered {
   body?: unknown;
   refused?: { status: number; reason: string };
+}
+
+interface TieMore {
+  back?: string;
+  kind?: TieKind;
+  readers?: ReadersView;
 }
 
 const NOBODY: ReadersView = { everybody: false, players: [] };
@@ -77,6 +88,9 @@ export class PretendStory {
   readonly encounters: PretendEncounters;
   /** Nobody, until a test says who. */
   readonly party: PretendParty;
+  readonly atlas: PretendAtlas;
+  /** What everything has to do with everything, as the DM knows it. */
+  ties: (TieView & { backstage: { readers: ReadersView; version: number } })[] = [];
 
   constructor(
     readonly me: string,
@@ -90,6 +104,8 @@ export class PretendStory {
     this.encounters.tell = (message) => this.tell(message);
     this.party = new PretendParty(me, dm);
     this.party.tell = (message) => this.tell(message);
+    this.atlas = new PretendAtlas(dm, (id) => this.isInTheirDiary(id));
+    this.atlas.tell = (message) => this.tell(message);
   }
 
   add(kind: PageKind, id: string, title: string, more: More = {}): this {
@@ -114,6 +130,20 @@ export class PretendStory {
       },
       pieces,
       guests,
+    });
+    return this;
+  }
+
+  /** What two pages have to do with each other. */
+  tie(
+    id: string,
+    [from, words, to]: [string, string, string],
+    { back, kind = 'STORY', readers = NOBODY }: TieMore = {},
+  ): this {
+    const end = (it: string) => (this.page(it) ? { page: it } : { character: it });
+    this.ties.push({
+      ...{ id, from: end(from), to: end(to), words, back, kind, aside: false },
+      backstage: { readers, version: 0 },
     });
     return this;
   }
@@ -167,6 +197,10 @@ export class PretendStory {
         return this.setTheStage(id, body as StageView);
       case 'notes':
         return this.aboutNotes(method, id, body as NoteView);
+      case 'atlas':
+        return this.atlas.answer(method, address.split('/').slice(2), body);
+      case 'ties':
+        return this.aboutTies(method, id, (body ?? {}) as AddTieRequest & WriteTieRequest);
       case 'catalogue':
         return this.catalogue.answer(method, id, query, part);
       case 'entries':
@@ -386,6 +420,48 @@ export class PretendStory {
       ...it,
       pieces: it.pieces.map((each) => (each.id === id ? now : each)),
     }));
+    return {};
+  }
+
+  private isInTheirDiary(id: string): boolean {
+    const page = this.page(id);
+    return !page || this.isForMe(page.cover.backstage.readers);
+  }
+
+  private seenTie({ backstage, ...tie }: PretendStory['ties'][number]): TieView | undefined {
+    const { everybody } = backstage.readers;
+    const ends = [tie.from, tie.to].every(({ page }) => !page || this.isInTheirDiary(page));
+    if (this.dm) {
+      return { ...tie, backstage };
+    }
+    return ends && this.isForMe(backstage.readers) ? { ...tie, aside: !everybody } : undefined;
+  }
+
+  private aboutTies(
+    method: string,
+    id: string,
+    { id: added, from, to, kind, words, back, readers }: AddTieRequest & WriteTieRequest,
+  ): Answered {
+    if (method === 'GET') {
+      const mentions = this.pages.flatMap(({ cover, pieces }) =>
+        this.dm ? pieces.flatMap(({ link }) => (link ? { from: cover.id, to: link } : [])) : [],
+      );
+      return { body: { ties: this.ties.flatMap((tie) => this.seenTie(tie) ?? []), mentions } };
+    }
+    const before = this.ties.find((tie) => tie.id === id);
+    if (method === 'DELETE') {
+      this.ties = this.ties.filter((tie) => tie !== before);
+      this.tell({ type: 'TIE_GONE', tie: id });
+      return {};
+    }
+    const tie = {
+      ...{ id: added, from, to, aside: false },
+      ...before,
+      ...{ kind, words, back: back || undefined },
+      backstage: { readers, version: (before?.backstage.version ?? -1) + 1 },
+    };
+    this.ties = [...this.ties.filter((each) => each !== before), tie];
+    this.tell({ type: 'TIE', tie: this.dm ? tie : { ...tie, aside: !readers.everybody } });
     return {};
   }
 

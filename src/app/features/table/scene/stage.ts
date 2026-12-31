@@ -1,38 +1,43 @@
 import {
-  DirectionalLight,
   Group,
-  HemisphereLight,
   NoToneMapping,
   Raycaster,
   Scene,
   type Texture,
   Vector2,
-  Vector3,
   VSMShadowMap,
   WebGLRenderer,
 } from 'three';
-import { DrawingView, TokenView } from '../../../core/api/models';
+import { DrawingView, TokenView, WallView } from '../../../core/api/models';
 import { Place } from '../../../shared/geometry/grid';
 import { OpenMap } from '../table-state';
-import { Effort } from './effort';
-import { Eye, Margins, Measures } from './eye';
+import { Daylight } from '../../../shared/scene/daylight';
+import { Effort } from '../../../shared/scene/effort';
+import { Eye, Margins, Measures } from '../../../shared/scene/eye';
+import { type Piece as BringPiece, Ground } from '../../../shared/scene/ground';
+import { Haze } from '../../../shared/scene/haze';
 import { Faces, isSameFace } from './faces';
 import { TALL, Workshop } from './figure';
 import { Inks } from './inks';
 import { Marks } from './marks';
-import { Mood } from './mood';
-import { clamp, ease, mix, towards } from './motion';
+import { Mood } from '../../../shared/scene/mood';
+import { ease, towards } from '../../../shared/scene/motion';
 import { Look, Piece } from './piece';
 import { Ribbon } from './ribbon';
-import { Room } from './room';
-import { Sheet } from './sheet';
+import { Room } from '../../../shared/scene/room';
+import { Sheet } from '../../../shared/scene/sheet';
 import { Sun } from './sun';
-import { parchment, reflections, wood } from './textures';
+import { mist, parchment, reflections, wood } from '../../../shared/scene/textures';
+import { Torches } from './torches';
+import { type Cover, Veil } from '../../../shared/scene/veil';
 import { type Vital, Vitals } from './vitals';
+import { Walls } from './walls';
 
 /** The images come from outside, because here nothing knows where they are. */
 export interface Images {
   map: (image: string, biggest: number) => Promise<Texture>;
+  /** For whoever only gets the parts of a map that they have seen. */
+  piece: (map: string) => BringPiece;
   face: (image: string) => Promise<Texture>;
   /** Of the drawing of a monster, if there is one with that name. */
   outline: (drawing: string) => Promise<string | undefined>;
@@ -62,8 +67,7 @@ export class Stage {
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
   private readonly mood = new Mood();
-  private readonly sun = new DirectionalLight('#fff', 0);
-  private readonly sky = new HemisphereLight('#fff', '#d9cdb8', 0);
+  private readonly light = new Daylight(this.scene);
   private readonly sheet: Sheet;
   private readonly ribbon: Ribbon;
   private readonly faces: Faces;
@@ -72,6 +76,10 @@ export class Stage {
   private readonly inks: Inks;
   private readonly vitals: Vitals;
   private readonly glory: Sun;
+  private readonly veil: Veil;
+  private readonly haze: Haze;
+  private readonly torches: Torches;
+  private readonly walls = new Walls((place) => this.eye.toWorld(place));
   private readonly pieces = new Map<string, Piece>();
   private readonly table = new Group();
   private room?: Room;
@@ -79,6 +87,11 @@ export class Stage {
   private tokens: ReadonlyMap<string, TokenView> = new Map();
   private dress: Dress = { colour: () => '#000', vital: () => ({ colour: '#000', seals: [] }) };
   private drawings: ReadonlyMap<string, DrawingView> = new Map();
+  private built: ReadonlyMap<string, WallView> = new Map();
+  private covered?: Cover;
+  private covers = 0;
+  /** The image of the map, when it comes in pieces. */
+  private ground?: Ground;
   private hands: ReadonlyMap<string, Place & { colour: string }> = new Map();
   private busy = false;
   /** The graphics card needs a while to get ready for each kind of thing. Until then, nothing is drawn. */
@@ -119,22 +132,20 @@ export class Stage {
     this.renderer.debug.checkShaderErrors = false;
     this.renderer.shadowMap.type = VSMShadowMap;
     this.renderer.setClearColor(0, 0);
-    this.sheet = new Sheet(this.mood, parchment(this.renderer));
+    const size = new Vector2(1, 1);
+    this.veil = new Veil(mist(this.renderer), size);
+    this.sheet = new Sheet(this.mood, parchment(this.renderer), size, this.veil);
+    this.haze = new Haze(this.veil, this.mood);
+    this.torches = new Torches(this.mood);
     this.ribbon = new Ribbon(this.mood);
     this.faces = new Faces(images.face, images.outline);
     this.workshop = new Workshop(this.mood);
     this.inks = new Inks(this.mood, (place) => this.eye.toWorld(place));
     this.vitals = new Vitals(this.mood);
     this.glory = new Sun(this.mood);
-    this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
-    this.sun.shadow.blurSamples = 14;
-    this.sun.shadow.bias = -0.0002;
-    this.sun.shadow.normalBias = 0.01;
     this.scene.add(
-      ...[this.sun, this.sun.target, this.sky, this.table],
-      ...[this.sheet.mesh, this.ribbon.mesh, this.inks.group, this.marks.group],
-      ...[this.glory.mesh, this.vitals.mesh],
+      ...[this.table, this.sheet.mesh, this.ribbon.mesh, this.inks.group, this.marks.group],
+      ...[this.glory.mesh, this.vitals.mesh, this.haze.group, this.torches.group, this.walls.group],
     );
     this.eye.measure(EMPTY);
     this.prepare();
@@ -189,10 +200,10 @@ export class Stage {
   }
 
   /** Another map takes the place of the one that was there, as soon as its image arrives. */
-  async open(map: OpenMap | undefined): Promise<void> {
+  async open(map: OpenMap | undefined, covered?: Cover): Promise<void> {
     const before = this.map;
     this.map = map;
-    if (map && before?.id === map.id) {
+    if (map && before?.id === map.id && before.inPieces === map.inPieces) {
       if (!this.busy) {
         this.ribbon.write(map.name, this.sheet.half);
         if (map.grid !== before.grid) {
@@ -206,13 +217,24 @@ export class Stage {
     this.busy = true;
     this.pieces.forEach((piece) => piece.leave());
     this.inks.clear((place) => this.eye.toWorld(place));
+    this.walls.show(new Map());
+    this.covered = covered;
     this.wake();
     const biggest = Math.min(this.renderer.capabilities.maxTextureSize, isSmall() ? 4096 : 8192);
     let image: Texture | undefined;
+    let ground: Ground | undefined;
     try {
-      image = map && (await this.images.map(map.image, biggest));
+      if (map?.inPieces && covered) {
+        const { mesh } = covered.clear;
+        ground = new Ground(this.renderer, mesh, this.images.piece(map.id), biggest);
+        image = ground.texture;
+        await ground.show(covered.clear.with(covered.dim));
+      } else {
+        image = map && (await this.images.map(map.image, biggest));
+      }
       await this.prepared;
     } catch (problem) {
+      ground?.dispose();
       if (load === this.maps) {
         this.map = undefined;
       }
@@ -222,13 +244,51 @@ export class Stage {
       image?.dispose();
       return;
     }
-    this.sheet.change({ image, done: () => this.arrive() }, this.still);
+    this.sheet.change({ image, done: () => this.arrive(ground) }, this.still);
+    this.wake();
+  }
+
+  /** What covers the map is different. The new pieces of the image have to be here before anybody sees them. */
+  async cover(covered: Cover | undefined): Promise<void> {
+    this.covered = covered;
+    if (this.busy) {
+      return;
+    }
+    const cover = ++this.covers;
+    if (this.ground && covered) {
+      await this.ground.show(covered.clear.with(covered.dim));
+    }
+    if (cover === this.covers && !this.busy) {
+      this.veil.cover(covered, this.still);
+      // The DM sees in a different way the ones that are under it.
+      this.setTokens(this.tokens, this.dress);
+      this.wake();
+    }
+  }
+
+  setWalls(walls: ReadonlyMap<string, WallView>): void {
+    this.built = walls;
+    if (!this.busy) {
+      this.walls.show(walls);
+      this.wake();
+    }
+  }
+
+  /** The walls that are being made, and the one that would be taken away. */
+  sketchWalls(...walls: Parameters<Walls['sketch']>): void {
+    this.walls.sketch(...walls);
+    this.wake();
+  }
+
+  markWall(id?: string): void {
+    this.walls.mark(id);
     this.wake();
   }
 
   /** The new map is there. Its grid may have changed while the image was on its way. */
-  private arrive(): void {
+  private arrive(ground?: Ground): void {
     const { map } = this;
+    this.ground = ground;
     this.eye.measure(map ? measuresOf(map) : EMPTY);
     this.busy = false;
     if (map) {
@@ -236,8 +296,11 @@ export class Stage {
       this.ribbon.write(map.name, this.sheet.half);
     }
     this.settle();
-    this.setTokens(this.tokens, this.dress);
     this.setHands(this.hands);
+    this.setWalls(this.built);
+    this.veil.cover(this.covered, true);
+    // It can have changed while the image was on its way.
+    void this.cover(this.covered).catch(() => undefined);
   }
 
   /** The tokens as they are now. The ones that were not there appear, and the ones that are missing go. */
@@ -270,6 +333,7 @@ export class Stage {
       }
     }
     this.vitals.set(new Map([...tokens].map(([id, token]) => [id, dress.vital(token)])));
+    this.torches.set(new Map([...tokens].map(([id, { creature }]) => [id, creature.light])));
     this.wake();
   }
 
@@ -388,8 +452,12 @@ export class Stage {
     this.maps++;
     this.pieces.forEach((piece) => piece.dispose());
     const { sheet, ribbon, inks, marks, faces, workshop, room, vitals, glory } = this;
+    const { veil, haze, torches, walls } = this;
     for (const each of [sheet, ribbon, inks, marks, faces, workshop, room, vitals, glory]) {
       each?.dispose();
+    }
+    for (const each of [veil, haze, torches, walls]) {
+      each.dispose();
     }
     this.scene.environment?.dispose();
     this.renderer.dispose();
@@ -407,8 +475,11 @@ export class Stage {
   };
 
   private look(token: TokenView, colour: string): Look {
-    const { id, creature, rotation, hidden } = token;
+    const { id, creature, rotation } = token;
     const { name, image, size, fallen } = creature;
+    const { covered } = this;
+    const isCovered = !!covered?.through && !creature.owner && !covered.clear.has(token.x, token.y);
+    const hidden = token.hidden || isCovered;
     return {
       ...{ id, name, image, size, rotation, hidden, fallen, colour },
       ...this.eye.toWorld(token),
@@ -436,6 +507,7 @@ export class Stage {
     this.room?.arrange(x, y);
     this.inks.clear((place) => this.eye.toWorld(place));
     this.inks.show(this.drawings, () => true);
+    this.walls.settle();
     for (const [id, piece] of this.pieces) {
       const token = this.tokens.get(id);
       if (token) {
@@ -514,9 +586,9 @@ export class Stage {
     const moving = this.advance(took ? Math.min(took / 1000, 0.05) : 1 / 60);
     this.render();
     this.drawn();
-    // The candle and the leaves never stop, but they do not hurry either.
+    // The candle, the leaves and the fog never stop, but they do not hurry either.
     this.calm = !moving;
-    if (moving || (this.standing > 0 && !this.still)) {
+    if (moving || ((this.standing > 0 || this.veil.isThere) && !this.still)) {
       this.frame = requestAnimationFrame(this.tick);
     }
   };
@@ -555,7 +627,12 @@ export class Stage {
     const { pixel } = this.eye;
     const pace = still ? 1e3 : seconds;
     const draining = this.vitals.advance(this.pieces, pace, ease(standing), pixel);
-    const busy = drawing || marking || shining || draining;
+    const lighting = this.torches.advance(this.pieces, seconds, still);
+    const covering = this.veil.advance(pace);
+    // While the parchment is rolled up, the fog would be in the air.
+    this.haze.advance(this.sheet.half, turning ? 0 : ease(standing));
+    this.walls.standing = ease(standing);
+    const busy = drawing || marking || shining || draining || lighting || covering;
     return changing || seen || framing || turning || moving || busy;
   }
 
@@ -573,7 +650,7 @@ export class Stage {
   }
 
   private render(): void {
-    const { renderer, mood, sun, sky } = this;
+    const { renderer, mood } = this;
     const [night, standing] = [ease(this.night), ease(this.standing)];
     mood.uniforms.night.value = night;
     mood.uniforms.plain.value = 1 - standing;
@@ -585,12 +662,7 @@ export class Stage {
     this.ribbon.mesh.visible = standing > 0 && this.sheet.mesh.visible;
     this.ribbon.fade = standing;
     renderer.shadowMap.enabled = standing > 0;
-    sun.intensity = mix(2.5, 1.75, night) * Math.max(standing, 0.001);
-    sky.intensity = mix(0.95, 1.35, night);
-    this.scene.environmentIntensity = mix(0.75, 0.5, night);
-    if (standing > 0) {
-      this.lightFrom(night);
-    }
+    this.light.shine(night, standing, this.eye, this.sheet.half);
     // On the page, what is out of the frame is not seen, so it is not painted.
     const { left, right, top, bottom } = this.edge;
     const { width, height } = this.size;
@@ -599,21 +671,6 @@ export class Stage {
     renderer.setScissor(x, y, width - x - right * out, height - y - top * out);
     renderer.setScissorTest(true);
     renderer.render(this.scene, this.eye.camera);
-  }
-
-  /** The shadows are only kept around what is seen, so that they are sharp from near. */
-  private lightFrom(night: number): void {
-    const { sun, eye } = this;
-    const reach = Math.min(26, eye.far * 0.52);
-    const { x, y } = this.sheet.half;
-    sun.target.position.set(clamp(eye.target.x, -x, x), 0, clamp(eye.target.z, -y, y));
-    const way = new Vector3(mix(-7, 6, night), 9, 9).normalize();
-    sun.position.copy(sun.target.position).addScaledVector(way, 40);
-    sun.shadow.radius = mix(3.2, 6, night) * clamp(20 / eye.far, 0.7, 2.4);
-    Object.assign(sun.shadow.camera, {
-      ...{ left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 80 },
-    });
-    sun.shadow.camera.updateProjectionMatrix();
   }
 }
 

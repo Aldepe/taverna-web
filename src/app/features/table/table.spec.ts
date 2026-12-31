@@ -1,11 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DrawingView, MapResponse, TokenView } from '../../core/api/models';
+import { DrawingView, MapResponse, TableCommand, TokenView, WallView } from '../../core/api/models';
 import { Live } from '../../core/live/live';
 import { Session } from '../../core/session/session';
+import { PretendFog } from '../../../testing/pretend-fog';
 import { PretendServer, refuses } from '../../../testing/pretend-server';
 import { pretendToken } from '../../../testing/pretend-token';
+import { Area } from '../../shared/geometry/area';
 import { Creatures } from './creature/creatures';
+import { openFor } from './fog';
 import { Table } from './table';
 
 const nerea = { id: 'nerea', email: 'nerea@example.com', name: 'Nerea' };
@@ -140,7 +143,7 @@ describe('a token', () => {
   it('goes at once where it is put, and the server is told', async () => {
     const { live, table, place } = await sit();
 
-    table.move('aldric', { x: 350, y: 450 });
+    void table.move('aldric', { x: 350, y: 450 });
     expect(place()).toEqual([350, 450]);
 
     await settle();
@@ -153,7 +156,7 @@ describe('a token', () => {
     const { live, table, place } = await sit();
     live.judge = () => 'TOKEN_CHANGED';
 
-    table.move('aldric', { x: 350, y: 450 });
+    void table.move('aldric', { x: 350, y: 450 });
     await settle();
 
     expect(place()).toEqual([150, 250]);
@@ -173,9 +176,9 @@ describe('a token', () => {
       return undefined;
     };
 
-    table.move('aldric', { x: 250, y: 250 });
-    table.move('aldric', { x: 350, y: 250 });
-    table.move('aldric', { x: 450, y: 250 });
+    void table.move('aldric', { x: 250, y: 250 });
+    void table.move('aldric', { x: 350, y: 250 });
+    void table.move('aldric', { x: 450, y: 250 });
     expect(place()).toEqual([450, 250]);
     await settle();
 
@@ -325,12 +328,12 @@ describe('after losing the connection', () => {
   it('sends what was left before anything new', async () => {
     const { live, table } = await sit();
     live.cut();
-    table.move('aldric', { x: 350, y: 250 });
+    void table.move('aldric', { x: 350, y: 250 });
     await settle();
 
     // It is connected again, but it still does not know how the map is.
     await vi.waitFor(() => expect(live.connections).toBe(2));
-    table.move('aldric', { x: 450, y: 250 });
+    void table.move('aldric', { x: 450, y: 250 });
 
     await vi.waitFor(() => expect(live.commands).toHaveLength(2));
     expect(live.commands.map(({ x }) => x)).toEqual([350, 450]);
@@ -396,7 +399,7 @@ describe('another map', () => {
 describe('changing one’s mind', () => {
   it('takes a token back where it was, and there again', async () => {
     const { live, table, place } = await sit();
-    table.move('aldric', { x: 350, y: 250 });
+    void table.move('aldric', { x: 350, y: 250 });
     await settle();
     live.says({
       ...{ type: 'TOKEN', map: 'coast', stamp: 11, by: 'jon' },
@@ -429,5 +432,105 @@ describe('changing one’s mind', () => {
     await table.undo();
 
     expect(live.commands.at(-1)).toEqual({ type: 'ERASE', drawing: 'line' });
+  });
+});
+
+describe('the fog', () => {
+  const mesh = new PretendFog(coast, true).mesh;
+  /** Some squares of the map, from left to right. */
+  const land = (from: number, to: number) =>
+    Area.where(mesh, (x, y) => x > from * 100 && x < to * 100 && y < 500);
+  const door: WallView = {
+    ...{ id: 'door', fromX: 500, fromY: 0, toX: 500, toY: 100 },
+    ...{ door: true, open: false },
+  };
+
+  /** The DM, with the coast covered. */
+  async function covered() {
+    const game = await sit(nerea);
+    const fog = new PretendFog(coast, true);
+    fog.cover({ eyes: false, dark: false });
+    let stamp = 10;
+    const says = (news: object) =>
+      game.live.says({ map: 'coast', stamp: ++stamp, by: 'nerea', ...news });
+    says({ type: 'FOG', fog: fog.seen() });
+    await settle();
+    game.live.judge = (command) => {
+      const news = fog.obey(command as unknown as TableCommand);
+      if (news) {
+        says(news);
+      }
+      return undefined;
+    };
+    return { ...game, fog };
+  }
+
+  it('opens at once where the DM says, and can be put back as it was', async () => {
+    const { live, table } = await covered();
+    table.uncover(land(2, 4));
+    expect(table.fog()!.clear.has(350, 50)).toBe(true);
+    await settle();
+
+    // Only a part of this is new, so only that part goes back.
+    table.uncover(land(3, 6));
+    await settle();
+    void table.undo();
+    await settle();
+
+    const { clear } = table.fog()!;
+    expect([clear.has(350, 50), clear.has(550, 50)]).toEqual([true, false]);
+    expect(live.commands.map(({ type }) => type)).toEqual(['UNCOVER', 'UNCOVER', 'COVER']);
+  });
+
+  it('does not say anything when there is nothing new to open', async () => {
+    const { live, table } = await covered();
+    table.uncover(land(2, 4));
+    await settle();
+
+    table.uncover(land(2, 3));
+    await settle();
+
+    expect(live.commands).toHaveLength(1);
+  });
+
+  it('comes back by itself when the server says no', async () => {
+    const { live, table } = await covered();
+    live.judge = () => 'NO_FOG';
+
+    table.uncover(land(2, 4));
+    expect(table.fog()!.clear.isEmpty).toBe(false);
+    await settle();
+
+    expect(table.fog()!.clear.isEmpty).toBe(true);
+    expect(table.canUndo()).toBe(false);
+  });
+
+  it('keeps what only one of the players knows apart from what everybody does', async () => {
+    const { table } = await covered();
+    table.uncover(land(2, 4), 'jon');
+    await settle();
+
+    const fog = table.fog()!;
+    expect(openFor(fog, 'jon').has(350, 50)).toBe(true);
+    expect(openFor(fog).has(350, 50)).toBe(false);
+  });
+
+  it('has walls that come and go, and doors', async () => {
+    const { live, table } = await covered();
+    table.build([door]);
+    table.openDoor('door', true);
+    expect(table.walls().get('door')?.open).toBe(true);
+    await settle();
+
+    table.demolish('door');
+    await settle();
+    expect(table.walls().size).toBe(0);
+    void table.undo();
+    await settle();
+
+    expect(table.walls().get('door')).toEqual({ ...door, open: true });
+    expect(live.commands.map(({ type }) => type)).toEqual([
+      ...['BUILD', 'OPEN_DOOR', 'DEMOLISH', 'BUILD'],
+    ]);
   });
 });

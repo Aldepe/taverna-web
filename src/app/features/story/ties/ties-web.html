@@ -1,0 +1,64 @@
+<canvas #night aria-hidden="true"></canvas>
+<svg aria-hidden="true">
+  @for (thread of threads(); track thread.id) {
+    <path
+      #line
+      [attr.data-id]="thread.id"
+      [class.thin]="!thread.tie"
+      [class.secret]="thread.secret"
+      [class.near]="isNear(thread)"
+      [class.far]="picked() && !isNear(thread)"
+      [style.--tone]="toneOf(thread)"
+    />
+  }
+</svg>
+@for (knot of shown(); track knot.id) {
+  <button
+    #node
+    type="button"
+    class="node"
+    animate.leave="going"
+    [attr.data-id]="knot.id"
+    [class.middle]="!sky() && knot.id === centre()"
+    [class.above]="above().has(knot.id)"
+    [class.on]="sky() && knot.id === picked()"
+    [class.near]="sky() && near().has(knot.id)"
+    [class.far]="sky() && picked() && !near().has(knot.id)"
+    [attr.aria-pressed]="knot.id === (sky() ? picked() : centre())"
+    (click)="touch(knot.id)"
+  >
+    <app-thing-disc [of]="knot.thing" [mark]="knot.mark" />
+    @if (!sky() && more(knot.id); as more) {
+      <small class="more" aria-hidden="true">+{{ more }}</small>
+    }
+    <span class="name">
+      <b>{{ knot.thing.name }}</b>
+      <small>{{ knot.thing.what }}</small>
+    </span>
+    <span class="spoken">{{ alsoOf(knot) }}</span>
+  </button>
+}
+@for (tag of tags(); track tag.thread.id) {
+  @if (tag.thread.tie?.backstage) {
+    <button
+      #tagged
+      type="button"
+      class="tag"
+      [attr.data-id]="tag.thread.id"
+      [attr.aria-label]="'Cambiar la relación: ' + tag.words"
+      [style.--tone]="toneOf(tag.thread)"
+      (click)="opened.emit(tag.thread)"
+    >
+      {{ tag.words }}
+    </button>
+  } @else {
+    <span
+      #tagged
+      class="tag"
+      [class.thin]="!tag.thread.tie"
+      [attr.data-id]="tag.thread.id"
+      [style.--tone]="toneOf(tag.thread)"
+      >{{ tag.words }}</span
+    >
+  }
+}

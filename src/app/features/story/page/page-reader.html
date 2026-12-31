@@ -99,6 +99,16 @@
     </ul>
   }
 
+  @for (each of onMaps(); track each.id) {
+    <p>
+      <a
+        [routerLink]="['/campanas', story.campaign, 'mapa']"
+        [queryParams]="{ mapa: each.id, lugar: it.id }"
+        >Verlo en «{{ each.name }}»</a
+      >
+    </p>
+  }
+
   @if (inside().length) {
     <h2>{{ it.kind === 'PLACE' ? 'Aquí dentro' : 'Lo que ha pasado' }}</h2>
     <ul class="inside">
@@ -124,6 +134,8 @@
 
   @if (it.kind === 'SESSION') {
     <app-evening [session]="it.id" />
+  } @else {
+    <app-page-ties [of]="it.id" />
   }
   <app-page-notes [page]="it.id" />
 </article>

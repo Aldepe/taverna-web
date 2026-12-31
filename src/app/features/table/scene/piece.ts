@@ -1,8 +1,8 @@
 import { Group, type Mesh, type Texture, Vector2 } from 'three';
 import { Figure, type Workshop } from './figure';
 import { Medal } from './medal';
-import { type Mood } from './mood';
-import { clamp, ease, overshoot, Span, towards } from './motion';
+import { type Mood } from '../../../shared/scene/mood';
+import { clamp, ease, overshoot, Span, towards } from '../../../shared/scene/motion';
 
 /** What has to be known of a token to draw it. The place is in squares, from the middle of the map. */
 export interface Look {

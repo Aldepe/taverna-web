@@ -15,6 +15,9 @@ export const TOOLS: readonly { tool: Tool; name: string; key: string }[] = [
   { tool: 'erase', name: 'Borrar', key: 'B' },
 ];
 
+/** The DM opens the fog with this key. */
+export const FOG_KEY = 'N';
+
 /** What only the DM has. */
 const PANELS: readonly { panel: Panel & ('combat' | 'bag' | 'maps' | 'grid'); name: string }[] = [
   { panel: 'combat', name: 'Combate' },
@@ -59,6 +62,16 @@ const PANELS: readonly { panel: Panel & ('combat' | 'bag' | 'maps' | 'grid'); na
           (click)="tools.toggleMargin()"
         >
           <app-icon name="page" />
+        </button>
+        <button
+          type="button"
+          aria-label="Niebla"
+          aria-keyshortcuts="N"
+          data-name="Niebla (N)"
+          [attr.aria-pressed]="tools.panel() === 'fog'"
+          (click)="tools.use('fog')"
+        >
+          <app-icon name="fog" />
         </button>
         @for (each of panels; track each.panel) {
           <button

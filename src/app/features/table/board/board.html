@@ -38,6 +38,10 @@
   [measured]="measured()"
 />
 
+@if (withDoors()) {
+  <app-doors [stage]="stage()" [room]="room" />
+}
+
 @if (writing()) {
   <input
     #words

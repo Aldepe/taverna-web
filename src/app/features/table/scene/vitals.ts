@@ -7,8 +7,8 @@ import {
   PlaneGeometry,
   ShaderMaterial,
 } from 'three';
-import { type Mood } from './mood';
-import { mix, towards } from './motion';
+import { type Mood } from '../../../shared/scene/mood';
+import { mix, towards } from '../../../shared/scene/motion';
 import { type Piece } from './piece';
 
 /** The seal of a state: its colour, and its lines on a square of 24. */

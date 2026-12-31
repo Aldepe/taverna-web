@@ -5,6 +5,7 @@ import { Client, IStompSocket, ReconnectionTimeMode } from '@stomp/stompjs';
 import { Subject } from 'rxjs';
 import {
   AnswerMessage,
+  AtlasMessage,
   CharacterGoneMessage,
   CharacterMessage,
   EncounterMessage,
@@ -22,7 +23,7 @@ import { askToSignIn } from '../session/session-ended';
 
 /** What happens in the campaign. Who comes and goes is not here: it is in the list of people. */
 export type LiveMessage =
-  TableMessage | StoryMessage | EncounterMessage | HeroMessage | RollMessage;
+  TableMessage | StoryMessage | AtlasMessage | EncounterMessage | HeroMessage | RollMessage;
 /** About somebody who plays, wherever they are. */
 type AboutACharacter = CharacterMessage | CharacterGoneMessage;
 /** About the map that is on the table, or about another one. */
@@ -34,6 +35,8 @@ const ABOUT_THE_STORY: readonly string[] = [
   'STAGE',
   'NOTE',
   'NOTE_GONE',
+  'TIE',
+  'TIE_GONE',
 ] satisfies StoryMessage['type'][];
 
 const ABOUT_THE_HEROES: readonly string[] = [
@@ -43,6 +46,9 @@ const ABOUT_THE_HEROES: readonly string[] = [
 
 export const isAboutTheStory = (message: LiveMessage): message is StoryMessage =>
   ABOUT_THE_STORY.includes(message.type);
+
+export const isAboutTheAtlas = (message: LiveMessage): message is AtlasMessage =>
+  message.type === 'WORLD_MAP' || message.type === 'WORLD_MAP_GONE';
 
 export const isAboutAnEncounter = (message: LiveMessage): message is EncounterMessage =>
   message.type === 'ENCOUNTER';
@@ -57,9 +63,10 @@ export const isAboutACharacter = (message: LiveMessage): message is AboutACharac
   message.type === 'CHARACTER' || message.type === 'CHARACTER_GONE';
 
 export const isAboutTheTable = (message: LiveMessage): message is MapMessage =>
-  ![isAboutTheStory, isAboutAnEncounter, isAboutTheHeroes, isARoll, isAboutACharacter].some((is) =>
-    is(message),
-  );
+  ![
+    ...[isAboutTheStory, isAboutTheAtlas, isAboutAnEncounter],
+    ...[isAboutTheHeroes, isARoll, isAboutACharacter],
+  ].some((is) => is(message));
 
 export type LiveStatus = 'connecting' | 'open' | 'lost';
 

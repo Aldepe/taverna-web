@@ -1,0 +1,59 @@
+<div class="around" #around></div>
+
+<!-- Its keys are not the usual ones of a page, so a screen reader has to let them through. -->
+<div
+  #surface
+  class="surface"
+  role="application"
+  aria-label="El mapa"
+  aria-describedby="how-to-look"
+  tabindex="0"
+  [class]="cursor()"
+  (pointerleave)="hovered.set(undefined)"
+  (keydown)="press($event)"
+>
+  <div class="vignette" aria-hidden="true"></div>
+  @for (it of world.spots(); track it.id) {
+    <button
+      #label
+      type="button"
+      class="place"
+      [attr.data-id]="it.id"
+      [class]="'size-' + it.pin.size"
+      [class.region]="it.pin.mark === 'REGION'"
+      [class.on]="it.id === world.open()"
+      [class.hidden]="it.hidden"
+      [attr.aria-label]="describe(it)"
+      [attr.aria-expanded]="it.id === world.open()"
+      (click)="reach(it.id)"
+      (focus)="reveal(it)"
+    >
+      <span>{{ it.cover.title }}</span>
+    </button>
+  }
+</div>
+
+<p id="how-to-look" class="spoken">
+  Arrastra para mover el mapa y usa la rueda, o las teclas más y menos, para acercarte. Los lugares
+  también están en la lista.
+</p>
+
+@if (tip(); as it) {
+  <p class="tip" [style.translate]="it.at.x + 'px ' + it.at.y + 'px'">
+    {{ it.text }}
+    @if (it.measure; as long) {
+      <small>{{ long.far }} · {{ long.time }}</small>
+    }
+  </p>
+}
+
+@if (cannotDraw()) {
+  <p class="empty" role="alert">
+    Este navegador no puede dibujar el mapa. Los lugares siguen estando en la lista.
+  </p>
+} @else if (picture() === 'lost') {
+  <div class="empty" role="alert">
+    <p>No se ha podido abrir la imagen del mapa.</p>
+    <button type="button" (click)="tryAgain()">Volver a intentarlo</button>
+  </div>
+}

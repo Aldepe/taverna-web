@@ -13,6 +13,7 @@
           <span aria-hidden="true">← </span><span class="spoken">Volver a la campaña </span
           >{{ campaign.name() || 'La campaña' }}
         </a>
+        <a [routerLink]="['/campanas', table.campaign, 'mapa']">Mapa del mundo</a>
       </div>
       <app-people />
     </div>
@@ -33,6 +34,9 @@
         }
         @case ('eraser') {
           <app-eraser-panel />
+        }
+        @case ('fog') {
+          <app-fog-panel />
         }
         @case ('bag') {
           <app-bag-panel (picked)="put($event)" (ambushed)="ambushes.open()" />

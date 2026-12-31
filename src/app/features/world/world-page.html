@@ -1,0 +1,146 @@
+<main>
+  <!-- What is around it is read before, and the map itself is the last one. -->
+  <header>
+    <a class="button home" [routerLink]="['/campanas', atlas.campaign]">
+      <app-icon name="previous" />
+      <span class="spoken">Volver a </span>
+      <span class="name">{{ campaign.name() || 'La campaña' }}</span>
+    </a>
+    <a
+      class="button home"
+      [routerLink]="['/campanas', atlas.campaign, 'mesa']"
+      title="Ir a la mesa"
+    >
+      <app-icon name="grid" />
+      <span class="name">La mesa</span>
+      <span class="spoken">, donde se juega</span>
+    </a>
+    @if (world.map(); as map) {
+      <div class="title">
+        @for (each of above(); track each.id) {
+          <button type="button" class="up" (click)="go(each.id)">{{ each.name }} ›</button>
+        }
+        <h1>{{ map.name }}</h1>
+        @if (world.dm() && !map.shown) {
+          <i title="Los jugadores no ven este mapa"
+            ><span class="spoken">Los jugadores no ven este mapa</span></i
+          >
+        }
+      </div>
+      @if (others().length) {
+        <app-menu label="Otros mapas" icon="caret">
+          <ng-template let-close="close">
+            @for (each of others(); track each.id) {
+              <button type="button" class="choice" (click)="go(each.id); close()">
+                <app-icon name="world" /> {{ each.name }}
+              </button>
+            }
+          </ng-template>
+        </app-menu>
+      }
+    } @else {
+      <div class="title"><h1>El mapa</h1></div>
+    }
+  </header>
+
+  @if (story.problem(); as problem) {
+    <div class="empty" role="alert">
+      <h2>No se puede abrir el mapa</h2>
+      <p>{{ explain(problem) }}</p>
+      <a routerLink="/campanas">Mis campañas</a>
+    </div>
+  } @else if (!story.ready() || !atlas.ready()) {
+    <p class="empty waiting">Abriendo el mapa…</p>
+  } @else if (!world.map()) {
+    <div class="empty">
+      @if (world.dm()) {
+        <h2>Todavía no hay ningún mapa del mundo</h2>
+        <p>
+          Sube el de tu región, o el del mundo entero. Después pondrás en él los lugares de la
+          campaña.
+        </p>
+        <app-new-world-map (done)="arrive($event)" />
+      } @else {
+        <h2>Aquí estará el mapa</h2>
+        <p>Cuando tu DM os enseñe uno, aparecerá solo.</p>
+      }
+    </div>
+  } @else {
+    @if (world.spots().length) {
+      <app-places-list />
+    } @else if (world.dm() && world.tool() === 'look' && !world.panel()) {
+      <p class="hint">Elige «Lugares», abajo, y toca el mapa donde quieras poner el primero.</p>
+    }
+    <app-place-sheet [hidden]="!world.spot()" />
+
+    @if (world.dm()) {
+      @if (world.placing(); as placing) {
+        <app-pin-form [of]="placing" />
+      } @else {
+        @switch (world.panel()) {
+          @case ('map') {
+            <app-map-form (removed)="go()" />
+          }
+          @case ('new') {
+            <app-slip title="Otro mapa">
+              <app-new-world-map (done)="arrive($event)" />
+            </app-slip>
+          }
+          @default {
+            @switch (world.tool()) {
+              @case ('route') {
+                <app-road-card />
+              }
+              @case ('lands') {
+                <app-lands-panel />
+              }
+              @case ('pin') {
+                <app-slip title="Lugares" (closed)="world.use('look')">
+                  <p>Toca el mapa para poner un lugar.</p>
+                  <p>Arrastra uno para moverlo, o tócalo para cambiar su dibujo o quitarlo.</p>
+                </app-slip>
+              }
+            }
+          }
+        }
+      }
+      <app-world-tools />
+    }
+
+    <div class="rail">
+      <div role="group" aria-label="Acercar y alejar">
+        <button type="button" aria-label="Acercar" title="Acercar (+)" (click)="board.zoom(true)">
+          <app-icon name="nearer" />
+        </button>
+        <button type="button" aria-label="Alejar" title="Alejar (−)" (click)="board.zoom(false)">
+          <app-icon name="farther" />
+        </button>
+      </div>
+      <button
+        type="button"
+        aria-label="Ver todo el mapa"
+        title="Ver todo (0)"
+        (click)="board.showAll()"
+      >
+        <app-icon name="whole" />
+      </button>
+      <button type="button" class="look" (click)="world.tilt()">
+        <app-icon [name]="world.tilted() ? 'page' : 'model'" />
+        <span class="spoken">Ver como </span>{{ world.tilted() ? 'Mapa' : 'Recortable' }}
+      </button>
+      <app-theme-switch />
+    </div>
+  }
+
+  <app-world-board #board />
+</main>
+
+<div class="notices">
+  @if (status() === 'lost') {
+    <p class="notice bad" role="status">Se ha cortado la conexión. Volviendo a entrar…</p>
+  }
+  <app-asked />
+  <p class="notice" role="status" [class.gone]="!world.notice()">{{ world.notice() }}</p>
+</div>
+<app-dice-overlay />
+<app-by-hand />

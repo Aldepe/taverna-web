@@ -17,4 +17,16 @@ if (!('scrollIntoView' in Element.prototype)) {
   Object.assign(Element.prototype, { scrollIntoView: () => undefined, scrollTo: () => undefined });
 }
 
+if (!('ResizeObserver' in globalThis)) {
+  // Nothing has a size here, so it never changes.
+  const nothing = () => undefined;
+  Object.assign(globalThis, {
+    ResizeObserver: class {
+      observe = nothing;
+      unobserve = nothing;
+      disconnect = nothing;
+    },
+  });
+}
+
 export {};

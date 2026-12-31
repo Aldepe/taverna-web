@@ -1,6 +1,6 @@
 import { Color, Mesh, PlaneGeometry, ShaderMaterial, type Texture } from 'three';
 import { CROSS } from './cross';
-import { type Mood } from './mood';
+import { type Mood } from '../../../shared/scene/mood';
 
 /** The medal takes up a little less than its square, and there is room around it for its shadow and its rings. */
 const REACH = 1.16;

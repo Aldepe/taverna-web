@@ -1,6 +1,6 @@
 import { Mesh, PlaneGeometry, ShaderMaterial } from 'three';
-import { type Mood } from './mood';
-import { clamp, overshoot } from './motion';
+import { type Mood } from '../../../shared/scene/mood';
+import { clamp, overshoot } from '../../../shared/scene/motion';
 import { type Piece } from './piece';
 
 /** How long it takes to come out, in seconds. */

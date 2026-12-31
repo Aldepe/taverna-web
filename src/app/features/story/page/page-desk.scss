@@ -113,6 +113,11 @@ footer {
 
   h2,
   label,
+  .onto {
+    color: var(--blue);
+    font-weight: 700;
+  }
+
   .field > span {
     display: block;
     color: var(--red);
