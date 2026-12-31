@@ -100,6 +100,8 @@
   <app-held [it]="held" (put)="showing.put()" />
 }
 
+<app-hearth />
+
 <!-- Over everything else, because a scene would hide them. -->
 <div class="notices">
   @if (table.status() === 'lost' && !table.problem()) {

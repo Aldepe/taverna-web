@@ -72,8 +72,8 @@ import { Panel } from './panel';
     <app-dialog #removal title="¿Borrar el mapa?">
       <ng-template>
         <app-confirmation action="Borrarlo" [confirm]="delete" (cancelled)="removal.close()">
-          <strong>{{ open()?.name }}</strong> desaparece con sus fichas y sus dibujos. No se puede
-          deshacer.
+          <strong>{{ open()?.name }}</strong> desaparece con sus fichas y sus dibujos. Se queda 30
+          días en la papelera de la campaña.
         </app-confirmation>
       </ng-template>
     </app-dialog>

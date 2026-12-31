@@ -49,11 +49,19 @@ export const invitation = {
   works: true,
 };
 
+/** What a page asks for although the test is about something else. */
+const USUAL: Answers = { 'GET /trash': [] };
+
 /**
  * The page talks to this instead of a server. The answers can change while the test goes on, and whatever is about the
  * story of the campaign is asked to it.
  */
-export async function pretend(page: Page, answers: Answers, story?: PretendStory): Promise<void> {
+export async function pretend(page: Page, mine: Answers, story?: PretendStory): Promise<void> {
+  // What the test says goes first, also when it says it later.
+  const answers = new Proxy(mine, {
+    has: (all, what) => what in all || what in USUAL,
+    get: (all, what: string) => (what in all ? all[what] : USUAL[what]),
+  });
   let knowsTheSession = false;
   await page.route('**/api/v1/**', async (route) => {
     const request = route.request();

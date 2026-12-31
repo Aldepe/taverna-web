@@ -11,6 +11,15 @@ export class Session {
 
   readonly account = computed(() => this.answer()?.account);
 
+  /** The version that this page came with. */
+  private readonly version = signal<string | undefined>(undefined);
+
+  /** Taverna has been updated since then, and this page may not understand the new one. */
+  readonly isOld = computed(() => {
+    const now = this.answer()?.version;
+    return !!now && !!this.version() && now !== this.version();
+  });
+
   /** In a new Taverna nobody has an account yet, and the first one needs no invitation. */
   readonly firstAccount = computed(() => !!this.answer()?.firstAccount);
 
@@ -20,14 +29,19 @@ export class Session {
   /** Asks the server the first time, which also brings the cookie that protects the forms. */
   async known(): Promise<SessionResponse> {
     const known = this.answer() ?? (await this.api.invoke(getSession));
-    this.answer.set(known);
+    this.hear(known);
     return known;
   }
 
   /** Asks again, for the pages that stay open for hours. */
   async isStillOpen(): Promise<boolean> {
-    this.answer.set(await this.api.invoke(getSession));
+    this.hear(await this.api.invoke(getSession));
     return !!this.account();
+  }
+
+  private hear(answer: SessionResponse): void {
+    this.version.update((first) => first ?? answer.version);
+    this.answer.set(answer);
   }
 
   async signIn(email: string, password: string): Promise<void> {
@@ -35,7 +49,12 @@ export class Session {
   }
 
   signedInAs(account: AccountResponse): void {
-    this.answer.set({ account, firstAccount: false, sendsMail: this.sendsMail() });
+    this.answer.set({
+      account,
+      firstAccount: false,
+      sendsMail: this.sendsMail(),
+      version: this.version() ?? '',
+    });
   }
 
   async signOut(): Promise<void> {

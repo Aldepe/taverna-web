@@ -19,6 +19,8 @@ export type Judge = (command: Command, destination: string) => string | undefine
  */
 export class PretendStomp {
   readonly commands: Command[] = [];
+  /** How it goes for the device. It says it by itself from time to time, so it is not among what somebody has done. */
+  readonly reports: Command[] = [];
   /** The headers that the web has introduced itself with. */
   introduction?: Record<string, string>;
   private readonly subscriptions = new Map<string, string>();
@@ -57,7 +59,9 @@ export class PretendStomp {
     const command = JSON.parse(body) as Command;
     const { destination } = headers;
     const entering = destination.endsWith('/enter');
-    if (!entering) {
+    if (destination === '/app/comfort') {
+      this.reports.push(command);
+    } else if (!entering) {
       this.commands.push(command);
     }
     const reason = this.judge(command, destination);

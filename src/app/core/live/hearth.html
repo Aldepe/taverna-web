@@ -1,0 +1,59 @@
+@if (session.isOld()) {
+  <div class="ribbon" role="status">
+    <p><strong>Taverna se ha actualizado.</strong> Hay que cargar la página otra vez.</p>
+    <button type="button" class="small" (click)="reload()">Cargarla</button>
+  </div>
+} @else if (isOut()) {
+  <div class="out" role="alert">
+    <svg
+      viewBox="396 380 120 150"
+      aria-hidden="true"
+      [class.closed]="live.closing()?.comesBack === false"
+    >
+      <path class="logs edge" d="M410 524l92-12M412 510l90 14" />
+      <path class="logs" d="M410 524l92-12M412 510l90 14" />
+      <g class="fire">
+        <path
+          class="one"
+          d="M456 520C414 514 408 474 428 446C430 464 440 464 442 448C444 424 460 416 458 390C480 408 476 436 484 444C490 438 490 428 488 420C512 446 508 508 456 520Z"
+        />
+        <path
+          class="two"
+          d="M456 520C426 516 422 484 438 462C440 476 448 472 450 460C452 444 462 438 462 420C478 436 474 456 480 464C494 484 488 514 456 520Z"
+        />
+        <path
+          class="three"
+          d="M457 520C438 518 436 498 446 484C449 492 454 488 456 480C458 472 462 466 462 458C474 472 478 510 457 520Z"
+        />
+      </g>
+    </svg>
+    @if (live.closing(); as closing) {
+      @if (closing.comesBack) {
+        <h2>Taverna se está actualizando</h2>
+        <p>Vuelve en unos minutos. No cierres la página: volverá sola, como estaba.</p>
+      } @else {
+        <h2>Taverna se ha apagado</h2>
+        <p>La ha cerrado quien la tiene en su PC. Lo que habéis hecho está guardado.</p>
+      }
+    } @else if (isStrange()) {
+      <h2>Sigue sin responder</h2>
+      <p>Avisa a quien tiene Taverna en su PC. Cuando la encienda, la página volverá sola.</p>
+    } @else {
+      <h2>Se ha apagado el fuego</h2>
+      <p>
+        Taverna se está encendiendo otra vez. No cierres la página: volverá sola, como estaba. Suele
+        tardar uno o dos minutos.
+      </p>
+    }
+  </div>
+} @else if (secondsLeft(); as seconds) {
+  <div class="ribbon" role="status">
+    <p>
+      <strong>
+        Taverna {{ live.closing()?.comesBack ? 'se actualiza' : 'se apaga' }} en
+        <span aria-hidden="true">{{ seconds }} s</span><span class="spoken">un minuto</span>.
+      </strong>
+      Todo lo que hay está guardado.
+    </p>
+  </div>
+}

@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 let seals = 0;
 
@@ -7,7 +7,21 @@ const EDGE =
 const STAR = 'M50 27l6 13.5 14.5 1.6-10.8 9.9 3 14.3L50 59l-12.7 7.3 3-14.3-10.8-9.9L44 40.5Z';
 const CRACK = 'M46 -6L56 16 42 30 58 46 44 60 60 74 48 108';
 
-/** The wax that closes a secret. When it is broken, the two halves come apart. */
+/** What is pressed into the wax, and its colour. */
+const SIGNS = {
+  /** The one that closes a secret. */
+  secret: { fill: '#a01f18', edge: '#5a0d09' },
+  /** All is well. */
+  good: { fill: '#2a6b3a', edge: '#123a1d' },
+  /** Something is wrong. */
+  bad: { fill: '#a01f18', edge: '#5a0d09' },
+  /** It is there, but something is missing. */
+  half: { fill: '#b98a2c', edge: '#5f4310' },
+};
+
+export type Sign = keyof typeof SIGNS;
+
+/** A seal of wax. When it is broken, the two halves come apart. */
 @Component({
   selector: 'app-wax',
   template: `
@@ -17,10 +31,25 @@ const CRACK = 'M46 -6L56 16 42 30 58 46 44 60 60 74 48 108';
       @for (half of ['left', 'right']; track half) {
         <g [class]="half">
           <g [attr.clip-path]="'url(#' + id + '-' + half + ')'">
-            <path [attr.d]="edge" fill="#a01f18" stroke="#5a0d09" stroke-width="2.5" />
+            <path
+              [attr.d]="edge"
+              [attr.fill]="paint().fill"
+              [attr.stroke]="paint().edge"
+              stroke-width="2.5"
+            />
             <circle cx="50" cy="50" r="28" fill="none" stroke="#0004" stroke-width="5" />
             <circle cx="50" cy="49" r="28" fill="none" stroke="#fff3" stroke-width="2" />
-            <path [attr.d]="star" fill="#0003" stroke="#ffb9a055" stroke-width="2" />
+            @switch (sign()) {
+              @case ('secret') {
+                <path [attr.d]="star" fill="#0003" stroke="#ffb9a055" stroke-width="2" />
+              }
+              @case ('good') {
+                <path class="sign" d="M36 51l10 10 19-22" />
+              }
+              @case ('bad') {
+                <path class="sign" d="M50 33v21M50 65.500v.5" />
+              }
+            }
             <path
               d="M22 26q10-12 24-13"
               fill="none"
@@ -45,6 +74,14 @@ const CRACK = 'M46 -6L56 16 42 30 58 46 44 60 60 74 48 108';
       overflow: visible;
     }
 
+    .sign {
+      fill: none;
+      stroke: #fff8e2;
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     .left,
     .right {
       transform-origin: 50% 50%;
@@ -63,6 +100,8 @@ const CRACK = 'M46 -6L56 16 42 30 58 46 44 60 60 74 48 108';
 })
 export class Wax {
   readonly broken = input(false);
+  readonly sign = input<Sign>('secret');
+  protected readonly paint = computed(() => SIGNS[this.sign()]);
   protected readonly id = `wax-${++seals}`;
   protected readonly edge = EDGE;
   protected readonly star = STAR;

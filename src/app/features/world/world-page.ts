@@ -8,6 +8,7 @@ import { Rolls } from '../../core/dice/rolls';
 import { Characters } from '../../core/heroes/characters';
 import { Heroes } from '../../core/heroes/heroes';
 import { ThemeSwitch } from '../../core/layout/theme-switch';
+import { Hearth } from '../../core/live/hearth';
 import { Live } from '../../core/live/live';
 import { explain } from '../../core/problems/problems';
 import { CampaignInfo } from '../../core/story/campaign-info';
@@ -39,6 +40,7 @@ const WRITTEN = 'select, textarea, input:not([type="radio"], [type="checkbox"], 
 @Component({
   selector: 'app-world-page',
   imports: [
+    Hearth,
     ...[RouterLink, Icon, Menu, ThemeSwitch, Asked, ByHand, DiceOverlay],
     ...[WorldBoard, WorldTools, PlacesList, PlaceSheet, Slip],
     ...[PinForm, RoadCard, LandsPanel, MapForm, NewWorldMap],
@@ -99,6 +101,7 @@ export class WorldPage {
   });
 
   constructor() {
+    inject(Live).hasAMap.set(true);
     // Everybody has to be listening before going in, because what is said meanwhile is not said again.
     inject(Ties);
     inject(Heroes);

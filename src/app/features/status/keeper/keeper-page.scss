@@ -1,0 +1,102 @@
+:host {
+  display: block;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 1.3rem;
+  margin-bottom: 0.9rem;
+}
+
+.state {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 1.4rem;
+  line-height: 1.15;
+
+  app-wax {
+    flex: none;
+    width: 2.8rem;
+  }
+}
+
+.version {
+  margin-left: auto;
+  color: var(--soft);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  margin: 0 0 1.3rem;
+  border-block: 2px solid var(--line);
+
+  > div {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    align-content: start;
+    padding: 0.5rem 1.1rem 0.7rem 0;
+    line-height: 1.2;
+  }
+
+  // The figure goes first for whoever looks, and its name for whoever listens.
+  dd:not(.meter) {
+    grid-row: 1;
+    margin: 0;
+    color: var(--title);
+    font: 750 2.3rem/1.1 var(--title-font);
+  }
+
+  dt {
+    color: var(--soft);
+    font-weight: 600;
+  }
+
+  .main dd:not(.meter) {
+    font-size: 3.2rem;
+    line-height: 0.95;
+  }
+
+  small {
+    font-size: 1.3rem;
+  }
+}
+
+// How full it is, only for the eyes: the numbers already say it.
+.meter {
+  display: block;
+  align-self: end;
+  height: 0.5rem;
+  margin: 0.35rem 0 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--blue) 22%, transparent);
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: var(--blue);
+    transition: width 0.6s;
+  }
+}
+
+.parts {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1.8rem 2.6rem;
+}
+
+@media (max-width: 62rem) {
+  .parts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .version {
+    margin-left: 0;
+  }
+}

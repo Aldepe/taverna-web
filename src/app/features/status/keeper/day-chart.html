@@ -1,0 +1,114 @@
+<figure>
+  <figcaption>
+    <h2>Las últimas 24 horas</h2>
+    <p class="legend">
+      <span><i class="half"></i>Tarda la mitad</span>
+      <span><i class="most"></i>95 de cada 100, en ms</span>
+    </p>
+  </figcaption>
+  @if (day().moments.length) {
+    <div class="paper">
+      <svg
+        #drawing
+        [attr.viewBox]="'0 0 ' + plot.width + ' ' + plot.height"
+        role="img"
+        tabindex="0"
+        aria-label="Lo que ha tardado en contestar y cuánta gente había. Los números están debajo, en una tabla"
+        (pointermove)="look($event)"
+        (pointerleave)="under.set(undefined)"
+        (blur)="under.set(undefined)"
+        (keydown.arrowLeft)="step(-1, $event)"
+        (keydown.arrowRight)="step(1, $event)"
+      >
+        @for (step of day().steps; track step) {
+          <path class="rule" [attr.d]="'M' + plot.left + ' ' + heightOf(step) + 'H' + plot.right" />
+          <text [attr.x]="plot.left - 8" [attr.y]="heightOf(step) + 5" text-anchor="end">
+            {{ step }}
+          </text>
+        }
+        <path class="wash" [attr.d]="day().wash" />
+        <path class="line most" [attr.d]="day().most" />
+        <path class="line half" [attr.d]="day().half" />
+        @if (last(); as it) {
+          <circle class="most" r="4.5" [attr.cx]="it.x" [attr.cy]="heightOf(it.most!)" />
+          <circle class="half" r="4.5" [attr.cx]="it.x" [attr.cy]="heightOf(it.half!)" />
+        }
+        <path class="people" [attr.d]="day().people" />
+        <path
+          class="rule"
+          [attr.d]="'M' + plot.left + ' ' + plot.peopleBottom + 'H' + plot.right"
+        />
+        <text [attr.x]="plot.left - 8" [attr.y]="plot.peopleBottom + 5" text-anchor="end">0</text>
+        <text [attr.x]="plot.left - 8" [attr.y]="plot.peopleTop + 8" text-anchor="end">
+          {{ day().mostPeople }}
+        </text>
+        <text [attr.x]="plot.left + 8" [attr.y]="plot.peopleTop + 6">Gente dentro</text>
+        @for (tick of day().ticks; track tick.x) {
+          <text [attr.x]="tick.x" [attr.y]="plot.height - 8" text-anchor="middle">
+            {{ tick.at | date: 'H:mm' }}
+          </text>
+        }
+        @for (moment of failed(); track moment.x) {
+          <g class="failed" [attr.transform]="'translate(' + moment.x + ' ' + (plot.top + 6) + ')'">
+            <circle r="10" />
+            <path d="M0 -5V1M0 4.500V5" />
+          </g>
+        }
+        @if (under(); as it) {
+          <path class="cross" [attr.d]="'M' + it.x + ' ' + plot.top + 'V' + plot.peopleBottom" />
+          @if (it.most !== undefined) {
+            <circle class="most" r="4.5" [attr.cx]="it.x" [attr.cy]="heightOf(it.most)" />
+            <circle class="half" r="4.5" [attr.cx]="it.x" [attr.cy]="heightOf(it.half!)" />
+          }
+        }
+      </svg>
+      @if (under(); as it) {
+        <div
+          class="tip"
+          role="status"
+          [class.before]="it.x > plot.width * 0.7"
+          [style.left.%]="(it.x / plot.width) * 100"
+        >
+          <b>{{ it.at | date: 'H:mm' }}</b>
+          @if (it.most !== undefined) {
+            <span><i class="half"></i>{{ it.half | number: '1.0-0' }} ms</span>
+            <span><i class="most"></i>{{ it.most | number: '1.0-0' }} ms</span>
+          } @else {
+            <span>Nadie pidió nada</span>
+          }
+          <span>{{ it.here ? it.here + ' dentro' : 'Nadie dentro' }}</span>
+          @if (it.failures) {
+            <span>{{ it.failures === 1 ? '1 fallo' : it.failures + ' fallos' }}</span>
+          }
+        </div>
+      }
+    </div>
+    <details>
+      <summary>Ver los números</summary>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Hora</th>
+            <th scope="col">La mitad</th>
+            <th scope="col">95 de cada 100</th>
+            <th scope="col">Gente</th>
+            <th scope="col">Fallos</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (hour of day().hours; track hour.at) {
+            <tr>
+              <th scope="row">{{ hour.at | date: 'H:mm' }}</th>
+              <td>{{ hour.half === undefined ? '–' : (hour.half | number: '1.0-0') + ' ms' }}</td>
+              <td>{{ hour.most === undefined ? '–' : (hour.most | number: '1.0-0') + ' ms' }}</td>
+              <td>{{ hour.here }}</td>
+              <td>{{ hour.failures }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </details>
+  } @else {
+    <p class="soon">Todavía no hay nada apuntado. Se apunta cada cinco minutos.</p>
+  }
+</figure>

@@ -20,6 +20,7 @@ import { newId } from '../new-id';
 import { ConnectionLost, Refusal } from '../problems/problems';
 import { Session } from '../session/session';
 import { askToSignIn } from '../session/session-ended';
+import { framesInASecond } from './frames';
 
 /** What happens in the campaign. Who comes and goes is not here: it is in the list of people. */
 export type LiveMessage =
@@ -76,6 +77,7 @@ const SIGNED_OUT = 4401;
 const HEARTBEAT = 3_000;
 const FIRST_RETRY = 400;
 const LONGEST_RETRY = 6_000;
+const BETWEEN_REPORTS = 30_000;
 /** How long the question about the session can hold back the connection. */
 const PATIENCE = 3_000;
 
@@ -104,10 +106,18 @@ export class Live implements OnDestroy {
   private client?: Client;
 
   private readonly everybody = signal<readonly PersonView[]>([]);
+  private readonly announced = signal<{ at: Date; comesBack: boolean } | undefined>(undefined);
+  /** What the last command took, in milliseconds. */
+  private delay = 0;
+  private reports?: ReturnType<typeof setInterval>;
 
   readonly status = this.now.asReadonly();
   /** Everybody in the campaign, and whether they have it open now. */
   readonly people = this.everybody.asReadonly();
+  /** When it is going to close, if whoever has it in their PC has said so. */
+  readonly closing = this.announced.asReadonly();
+  /** Whether there is a map to draw, which is what makes a device slow. */
+  readonly hasAMap = signal(false);
   readonly messages = new Subject<LiveMessage>();
   readonly inside = new Subject<void>();
   /** It is not possible to enter: there is no such campaign, or they are not in it. */
@@ -142,7 +152,15 @@ export class Live implements OnDestroy {
   private send(client: Client, destination: string, body: object = {}): Promise<void> {
     return new Promise((done, failed) => {
       const command = newId();
-      this.waiting.set(command, (problem) => (problem ? failed(problem) : done()));
+      const asked = performance.now();
+      this.waiting.set(command, (problem) => {
+        this.delay = Math.round(performance.now() - asked);
+        if (problem) {
+          failed(problem);
+        } else {
+          done();
+        }
+      });
       client.publish({
         destination: `/app${destination}`,
         headers: { 'command-id': command, 'content-type': 'application/json' },
@@ -163,6 +181,7 @@ export class Live implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    clearInterval(this.reports);
     void this.client?.deactivate();
     this.client = undefined;
     this.forgetWhatWasAsked();
@@ -186,10 +205,10 @@ export class Live implements OnDestroy {
 
   private async go(client: Client, campaign: string): Promise<void> {
     client.subscribe('/user/queue/answers', ({ body }) => {
-      const { command, done, reason } = JSON.parse(body) as AnswerMessage;
+      const { command, done, reason, code } = JSON.parse(body) as AnswerMessage;
       const answer = this.waiting.get(command);
       this.waiting.delete(command);
-      answer?.(done ? undefined : new Refusal(reason));
+      answer?.(done ? undefined : new Refusal(reason, code));
     });
     client.subscribe('/user/queue/news', ({ body }) =>
       this.hear(JSON.parse(body) as LiveMessage | PresenceMessage),
@@ -197,7 +216,9 @@ export class Live implements OnDestroy {
     try {
       await this.send(client, `/campaigns/${campaign}/enter`);
       this.now.set('open');
+      this.announced.set(undefined);
       this.inside.next();
+      this.sayHowItGoes(client);
     } catch (problem) {
       if (problem instanceof Refusal) {
         void client.deactivate();
@@ -206,10 +227,30 @@ export class Live implements OnDestroy {
     }
   }
 
+  /** So that whoever looks after Taverna knows who has it slow. */
+  private sayHowItGoes(client: Client): void {
+    const say = async () => {
+      const frames = this.hasAMap() ? await framesInASecond() : undefined;
+      if (client.connected && this.now() === 'open') {
+        await this.send(client, '/comfort', { frames, delay: this.delay }).catch(() => undefined);
+      }
+    };
+    clearInterval(this.reports);
+    this.reports = setInterval(() => void say(), BETWEEN_REPORTS);
+    void say();
+  }
+
   private hear(message: LiveMessage | PresenceMessage): void {
     switch (message.type) {
       case 'PEOPLE':
         this.everybody.set(message.people);
+        break;
+      case 'CLOSING':
+        this.announced.set({ at: new Date(message.at), comesBack: message.comesBack });
+        break;
+      case 'AGAIN':
+        // So much has changed at once that it is easier to look at everything again.
+        this.inside.next();
         break;
       case 'OUT':
         void this.router.navigateByUrl('/campanas');
