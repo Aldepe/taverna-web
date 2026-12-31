@@ -92,17 +92,15 @@ const variantOf = (name: string) => name.slice(0, LONGEST - VARIANT.length).trim
 
     <app-dialog #removal title="¿Borrarlo?">
       <ng-template>
-        <app-confirmation
-          action="Borrarlo para siempre"
-          [confirm]="delete"
-          (cancelled)="removal.close()"
-        >
+        <app-confirmation action="Borrarlo" [confirm]="delete" (cancelled)="removal.close()">
           @if (found()[0]?.monster) {
             <strong>{{ found()[0]?.name }}</strong> desaparece del bestiario de todas tus campañas y
             de los encuentros donde estuviera. Los que ya están en un mapa se quedan, sin su ficha.
+            Se queda 30 días en la papelera.
           } @else {
             <strong>{{ found()[0]?.name }}</strong> desaparece del catálogo de todas tus campañas.
-            Si algún personaje lo está usando, Taverna no deja borrarlo.
+            Se queda 30 días en la papelera. Si algún personaje lo está usando, Taverna no deja
+            borrarlo.
           }
         </app-confirmation>
       </ng-template>

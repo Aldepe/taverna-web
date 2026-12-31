@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   AccountProblem,
+  ArchiveProblem,
   CopyProblem,
   AtlasProblem,
   CampaignProblem,
@@ -15,6 +16,7 @@ import {
 
 export type Reason =
   | AccountProblem
+  | ArchiveProblem
   | CopyProblem
   | AtlasProblem
   | CampaignProblem
@@ -48,6 +50,16 @@ export const WORDS: Record<Reason, string> = {
     'Esta Taverna no se ha abierto con start.bat, así que no puede hacer copias sola.',
   ALREADY_COPYING: 'Ya se está haciendo una copia. Espera a que acabe.',
   COPY_NOT_FOUND: 'Esa copia ya no está, o la campaña no está en ella.',
+  NOT_IN_THE_TRASH: 'Esto ya no está en la papelera.',
+  NOWHERE_TO_GO_BACK: 'El sitio donde estaba también se ha borrado. Devuelve eso primero.',
+  FILE_NOT_FOUND: 'El archivo ya no está en Taverna. Solo espera una hora: envíalo otra vez.',
+  FILE_NOT_VALID: 'Este archivo no es una campaña guardada con Taverna, o está dañado.',
+  FILE_TOO_NEW:
+    'La campaña se guardó con una versión de Taverna más nueva que esta. Hay que actualizar esta antes.',
+  FILE_TOO_BIG: 'La campaña ocupa demasiado para ir en un archivo.',
+  ANOTHER_ONE_IS_MOVING:
+    'Ahora mismo se está guardando o trayendo otra campaña. Prueba dentro de un momento.',
+  NO_ROOM: 'No queda sitio en el disco del PC donde está Taverna.',
   INVITATION_NEEDED:
     'Para crear una cuenta hace falta una invitación que funcione. Pide a tu DM un enlace nuevo.',
   LINK_NOT_VALID: 'Este enlace ya no sirve. Duran una hora y funcionan una sola vez.',

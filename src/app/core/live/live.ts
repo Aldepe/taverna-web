@@ -248,6 +248,10 @@ export class Live implements OnDestroy {
       case 'CLOSING':
         this.announced.set({ at: new Date(message.at), comesBack: message.comesBack });
         break;
+      case 'AGAIN':
+        // So much has changed at once that it is easier to look at everything again.
+        this.inside.next();
+        break;
       case 'OUT':
         void this.router.navigateByUrl('/campanas');
         break;

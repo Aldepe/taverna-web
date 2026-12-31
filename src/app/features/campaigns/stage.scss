@@ -1,0 +1,167 @@
+// The room goes dark, and there is only the book and what it says.
+.stage {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 1rem;
+  overflow: auto;
+  border: 0;
+  // What is behind can only be guessed, or its letters get mixed with these ones.
+  background: #0d0f1ff7;
+  color: #fff8e2;
+
+  &::backdrop {
+    background: none;
+  }
+
+  &[open] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem 2.4rem;
+    animation: darken 0.4s;
+  }
+}
+
+@keyframes darken {
+  from {
+    opacity: 0;
+  }
+}
+
+.scene {
+  display: grid;
+  place-items: center;
+  width: 720px;
+  height: 500px;
+  perspective: 1700px;
+}
+
+.says {
+  display: grid;
+  gap: 0.9rem;
+  width: min(35rem, 100%);
+  font-size: 1.15rem;
+
+  h2 {
+    color: #ffe9a8;
+    font-size: 2.3rem;
+  }
+
+  p {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .quiet {
+    color: #a3bcf7;
+  }
+}
+
+.counts,
+.people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.2rem 1rem;
+  font-weight: 600;
+
+  b {
+    display: inline-block;
+    min-width: 2.6rem;
+    margin-right: 0.4rem;
+    color: #ffe9a8;
+    font: 750 1.8rem var(--title-font);
+  }
+}
+
+.people {
+  display: grid;
+  gap: 0.6rem;
+
+  li {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr;
+    gap: 0.8rem;
+    align-items: center;
+  }
+
+  small {
+    display: block;
+    color: #cfd6ea;
+    font-size: 0.95rem;
+    line-height: 1.25;
+  }
+
+  .gone app-shield {
+    opacity: 0.6;
+    filter: grayscale(1);
+  }
+}
+
+.drop {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.4rem;
+  width: min(40rem, 100%);
+  min-height: 17rem;
+  padding: 1.5rem;
+  border: 3px dashed #d9a634;
+  background: #d9a63417;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &.near,
+  &:hover {
+    background: #d9a63440;
+  }
+
+  &:focus-within {
+    outline: 3px solid #ffe9a8;
+    outline-offset: 4px;
+  }
+
+  strong {
+    color: #ffe9a8;
+    font: 750 1.9rem var(--title-font);
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+progress {
+  width: 100%;
+  height: 0.6rem;
+  accent-color: #d9a634;
+}
+
+@media (max-width: 82rem) {
+  .scene {
+    zoom: 0.72;
+  }
+}
+
+@media (max-width: 47.5rem) {
+  .scene {
+    width: 100%;
+    height: 330px;
+    zoom: 0.62;
+  }
+
+  .says h2 {
+    font-size: 1.7rem;
+  }
+}

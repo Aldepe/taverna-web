@@ -312,13 +312,9 @@
 
 <app-dialog #removal title="¿Borrar esta página?">
   <ng-template>
-    <app-confirmation
-      action="Borrarla para siempre"
-      [confirm]="deletePage"
-      (cancelled)="removal.close()"
-    >
+    <app-confirmation action="Borrarla" [confirm]="deletePage" (cancelled)="removal.close()">
       <strong>{{ it.title }}</strong> desaparece con todo lo que tiene escrito y sus imágenes,
-      también para los jugadores.
+      también para los jugadores. Se queda 30 días en la papelera.
       @if (it.kind === 'ACT' || it.kind === 'CHAPTER') {
         Lo que hay dentro no se borra: se queda suelto en el índice.
       }
@@ -329,8 +325,8 @@
 <app-dialog #deletion title="¿Borrar esto?">
   <ng-template>
     <app-confirmation action="Borrarlo" [confirm]="deletePiece" (cancelled)="deletion.close()">
-      Desaparece de la página, también para los jugadores que ya lo hubieran visto. No se puede
-      deshacer.
+      Desaparece de la página, también para los jugadores que ya lo hubieran visto. Se queda 30 días
+      en la papelera.
     </app-confirmation>
   </ng-template>
 </app-dialog>

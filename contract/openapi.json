@@ -292,6 +292,123 @@
         "tags" : [ "sign-up" ]
       }
     },
+    "/api/v1/campaign-files" : {
+      "post" : {
+        "operationId" : "sendCampaignFile",
+        "requestBody" : {
+          "content" : {
+            "application/octet-stream" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "binary"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ArrivedFileResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ArchiveProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "Leave a file here and find out what is in it. Nothing is brought until somebody says yes",
+        "tags" : [ "campaign-files" ]
+      }
+    },
+    "/api/v1/campaign-files/{file}" : {
+      "get" : {
+        "operationId" : "takeCampaignFile",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "file",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/octet-stream" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ArchiveProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "The file itself, for whoever asked for it",
+        "tags" : [ "campaign-files" ]
+      }
+    },
+    "/api/v1/campaign-files/{file}/campaign" : {
+      "post" : {
+        "operationId" : "bringCampaign",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "file",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BroughtCampaignResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ArchiveProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "Bring the campaign of a file as a new one, whose DM is whoever asks",
+        "tags" : [ "campaign-files" ]
+      }
+    },
     "/api/v1/campaigns" : {
       "get" : {
         "operationId" : "listCampaigns",
@@ -2244,6 +2361,44 @@
         },
         "summary" : "Write it again. The sheets that have it change with it",
         "tags" : [ "own-entries" ]
+      }
+    },
+    "/api/v1/campaigns/{campaign}/files" : {
+      "post" : {
+        "operationId" : "saveCampaign",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReadyFileResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ArchiveProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "Put the whole campaign in a file, which waits an hour. Only its DM",
+        "tags" : [ "campaign-files" ]
       }
     },
     "/api/v1/campaigns/{campaign}/heroes" : {
@@ -6034,6 +6189,47 @@
         "tags" : [ "images" ]
       }
     },
+    "/api/v1/campaigns/{campaign}/trash" : {
+      "get" : {
+        "operationId" : "listTrash",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DiscardedResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ArchiveProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "What has been deleted in the last 30 days. The DM sees everything, and a player what they deleted",
+        "tags" : [ "trash" ]
+      }
+    },
     "/api/v1/campaigns/{id}" : {
       "delete" : {
         "operationId" : "deleteCampaign",
@@ -6336,6 +6532,44 @@
         "tags" : [ "copies" ]
       }
     },
+    "/api/v1/copies/{copy}/campaigns/{campaign}" : {
+      "post" : {
+        "operationId" : "recoverCampaign",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "copy",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "campaign",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "description" : "Accepted"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CopyProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "Bring back only this campaign, as a new one of its DM. It goes on after the answer",
+        "tags" : [ "copies" ]
+      }
+    },
     "/api/v1/email-links/check" : {
       "post" : {
         "operationId" : "checkEmailLink",
@@ -6591,6 +6825,34 @@
         "tags" : [ "invitations" ]
       }
     },
+    "/api/v1/logbook" : {
+      "get" : {
+        "operationId" : "readLogbook",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "before",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LogbookResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Who has come in and what has been deleted, the newest first. Only whoever has Taverna in their PC",
+        "tags" : [ "logbook" ]
+      }
+    },
     "/api/v1/password-resets" : {
       "post" : {
         "operationId" : "requestPasswordReset",
@@ -6828,6 +7090,100 @@
         },
         "summary" : "What has to be looked at. Nothing, when all is well. Only whoever has it in their PC",
         "tags" : [ "status" ]
+      }
+    },
+    "/api/v1/trash" : {
+      "get" : {
+        "operationId" : "listDeletedCampaigns",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DiscardedResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ArchiveProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "The campaigns that whoever asks has deleted",
+        "tags" : [ "trash" ]
+      }
+    },
+    "/api/v1/trash/{thing}" : {
+      "delete" : {
+        "operationId" : "deleteForGood",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "thing",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ArchiveProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "Delete it for good, without waiting",
+        "tags" : [ "trash" ]
+      }
+    },
+    "/api/v1/trash/{thing}/return" : {
+      "post" : {
+        "operationId" : "bringBack",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "thing",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "4XX" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ArchiveProblemResponse"
+                }
+              }
+            },
+            "description" : "A rule does not allow it"
+          }
+        },
+        "summary" : "Put it where it was, as it was",
+        "tags" : [ "trash" ]
       }
     }
   },
@@ -7137,6 +7493,16 @@
         },
         "required" : [ "amount", "exact", "figure" ]
       },
+      "AgainMessage" : {
+        "description" : "What is on the screen may be old. It has to be asked for again, as after a cut",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "const" : "AGAIN"
+          }
+        },
+        "required" : [ "type" ]
+      },
       "AgainstRequest" : {
         "type" : "object",
         "properties" : {
@@ -7289,6 +7655,27 @@
         },
         "required" : [ "edge", "hero", "id" ]
       },
+      "ArchiveProblem" : {
+        "type" : "string",
+        "enum" : [ "NOT_IN_THE_TRASH", "NOWHERE_TO_GO_BACK", "FILE_NOT_FOUND", "FILE_NOT_VALID", "FILE_TOO_NEW", "FILE_TOO_BIG", "ANOTHER_ONE_IS_MOVING", "NO_ROOM" ]
+      },
+      "ArchiveProblemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "$ref" : "#/components/schemas/ArchiveProblem",
+            "description" : "Only when a rule refused it"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "status" ]
+      },
       "ArmorView" : {
         "type" : "object",
         "description" : "Something to wear, or a shield",
@@ -7377,6 +7764,37 @@
           }
         },
         "required" : [ "arrivals", "hidden", "kind" ]
+      },
+      "ArrivedFileResponse" : {
+        "type" : "object",
+        "properties" : {
+          "contents" : {
+            "$ref" : "#/components/schemas/CampaignContentsResponse"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The name of the campaign"
+          },
+          "ours" : {
+            "type" : "boolean",
+            "description" : "Whether this same Taverna saved it. Only then it can say who is in it"
+          },
+          "people" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TravellerResponse"
+            }
+          },
+          "savedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "contents", "id", "name", "ours", "people", "savedAt" ]
       },
       "AsideView" : {
         "type" : "object",
@@ -7899,6 +8317,16 @@
         },
         "required" : [ "eachLevel", "first" ]
       },
+      "BroughtCampaignResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "id" ]
+      },
       "BuildCommand" : {
         "type" : "object",
         "description" : "Only the DM",
@@ -7995,6 +8423,36 @@
           }
         },
         "required" : [ "adjustments", "biography", "levels", "picks", "purse", "scores", "things", "traits" ]
+      },
+      "CampaignContentsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "characters" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "images" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "notes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pages" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ties" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "characters", "images", "maps", "notes", "pages", "ties" ]
       },
       "CampaignCreatedResponse" : {
         "type" : "object",
@@ -8889,6 +9347,10 @@
             "type" : "boolean",
             "description" : "Whether this Taverna can make them. Only the one that is opened with its scripts can"
           },
+          "recovery" : {
+            "$ref" : "#/components/schemas/RecoveryResponse",
+            "description" : "How it went the last time that somebody wanted only one campaign"
+          },
           "setback" : {
             "$ref" : "#/components/schemas/SetbackResponse",
             "description" : "What went wrong the last time, if anything did"
@@ -9517,6 +9979,36 @@
           }
         },
         "required" : [ "sides", "value" ]
+      },
+      "DiscardedResponse" : {
+        "type" : "object",
+        "properties" : {
+          "by" : {
+            "type" : "string",
+            "description" : "Who deleted it, if they still have an account"
+          },
+          "deletedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "CAMPAIGN", "PAGE", "PIECE", "NOTE", "TIE", "MAP", "WORLD_MAP", "CHARACTER", "ENTRY", "IMAGE" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "until" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When it goes away for good"
+          }
+        },
+        "required" : [ "deletedAt", "id", "kind", "name", "until" ]
       },
       "DrawCommand" : {
         "type" : "object",
@@ -11835,6 +12327,71 @@
         },
         "required" : [ "attuned", "carried", "most" ]
       },
+      "LogLineResponse" : {
+        "type" : "object",
+        "properties" : {
+          "about" : {
+            "type" : "string",
+            "description" : "What it was called. It is missing when it is of a campaign of another DM, because it could be a secret"
+          },
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "browser" : {
+            "type" : "string"
+          },
+          "campaign" : {
+            "type" : "string",
+            "description" : "Empty when it was not in any"
+          },
+          "fromOutside" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "CAMPAIGN", "PAGE", "PIECE", "NOTE", "TIE", "MAP", "WORLD_MAP", "CHARACTER", "ENTRY", "IMAGE" ]
+          },
+          "lastAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "The last time, when it was several in a row"
+          },
+          "times" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "what" : {
+            "type" : "string",
+            "enum" : [ "CAME_IN", "SIGNED_IN", "WRONG_PASSWORD", "PASSWORD_CHANGED", "PASSWORD_RESET", "ACCOUNT_CREATED", "ACCOUNT_DELETED", "JOINED", "LEFT", "TAKEN_OUT", "THROWN_AWAY", "BROUGHT_BACK", "DELETED_FOR_GOOD", "CAMPAIGN_SAVED", "CAMPAIGN_BROUGHT", "CAMPAIGN_RECOVERED" ]
+          },
+          "who" : {
+            "type" : "string",
+            "description" : "Empty when Taverna does not know them"
+          }
+        },
+        "required" : [ "at", "browser", "campaign", "fromOutside", "id", "lastAt", "times", "what", "who" ]
+      },
+      "LogbookResponse" : {
+        "type" : "object",
+        "properties" : {
+          "lines" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LogLineResponse"
+            }
+          },
+          "more" : {
+            "type" : "boolean",
+            "description" : "Whether there are older ones"
+          }
+        },
+        "required" : [ "lines", "more" ]
+      },
       "MagicItemCategory" : {
         "type" : "string",
         "enum" : [ "ARMOR", "POTION", "RING", "ROD", "SCROLL", "STAFF", "WAND", "WEAPON", "WONDROUS" ]
@@ -13340,6 +13897,8 @@
           "$ref" : "#/components/schemas/OutMessage"
         }, {
           "$ref" : "#/components/schemas/ClosingMessage"
+        }, {
+          "$ref" : "#/components/schemas/AgainMessage"
         } ]
       },
       "PresentSceneRequest" : {
@@ -13586,6 +14145,52 @@
       "Readiness" : {
         "type" : "string",
         "enum" : [ "CANTRIP", "ALWAYS", "PREPARED", "BOOK" ]
+      },
+      "ReadyFileResponse" : {
+        "type" : "object",
+        "properties" : {
+          "bytes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "contents" : {
+            "$ref" : "#/components/schemas/CampaignContentsResponse"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "bytes", "contents", "id", "name" ]
+      },
+      "RecoveryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "campaign" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The new one. If it is not here, it was not possible"
+          },
+          "dm" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "The name that it had in the copy"
+          },
+          "why" : {
+            "type" : "string",
+            "description" : "Why it was not possible, in English"
+          }
+        },
+        "required" : [ "at", "dm", "name", "why" ]
       },
       "RemoveTokenCommand" : {
         "type" : "object",
@@ -15693,6 +16298,22 @@
             "description" : "Only when it is not a place"
           }
         }
+      },
+      "TravellerResponse" : {
+        "type" : "object",
+        "properties" : {
+          "comesBack" : {
+            "type" : "boolean",
+            "description" : "Whether they would be in it again, because they have an account here"
+          },
+          "dm" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "comesBack", "dm", "name" ]
       },
       "TroubleResponse" : {
         "type" : "object",

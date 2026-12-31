@@ -11,11 +11,12 @@ import { CampaignForm } from './campaign-form';
 import { CampaignText } from './campaigns';
 import { InvitationDeed } from './invitation-deed';
 import { OpenCampaign } from './open-campaign';
+import { SaveCampaign } from './save-campaign';
 
 /** Who is in a campaign and how to get in, and the campaign itself: its name, leaving it and deleting it. */
 @Component({
   selector: 'app-campaign-page',
-  imports: [DatePipe, Shield, Dialog, CampaignForm, Confirmation, InvitationDeed],
+  imports: [DatePipe, Shield, Dialog, CampaignForm, Confirmation, InvitationDeed, SaveCampaign],
   templateUrl: './campaign-page.html',
   styleUrl: './campaign-page.scss',
   providers: [OpenCampaign],
