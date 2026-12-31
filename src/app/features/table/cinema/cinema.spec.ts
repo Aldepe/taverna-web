@@ -85,7 +85,7 @@ describe('a scene on the screen', () => {
   it('takes the place of the map, and only has what has been shown', async () => {
     const web = await sit();
 
-    await web.after(() => web.story.present('door'));
+    await web.after(() => web.story.present('door'), MOMENT);
 
     expect(web.read('app-cinema h1')).toBe('Una puerta');
     expect(web.read('app-cinema .text .spoken')).toBe('La puerta está abierta.');

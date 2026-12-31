@@ -27,6 +27,10 @@ export class PretendLive {
     return [...this.before, ...(this.socket?.stomp.commands ?? [])];
   }
 
+  get reports(): Command[] {
+    return this.socket?.stomp.reports ?? [];
+  }
+
   get introduction(): Record<string, string> | undefined {
     return this.socket?.stomp.introduction;
   }

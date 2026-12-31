@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal, untracked, viewChild } fro
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { HeroRequestView, RollView } from '../../core/api/models';
+import { Hearth } from '../../core/live/hearth';
 import { Live } from '../../core/live/live';
 import { explain } from '../../core/problems/problems';
 import { GUIDE } from '../../shared/catalogue/guide';
@@ -63,6 +64,7 @@ const ROOMY = '(min-width: 64rem) and (min-height: 36rem)';
 @Component({
   selector: 'app-table-page',
   imports: [
+    Hearth,
     ...[RouterLink, Heading, Board, Toolbar, People, ViewRail],
     ...[InkPanel, EraserPanel, FogPanel, BagPanel, MapsPanel, GridPanel, CreatureSheet],
     ...[Frieze, YourTurn, CombatPanel, SeveralPanel],
@@ -130,6 +132,7 @@ export class TablePage {
   );
 
   constructor() {
+    inject(Live).hasAMap.set(true);
     inject(Rolls);
     effect(() => {
       const hasTheirs = this.table.ready() && !this.table.dm() && this.heroes.mine().length;
