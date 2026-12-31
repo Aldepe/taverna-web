@@ -196,6 +196,21 @@ input {
   }
 }
 
+// What it carries to see, and what it sees without it.
+.eyes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+
+  select {
+    max-width: 11.5rem;
+  }
+
+  .line {
+    width: 2.4rem;
+  }
+}
+
 label {
   font-weight: 700;
 }
@@ -298,7 +313,7 @@ select {
   }
 
   // Over the map of a phone there is no room for everything until somebody asks for it.
-  section:not(.whole) :is(details, .check, .numbers, .states) {
+  section:not(.whole) :is(details, .check, .numbers, .eyes, .states) {
     display: none;
   }
 

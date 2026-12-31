@@ -30,6 +30,7 @@ import { SpellCard } from '../../shared/hero/spell-card';
 import { Touching } from '../../shared/hero/touching';
 import { Trying } from '../../shared/hero/trying';
 import { EmblemChooser } from '../../shared/medal/emblem-chooser';
+import { PageTies } from '../../shared/ties/page-ties';
 import { LevelUp } from './level-up';
 import { OwnTraits } from './own-traits';
 
@@ -40,7 +41,7 @@ import { OwnTraits } from './own-traits';
     ...[Confirmation, Decision, Dialog, EmblemChooser, Icon, LevelUp, Line, NumberCard, Portrait],
     ...[HeroAbilities, HeroAttacks, HeroFacts, HeroFeatures, HeroResources, HeroSpells],
     ...[HeroCompanions, HeroForm, HeroStates, HeroThings, Inspiration, OwnTraits],
-    ...[Resting, SpellCard],
+    ...[PageTies, Resting, SpellCard],
   ],
   templateUrl: './hero-page.html',
   styleUrl: './hero-page.scss',

@@ -1,10 +1,12 @@
 import { expect, Page } from '@playwright/test';
-import { CombatCommand, CombatView, TokenView } from '../src/app/core/api/models';
+import { CombatCommand, CombatView, TableCommand, TokenView } from '../src/app/core/api/models';
+import { Area } from '../src/app/shared/geometry/area';
 import { forOthers, PretendCombat } from '../src/testing/pretend-combat';
+import { PretendFog } from '../src/testing/pretend-fog';
 import { pretendToken } from '../src/testing/pretend-token';
 import { PretendStory } from '../src/testing/pretend-story';
 import { Command, Judge } from '../src/testing/stomp';
-import { jon, people, showPictures } from './pretend-campaign';
+import { jon, people, PICTURE, showPictures } from './pretend-campaign';
 import { connect, PretendCable } from './pretend-live';
 import { Answers, campaign, nerea, pretend } from './pretend-taverna';
 
@@ -44,6 +46,10 @@ export class PretendTable {
   private stamp = 1;
   private readonly tokens: Map<string, TokenView>;
   private readonly combat: PretendCombat;
+  /** What covers the map that is on the table. */
+  readonly fog: PretendFog;
+  /** The pieces of the image that have been asked for, as "column/row". */
+  readonly pieces: string[] = [];
 
   constructor(
     private readonly page: Page,
@@ -57,6 +63,7 @@ export class PretendTable {
     this.combat = new PretendCombat(this.tokens);
     this.combat.combat = combat;
     const dm = me === nerea;
+    this.fog = new PretendFog({ width: COLUMNS * 100, height: ROWS * 100 }, dm);
     const here = `/campaigns/${campaign.id}`;
     const maps = [
       { id: coast, name: 'La costa', image: '1' },
@@ -83,6 +90,11 @@ export class PretendTable {
     this.story.encounters.arrive = (_map, tokens) => tokens.forEach((each) => this.change(each));
     await pretend(this.page, this.answers, this.story);
     await showPictures(this.page);
+    await this.page.route(`**/maps/${coast}/pieces/**`, async (route) => {
+      const [column, row] = new URL(route.request().url()).pathname.split('/').slice(-2);
+      this.pieces.push(`${column}/${row}`);
+      await route.fulfill({ body: PICTURE, contentType: 'image/png' });
+    });
     this.live = await connect(this.page, people, (command, address) => this.obey(command, address));
     this.story.tell = this.live.says;
     await this.page.goto(`/campanas/${campaign.id}/mesa`);
@@ -91,7 +103,31 @@ export class PretendTable {
 
   /** Something that the others do. */
   says(message: object): void {
-    this.live!.says({ map: coast, stamp: ++this.stamp, by: jon.id, ...message });
+    this.live?.says({ map: coast, stamp: ++this.stamp, by: jon.id, ...message });
+  }
+
+  /** The DM covers the map, or changes how it is opened. */
+  cover(eyes = false, dark = false): void {
+    this.fog.cover({ eyes, dark });
+    this.tellTheFog({ type: 'FOG', fog: this.fog.seen() });
+  }
+
+  /** What the DM uncovers, in squares. */
+  uncover(from: [number, number], to: [number, number]): void {
+    const [left, right] = [(from[0] - 1) * 100, to[0] * 100];
+    const [top, bottom] = [(from[1] - 1) * 100, to[1] * 100];
+    const area = Area.where(
+      this.fog.mesh,
+      (x, y) => x > left && x < right && y > top && y < bottom,
+    );
+    this.tellTheFog(this.fog.obey({ type: 'UNCOVER', area: area.toText() })!);
+  }
+
+  /** Whoever opens the page again finds the same. */
+  private tellTheFog(message: object): void {
+    const map = this.answers[`GET /campaigns/${campaign.id}/maps/${coast}`] as object;
+    Object.assign(map, { fog: this.fog.seen(), walls: [...this.fog.walls.values()] });
+    this.says(message);
   }
 
   cut(): Promise<void> {
@@ -156,13 +192,18 @@ export class PretendTable {
       this.fight(command as unknown as CombatCommand, by);
       return undefined;
     }
+    const news = this.fog.obey(command as unknown as TableCommand);
+    if (news) {
+      this.tellTheFog(news);
+      return undefined;
+    }
     const { type, token: id, ...fields } = command;
     const before = this.tokens.get(id as string);
     if (type === 'PUT_TOKEN') {
       this.change({ ...fields, version: 0 } as unknown as TokenView);
     } else if (type === 'DRAW') {
       this.says({ type: 'DRAWING', drawing: { ...fields, author: by } });
-    } else if (type === 'EDIT_CREATURE') {
+    } else if (type === 'EDIT_CREATURE' || type === 'CARRY_LIGHT') {
       this.change({ ...before!, creature: { ...before!.creature, ...fields } });
     } else if (before && type !== 'TAKE_TOKEN' && type !== 'CARRY_TOKEN') {
       this.change({ ...before, ...fields, version: before.version + 1 });
@@ -192,15 +233,21 @@ export async function sitDown(
     combat,
     empty = false,
     story = new PretendStory(me.id, me === nerea),
+    covered = false,
   }: {
     me?: Person;
     tokens?: TokenView[];
     combat?: CombatView;
     empty?: boolean;
     story?: PretendStory;
+    /** With fog on the map from the beginning. */
+    covered?: boolean;
   } = {},
 ): Promise<PretendTable> {
   const table = new PretendTable(page, me, tokens, combat, empty ? undefined : coast, story);
+  if (covered) {
+    table.cover();
+  }
   await table.open();
   return table;
 }

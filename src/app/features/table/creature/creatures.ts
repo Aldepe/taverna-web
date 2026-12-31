@@ -4,6 +4,7 @@ import {
   Condition,
   CreatureView,
   HealthShown,
+  Light,
   SheetView,
   TableCommand,
 } from '../../../core/api/models';
@@ -19,6 +20,8 @@ export interface Numbers {
   armorClass?: number;
   initiativeBonus: number;
   speed: string;
+  /** How many metres it sees without any light. */
+  darkvision: number;
 }
 
 export interface Target {
@@ -78,6 +81,18 @@ export class Creatures {
     );
   }
 
+  /** What it carries to see in the dark. Without anything, it puts it out. */
+  carry(token: string, light?: Light): Promise<boolean> {
+    const before = this.of(token)?.light;
+    const take = (what?: Light) => () =>
+      this.change(
+        token,
+        (creature) => ({ ...creature, light: what }),
+        () => ({ type: 'CARRY_LIGHT', token, light: what }),
+      );
+    return this.table.deed(take(light), take(before));
+  }
+
   hide(token: string, hidden: boolean): Promise<boolean> {
     return this.table.change(
       token,
@@ -87,14 +102,14 @@ export class Creatures {
   }
 
   /** All the times that it has done something that it can only do a few times. Nobody else gets to know. */
-  use(token: string, power: number, used: number): Promise<void> {
+  use(token: string, power: number, used: number): Promise<boolean> {
     const before = this.of(token)?.sheet?.secrets?.nature?.powers[power]?.used ?? 0;
     const say = (times: number) => () =>
       this.table.fight({ type: 'USE_POWER', token, power, used: times }, token);
     return this.table.deed(say(used), say(before));
   }
 
-  strike(kind: BlowKind, amount: number, targets: readonly Target[]): Promise<void> {
+  strike(kind: BlowKind, amount: number, targets: readonly Target[]): Promise<boolean> {
     const only = targets.length === 1 ? targets[0].token : undefined;
     let blows: string[] = [];
     return this.table.deed(
@@ -108,7 +123,7 @@ export class Creatures {
   }
 
   /** With some rounds, it ends by itself after so many turns of whoever suffers it. */
-  putState(token: string, condition: Condition, level = 1, rounds?: number): Promise<void> {
+  putState(token: string, condition: Condition, level = 1, rounds?: number): Promise<boolean> {
     const before = this.of(token)?.states.find((state) => state.condition === condition);
     const put = (what: number, long?: number) => () =>
       this.table.fight({ type: 'PUT_STATE', token, condition, level: what, rounds: long }, token);
@@ -118,7 +133,7 @@ export class Creatures {
     );
   }
 
-  takeStateAway(token: string, condition: Condition): Promise<void> {
+  takeStateAway(token: string, condition: Condition): Promise<boolean> {
     const before = this.of(token)?.states.find((state) => state.condition === condition);
     return this.table.deed(
       () => this.withoutState(token, condition),
@@ -155,6 +170,7 @@ export function numbersOf(creature?: CreatureView): Numbers {
     armorClass: sheet?.armorClass,
     initiativeBonus: sheet?.initiativeBonus ?? 0,
     speed: sheet?.speed ?? '',
+    darkvision: sheet?.darkvision ?? 0,
   };
 }
 

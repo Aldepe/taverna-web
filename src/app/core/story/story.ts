@@ -105,7 +105,7 @@ export class Story implements OnDestroy {
   readonly known = computed(() => new Map(this.covers().map((cover) => [cover.id, cover])));
   readonly stage = this.onStage.asReadonly();
   /** Only the identifiers, to notice when a page appears or goes away. */
-  private readonly who = computed(() =>
+  readonly acquaintances = computed(() =>
     this.covers()
       .map(({ id }) => id)
       .sort()
@@ -169,7 +169,7 @@ export class Story implements OnDestroy {
    */
   open(id: string): void {
     if (this.ready()) {
-      this.who();
+      this.acquaintances();
       void this.ask(id);
     }
   }

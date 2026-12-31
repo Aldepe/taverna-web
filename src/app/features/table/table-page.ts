@@ -12,7 +12,7 @@ import { GiftNotice } from '../../shared/hero/gift-notice';
 import { SAY, Trying } from '../../shared/hero/trying';
 import { Heading } from './around/heading';
 import { People } from './around/people';
-import { Toolbar, TOOLS } from './around/toolbar';
+import { FOG_KEY, Toolbar, TOOLS } from './around/toolbar';
 import { ViewRail } from './around/view-rail';
 import { Board } from './board/board';
 import { Catalogue } from '../../core/catalogue/catalogue';
@@ -42,9 +42,11 @@ import { Waiting } from './creature/waiting';
 import { Creatures } from './creature/creatures';
 import { MonsterDice } from './creature/monster-dice';
 import { CreatureSheet } from './creature/sheet';
+import { Covering } from './covering';
 import { Maps } from './maps';
 import { BagPanel, Pick } from './panels/bag-panel';
 import { EraserPanel } from './panels/eraser-panel';
+import { FogPanel } from './panels/fog-panel';
 import { GridPanel } from './panels/grid-panel';
 import { InkPanel } from './panels/ink-panel';
 import { MapsPanel } from './panels/maps-panel';
@@ -62,7 +64,7 @@ const ROOMY = '(min-width: 64rem) and (min-height: 36rem)';
   selector: 'app-table-page',
   imports: [
     ...[RouterLink, Heading, Board, Toolbar, People, ViewRail],
-    ...[InkPanel, EraserPanel, BagPanel, MapsPanel, GridPanel, CreatureSheet],
+    ...[InkPanel, EraserPanel, FogPanel, BagPanel, MapsPanel, GridPanel, CreatureSheet],
     ...[Frieze, YourTurn, CombatPanel, SeveralPanel],
     ...[Cinema, HeldUp, Margin, BringEncounter],
     ...[Asked, ByHand, DiceOverlay, GiftNotice],
@@ -72,7 +74,7 @@ const ROOMY = '(min-width: 64rem) and (min-height: 36rem)';
   providers: [
     ...[Live, Table, Tools, Creatures, Waiting, Combat, Story, Showing],
     ...[Characters, Heroes, Rolls, Rolling, Following, MonsterDice],
-    ...[Maps, TokenImages, CampaignInfo],
+    ...[Maps, Covering, TokenImages, CampaignInfo],
     ...[Catalogue, Encounters, Arrivals, LookingUp, Trying],
     {
       provide: SAY,
@@ -306,10 +308,11 @@ export class TablePage {
       this.tools.toggleMargin();
       return;
     }
-    const tool = TOOLS.find(({ key }) => key === event.key.toUpperCase());
-    if (tool) {
+    const key = event.key.toUpperCase();
+    const tool = TOOLS.find((each) => each.key === key)?.tool;
+    if (tool || (key === FOG_KEY && this.table.dm())) {
       event.preventDefault();
-      this.tools.use(tool.tool);
+      this.tools.use(tool ?? 'fog');
     } else if (this.board()?.press(event)) {
       event.preventDefault();
     } else if (event.key === 'Escape') {

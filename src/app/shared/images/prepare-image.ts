@@ -1,3 +1,6 @@
+import { address } from './address';
+import { PIECE } from '../geometry/area';
+
 /** Something that cannot be done with this file, said to a person. */
 export class NotAnImage extends Error {}
 
@@ -9,6 +12,7 @@ const SMALL_MAP = 480;
 const TOKEN = 512;
 
 const QUALITY = 0.9;
+const TOO_BIG = 'Esta imagen es demasiado grande para este dispositivo.';
 
 export interface PreparedMap {
   image: Blob;
@@ -59,6 +63,55 @@ export function prepareToken(image: ImageBitmap, { x, y, side }: Cut): Promise<B
   return painted(image, { x, y, width: side, height: side }, size, size, 'image/png');
 }
 
+/** All of them one after the other, with how many bytes each one has. */
+export interface Pieces {
+  pieces: Blob;
+  sizes: number[];
+}
+
+/**
+ * The image of a map cut in squares, from left to right and from top to bottom. They are JPEG because the server has to
+ * paint over what somebody has not seen. It says which part is done, because a big one takes some seconds.
+ */
+export async function cutInPieces(
+  image: ImageBitmap,
+  done: (part: number) => void,
+): Promise<Pieces> {
+  const pieces: Blob[] = [];
+  const { width, height } = image;
+  const [columns, rows] = [Math.ceil(width / PIECE), Math.ceil(height / PIECE)];
+  for (let i = 0; i < columns * rows; i++) {
+    const [x, y] = [(i % columns) * PIECE, Math.floor(i / columns) * PIECE];
+    const canvas = canvasOf(Math.min(PIECE, width - x), Math.min(PIECE, height - y));
+    canvas.getContext('2d')?.drawImage(image, -x, -y);
+    const piece = await write(canvas, 'image/jpeg');
+    if (!piece) {
+      throw new NotAnImage(TOO_BIG);
+    }
+    pieces.push(piece);
+    done((i + 1) / (columns * rows));
+  }
+  return { pieces: new Blob(pieces), sizes: pieces.map(({ size }) => size) };
+}
+
+/** The same with one that is already in the server. */
+export async function cutImage(image: string, done: (part: number) => void): Promise<Pieces> {
+  const response = await fetch(address(image));
+  const bitmap = await readImage(await response.blob());
+  try {
+    return await cutInPieces(bitmap, done);
+  } finally {
+    bitmap.close();
+  }
+}
+
+function canvasOf(width: number, height: number): HTMLCanvasElement {
+  return Object.assign(document.createElement('canvas'), { width, height });
+}
+
+const write = (canvas: HTMLCanvasElement, type: string) =>
+  new Promise<Blob | null>((done) => canvas.toBlob(done, type, QUALITY));
+
 function fitted({ width, height }: { width: number; height: number }, most: number) {
   const scale = Math.min(1, most / Math.max(width, height));
   return {
@@ -75,22 +128,19 @@ async function painted(
   height: number,
   otherwise: 'image/jpeg' | 'image/png',
 ): Promise<Blob> {
-  const canvas = document.createElement('canvas');
-  Object.assign(canvas, { width, height });
+  const canvas = canvasOf(width, height);
   const pen = canvas.getContext('2d');
   if (!pen) {
-    throw new NotAnImage('Esta imagen es demasiado grande para este dispositivo.');
+    throw new NotAnImage(TOO_BIG);
   }
   pen.imageSmoothingQuality = 'high';
   pen.drawImage(image, from.x, from.y, from.width, from.height, 0, 0, width, height);
-  const write = (type: string) =>
-    new Promise<Blob | null>((done) => canvas.toBlob(done, type, QUALITY));
-  let blob = await write('image/webp');
+  let blob = await write(canvas, 'image/webp');
   if (blob?.type !== 'image/webp') {
-    blob = await write(otherwise);
+    blob = await write(canvas, otherwise);
   }
   if (!blob) {
-    throw new NotAnImage('Esta imagen es demasiado grande para este dispositivo.');
+    throw new NotAnImage(TOO_BIG);
   }
   return blob;
 }

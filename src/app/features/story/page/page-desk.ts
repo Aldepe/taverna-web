@@ -20,6 +20,7 @@ import {
   Weather,
 } from '../../../core/api/models';
 import { KINDS, statusName, statusesOf, WEATHERS } from '../../../core/story/kinds';
+import { Atlas } from '../../../core/atlas/atlas';
 import { CoverChange, Story } from '../../../core/story/story';
 import { rowOf, titleForThePlayers } from '../../../core/story/story-state';
 import { Icon } from '../../../shared/codex/icon';
@@ -38,6 +39,7 @@ import { EncounterDesk } from '../encounter/encounter-desk';
 import { FightingSheet } from '../encounter/fighting-sheet';
 import { FromTheTable } from '../from-the-table';
 import { Notice } from '../notice';
+import { PageTies } from '../../../shared/ties/page-ties';
 import { PageNotes } from '../notes/page-notes';
 import { EntryOfPage } from './entry-of-page';
 import { FaceChooser } from './face-chooser';
@@ -62,8 +64,8 @@ const ADDITIONS: readonly { kind: PieceKind; name: string }[] = [
   selector: 'app-page-desk',
   imports: [
     ...[NgTemplateOutlet, RouterLink, Confirmation, Dialog, Emblem, Icon, Line, Menu, ShowButton],
-    ...[FaceChooser, LinkPicker, PageNotes, PictureBox, PieceDesk, SessionBar, Sort, Tags],
-    ...[EncounterDesk, EntryOfPage, Evening, FightingSheet],
+    ...[FaceChooser, LinkPicker, PageNotes, PageTies, PictureBox, PieceDesk, SessionBar, Sort],
+    ...[EncounterDesk, EntryOfPage, Evening, FightingSheet, Tags],
   ],
   templateUrl: './page-desk.html',
   styleUrl: './page-desk.scss',
@@ -73,6 +75,9 @@ export class PageDesk {
   readonly answer = input<PageResponse>();
 
   protected readonly story = inject(Story);
+  private readonly atlas = inject(Atlas);
+  /** The maps of the world where this place is. */
+  protected readonly onMaps = computed(() => this.atlas.where(this.cover().id));
   protected readonly table = inject(FromTheTable);
   private readonly notice = inject(Notice);
   private readonly router = inject(Router);

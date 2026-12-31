@@ -1,4 +1,4 @@
-import { CreatureView, TokenView } from '../../core/api/models';
+import { CreatureView, Light, TokenView } from '../../core/api/models';
 import { newId } from '../../core/new-id';
 import { armsOf } from '../../shared/codex/arms';
 import { familyOf } from '../../shared/codex/pick';
@@ -24,6 +24,14 @@ export const SIZES: readonly { size: number; name: string }[] = [
   { size: 3, name: 'Enorme (3 × 3)' },
   { size: 4, name: 'Gargantuesca (4 × 4)' },
   { size: 6, name: 'Gargantuesca (6 × 6)' },
+];
+
+/** What somebody can carry to see in the dark, with how far it reaches. */
+export const LIGHTS: readonly { light: Light; name: string }[] = [
+  { light: 'CANDLE', name: 'Una vela (3 m)' },
+  { light: 'TORCH', name: 'Una antorcha o Luz (12 m)' },
+  { light: 'LAMP', name: 'Una lámpara (13,5 m)' },
+  { light: 'LANTERN', name: 'Un farol (18 m)' },
 ];
 
 /** "Trasgo" and "Trasgo 2" give "Trasgo 3", so that nobody has to number them. */

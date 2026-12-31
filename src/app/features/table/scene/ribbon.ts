@@ -6,7 +6,7 @@ import {
   SRGBColorSpace,
   type Vector4,
 } from 'three';
-import { type Mood } from './mood';
+import { type Mood } from '../../../shared/scene/mood';
 
 /** Its height, in squares of a map of the usual size and in pixels of its picture. */
 const HIGH = 1.18;

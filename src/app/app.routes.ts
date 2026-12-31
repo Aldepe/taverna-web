@@ -44,6 +44,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/table/table-page').then((m) => m.TablePage),
   },
   {
+    path: 'campanas/:id/mapa',
+    title: 'El mapa · Taverna',
+    canActivate: [signedIn],
+    loadComponent: () => import('./features/world/world-page').then((m) => m.WorldPage),
+  },
+  {
     // The index stays where it is, and only the page changes.
     path: 'campanas/:id',
     canActivate: [signedIn],
@@ -69,6 +75,11 @@ export const routes: Routes = [
         path: 'personaje/:hero',
         title: 'Un personaje · Taverna',
         loadComponent: () => import('./features/hero/hero-page').then((m) => m.HeroPage),
+      },
+      {
+        path: 'relaciones',
+        title: 'Relaciones · Taverna',
+        loadComponent: () => import('./features/story/ties/ties-page').then((m) => m.TiesPage),
       },
       {
         path: 'grupo',

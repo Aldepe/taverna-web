@@ -1,0 +1,81 @@
+@let it = spot();
+<div class="roll" [class.fresh]="!!it">
+  @if (it) {
+    <div class="paper" tabindex="-1" #paper>
+      <button type="button" class="shut" aria-label="Cerrar" (click)="world.open.set(undefined)">
+        <app-icon name="close" />
+      </button>
+      @if (it.cover.picture; as picture) {
+        <img
+          class="picture"
+          [src]="address(picture)"
+          alt=""
+          draggable="false"
+          [style.object-position]="it.cover.focus.x + '% ' + it.cover.focus.y + '%'"
+        />
+      }
+      <div class="words">
+        <p class="over">
+          {{ names[it.pin.mark] }}
+          @if (parent(); as parent) {
+            · {{ parent.title }}
+          }
+        </p>
+        <h2>{{ it.cover.title }}</h2>
+        @if (it.hidden) {
+          <p class="secret">{{ why() }}</p>
+        }
+        @if (text(); as text) {
+          <app-marked [text]="text" [way]="world.story.way" />
+        }
+        @for (group of groups(); track group.name) {
+          <h3>{{ group.name }}</h3>
+          <ul [class.faces]="group.faces">
+            @for (thing of group.things; track thing.id) {
+              <li>
+                <a [routerLink]="thing.way">
+                  @if (thing.cover; as cover) {
+                    <app-emblem [of]="cover" [drawn]="true" />
+                  } @else if (thing.character; as character) {
+                    <app-portrait [of]="character" />
+                  }
+                  <span>
+                    {{ thing.name }}
+                    @if (thing.words) {
+                      <small>{{ thing.words }}</small>
+                    }
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+      <div class="deeds">
+        @if (inner(); as inner) {
+          <button type="button" (click)="enter(inner.id)">
+            <app-icon name="enter" /> Entrar en su mapa
+          </button>
+        }
+        @if (world.dm() && !isHere()) {
+          <button type="button" (click)="lead()">
+            <app-icon name="route" />
+            {{ world.map()?.banner ? 'Llevar al grupo' : 'El grupo está aquí' }}
+            @if (journey(); as journey) {
+              · {{ journey.time }}
+            }
+          </button>
+        }
+        @if (isHere()) {
+          <p class="here"><app-icon name="check" /> Aquí está el grupo</p>
+        }
+        @if (world.dm() && it.cover.backstage?.map; as battle) {
+          <button type="button" (click)="play(battle)">
+            <app-icon name="maps" /> Su mapa a la mesa
+          </button>
+        }
+        <a class="button" [routerLink]="world.story.way(it.id)">Abrir su página</a>
+      </div>
+    </div>
+  }
+</div>

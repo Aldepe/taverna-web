@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   AccountProblem,
+  AtlasProblem,
   CampaignProblem,
   CatalogueProblem,
   DiceProblem,
@@ -13,6 +14,7 @@ import {
 
 export type Reason =
   | AccountProblem
+  | AtlasProblem
   | CampaignProblem
   | CatalogueProblem
   | DiceProblem
@@ -75,6 +77,14 @@ export const WORDS: Record<Reason, string> = {
   TOKEN_OWNER_NOT_FOUND: 'Esta persona ya no está en la campaña.',
   NOT_YOUR_TOKEN: 'Esta ficha la lleva otra persona.',
   TOKEN_IN_ANOTHER_HAND: 'Otra persona tiene esta ficha en la mano.',
+  NO_WAY_THERE: 'Por ahí no hay paso, o todavía no lo habéis visto.',
+  NO_FOG: 'Este mapa no tiene niebla.',
+  NOT_IN_PIECES: 'Hay que preparar la imagen del mapa antes de cubrirlo.',
+  PIECES_NOT_VALID: 'La imagen del mapa no se ha podido preparar. Vuelve a intentarlo.',
+  NOTHING_TO_SEE: 'Ahí no hay nada que ver, o todavía no.',
+  AREA_NOT_VALID: 'Eso no es una parte de este mapa.',
+  WALL_NOT_VALID: 'Una pared va de un sitio a otro.',
+  WALL_NOT_FOUND: 'Esa pared ya no está.',
   TOKEN_CHANGED: 'Alguien ha sido más rápido con esta ficha.',
   CREATURE_ALREADY_HERE: 'Ya hay una ficha suya en este mapa.',
   NUMBERS_NOT_VALID: 'La clase de armadura va de 0 a 99, y la iniciativa de −50 a 50.',
@@ -143,6 +153,30 @@ export const WORDS: Record<Reason, string> = {
   ALREADY_IN_USE: 'Ya hay algo con ese nombre.',
   BEAST_NOT_FOUND: 'Ese animal no está en los libros.',
   REQUEST_NOT_FOUND: 'Tu DM ya no espera esa tirada.',
+  TIE_NOT_FOUND: 'Esta relación ya no está.',
+  TIE_NOT_VALID: 'Una relación une dos cosas distintas y se dice en menos de 60 letras.',
+  TIE_END_NOT_FOUND: 'Ese personaje ya no está en la campaña.',
+  TIE_CHANGED: 'Alguien ha cambiado esta relación mientras tanto. Vuelve a abrirla.',
+  NOT_YOUR_TIE: 'Solo puedes escribir las relaciones de tu personaje.',
+  TOO_MANY_TIES: 'No caben más relaciones. Borra antes alguna.',
+  WORLD_MAP_NOT_FOUND: 'Este mapa ya no está, o tu DM ha dejado de enseñarlo.',
+  WORLD_MAP_NAME_NOT_VALID: 'El nombre del mapa está vacío o es demasiado largo.',
+  WORLD_MAP_CHANGED: 'Alguien ha cambiado este mapa mientras tanto. Vuelve a abrirlo.',
+  TOO_MANY_WORLD_MAPS: 'La campaña ya tiene 50 mapas. Borra antes alguno.',
+  KILOMETRES_NOT_VALID: 'De lado a lado puede haber hasta 100 000 kilómetros.',
+  SPOT_NOT_VALID: 'Eso no es un sitio del mapa.',
+  PIN_NOT_VALID: 'Un lugar no puede dibujarse así.',
+  PIN_NOT_FOUND: 'Ese lugar ya no está en este mapa.',
+  TOO_MANY_PINS: 'En este mapa no caben más lugares.',
+  ROUTE_NOT_VALID: 'Una ruta va de un lugar a otro distinto.',
+  ROUTE_NOT_FOUND: 'Esa ruta ya no está.',
+  TOO_MANY_ROUTES: 'En este mapa no caben más rutas.',
+  WAY_NOT_VALID: 'Desde donde está el grupo no se llega por ahí.',
+  REACH_NOT_VALID: 'El grupo no puede ver tan lejos.',
+  LANDS_NOT_VALID: 'Eso no es una parte de este mapa.',
+  NOTHING_COVERS_IT: 'Este mapa no está cubierto.',
+  WORLD_MAP_NOT_IN_PIECES: 'Falta preparar la imagen antes de cubrir el mapa.',
+  LAND_NOT_KNOWN: 'Todavía no habéis visto esa parte del mapa.',
 };
 
 /** Why a rule of the server refused something, if that is what happened. */

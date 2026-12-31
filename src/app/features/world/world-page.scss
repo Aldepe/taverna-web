@@ -1,0 +1,246 @@
+// The map takes up the whole window, and everything else is over it.
+:host {
+  --top: 0rem;
+  --right: 0rem;
+  --bottom: 0rem;
+  --left: 0rem;
+
+  position: fixed;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #3a2817;
+}
+
+:host(.tilted) {
+  background: #1a110b;
+}
+
+// When a place is open, it is seen in what its sheet leaves free.
+:host(.open) {
+  --right: 27rem;
+}
+
+@media (max-width: 54rem) {
+  :host(.open) {
+    --right: 0rem;
+    --bottom: 52dvh;
+  }
+}
+
+header {
+  position: absolute;
+  z-index: 4;
+  top: 1.1rem;
+  left: 1.2rem;
+  display: flex;
+  align-items: stretch;
+  gap: 0.9rem;
+  max-width: calc(100vw - 2rem);
+}
+
+.home {
+  gap: 0.5rem;
+  min-height: 2.9rem;
+  padding: 0 1rem 0 0.7rem;
+  background: linear-gradient(#24499f, #173282);
+  app-icon {
+    width: 1.3rem;
+  }
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0 1.3rem 0.15rem;
+  border: 3px solid var(--gold);
+  outline: 1.5px solid var(--outline);
+  background: var(--page);
+  box-shadow: 0 4px 12px #0005;
+
+  h1 {
+    overflow: hidden;
+    font-size: 1.75rem;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  i {
+    flex: none;
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 34%, #e0584a, #8d1711 62%);
+  }
+}
+
+.up {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: var(--blue);
+  background: none;
+  font-size: 1.25rem;
+  text-shadow: none;
+
+  &::after {
+    display: none;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--red);
+  }
+}
+
+app-menu {
+  align-self: center;
+  margin-left: -0.5rem;
+  border-radius: 50%;
+  background: var(--page);
+}
+
+.empty {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  gap: 0.9rem;
+  width: min(29rem, 90%);
+  padding: 1.6rem 1.8rem 1.8rem;
+  border: 3px solid var(--gold);
+  outline: 1.5px solid var(--outline);
+  color: var(--ink);
+  background: var(--page);
+  font-size: 1.25rem;
+  transform: translate(-50%, -50%);
+
+  h2 {
+    font-size: 1.6rem;
+  }
+}
+
+.waiting {
+  width: auto;
+  text-align: center;
+}
+
+.hint {
+  position: absolute;
+  z-index: 2;
+  bottom: 5.6rem;
+  left: 50%;
+  width: max-content;
+  max-width: 90%;
+  padding: 0.5rem 1.1rem 0.6rem;
+  color: #fff8e2;
+  background: #1f1a14e0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  transform: translateX(-50%);
+}
+
+.rail {
+  position: absolute;
+  z-index: 2;
+  bottom: 1rem;
+  left: 1.2rem;
+  display: flex;
+  align-items: stretch;
+  border: 3px solid var(--gold);
+  border-radius: 4px;
+  outline: 1.5px solid var(--outline);
+  background: linear-gradient(#24499ff2, #132c78f2);
+  box-shadow: 0 4px 12px #0006;
+  animation: arrive 0.5s 0.15s backwards;
+
+  div {
+    display: flex;
+  }
+
+  button {
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    color: #f6dc9a;
+    background: none;
+
+    &::after {
+      display: none;
+    }
+
+    &:hover {
+      color: #fff8e2;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #ffe9a8;
+      outline-offset: -3px;
+    }
+  }
+
+  app-icon {
+    width: 1.45rem;
+  }
+
+  .look {
+    gap: 0.4rem;
+    width: auto;
+    padding: 0 0.8rem;
+    border-inline: 1.5px solid #e8bb4c88;
+    border-radius: 0;
+    font-size: 1rem;
+  }
+}
+
+app-dice-overlay {
+  z-index: 10;
+  inset: 0;
+}
+
+@media (max-width: 54rem) {
+  header {
+    top: 0.6rem;
+    left: 0.5rem;
+    gap: 0.5rem;
+  }
+
+  .home .name,
+  .up {
+    display: none;
+  }
+
+  .title h1 {
+    font-size: 1.35rem;
+  }
+
+  .rail {
+    bottom: 0.7rem;
+    left: 0.5rem;
+  }
+
+  // The tools of the DM are under it.
+  :host(.dm) .rail {
+    bottom: 5rem;
+
+    div {
+      display: none;
+    }
+  }
+
+  :host(.open) .rail,
+  :host(.open) app-world-tools {
+    display: none;
+  }
+}

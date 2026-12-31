@@ -37,9 +37,13 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
       withViewTransitions({ skipInitialTransition: true, onViewTransitionCreated: turnThePage }),
       // When the server cannot even say who is signed in, the page about the server explains why.
-      withNavigationErrorHandler(
-        () => new RedirectCommand(inject(Router).parseUrl('/estado'), { skipLocationChange: true }),
-      ),
+      withNavigationErrorHandler(({ error }) => {
+        // If it is anything else, somebody will want to know what it was.
+        console.error(error);
+        return new RedirectCommand(inject(Router).parseUrl('/estado'), {
+          skipLocationChange: true,
+        });
+      }),
     ),
     provideHttpClient(withInterceptors([sessionEnded, notForever])),
     // The paths already start with a slash. With the default they would become //api, which is another host.

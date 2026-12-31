@@ -1,10 +1,22 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Colour, DrawingKind, GridView, Thickness } from '../../core/api/models';
+import { Area } from '../../shared/geometry/area';
 import { Table } from './table';
 
-export type Tool = 'move' | 'draw' | 'erase' | 'measure' | 'point';
+export type Tool = 'move' | 'draw' | 'erase' | 'measure' | 'point' | 'fog' | 'wall';
+/** With what the DM opens the fog: rubbing it, or marking a part of the map. */
+export type FogShape = 'BRUSH' | 'BOX' | 'OUTLINE';
+/** What the DM does with the walls. A room is four of them at once. */
+export type WallWork = 'WALL' | 'ROOM' | 'DOOR' | 'DEMOLISH';
 /** What is open next to the tools. Only one at a time, because they share the place. */
-export type Panel = 'ink' | 'eraser' | 'bag' | 'maps' | 'grid' | 'combat' | 'several';
+export type Panel = 'ink' | 'eraser' | 'fog' | 'bag' | 'maps' | 'grid' | 'combat' | 'several';
+
+const PANEL_OF: Partial<Record<Tool, Panel>> = {
+  draw: 'ink',
+  erase: 'eraser',
+  fog: 'fog',
+  wall: 'fog',
+};
 
 const TILTED = 'table-tilted';
 const QUIET = 'table-quiet';
@@ -38,6 +50,17 @@ export class Tools {
   /** Only the DM can draw something that the others do not see. */
   readonly secret = signal(false);
 
+  readonly fogShape = signal<FogShape>('BRUSH');
+  /** Opening it, or covering it again. */
+  readonly fogOpens = signal(true);
+  /** How far the brush reaches, in squares. */
+  readonly fogReach = signal(1.5);
+  /** The only player who sees what is opened. Without anybody, all of them. */
+  readonly fogFor = signal<string | undefined>(undefined);
+  /** What is being opened or covered now. It is only sent when the finger is lifted. */
+  readonly fogStroke = signal<Area | undefined>(undefined);
+  readonly wallWork = signal<WallWork>('WALL');
+
   /** The grid while the DM adjusts it. Nobody else sees it until it is saved. */
   readonly trial = signal<GridView | undefined>(undefined);
   /** The next finger marks on the map where its squares are. */
@@ -67,7 +90,7 @@ export class Tools {
       return;
     }
     this.wanted.set(tool);
-    this.opened.set(tool === 'draw' ? 'ink' : tool === 'erase' ? 'eraser' : undefined);
+    this.opened.set(PANEL_OF[tool]);
     if (tool !== 'move') {
       this.picked.set(undefined);
     }

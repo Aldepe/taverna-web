@@ -1,0 +1,174 @@
+:host {
+  position: absolute;
+  inset: 0;
+}
+
+// Only to know what is free for the map. The scene asks where it is.
+.around {
+  position: absolute;
+  inset: var(--top) var(--right) var(--bottom) var(--left);
+  visibility: hidden;
+}
+
+.surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+
+  &.over {
+    cursor: pointer;
+  }
+
+  &.dragging {
+    cursor: grabbing;
+  }
+
+  &.aiming {
+    cursor: crosshair;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  ::ng-deep canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 9rem 1.6rem #2a190b99;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+
+:host(.tilted) .vignette {
+  opacity: 0.5;
+}
+
+.place {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: max-content;
+  max-width: 11rem;
+  min-height: 0;
+  overflow: visible;
+  padding: 0 0.4rem 0.1rem;
+  border: 0;
+  border-radius: 0.6rem;
+  outline: 0;
+  color: #2b1c12;
+  background: none;
+  font: 750 1.05rem/1.05 var(--title-font);
+  text-align: center;
+  text-shadow:
+    0 0 3px #fff2cf,
+    0 0 3px #fff2cf,
+    0 0 5px #fff2cf,
+    0 0 8px #fff2cf;
+  pointer-events: none;
+  transition:
+    opacity 0.25s,
+    background 0.4s,
+    color 0.3s;
+
+  &::after {
+    display: none;
+  }
+
+  // There are too many together, and the others are bigger.
+  &.quiet:not(.on, :focus-visible) {
+    opacity: 0;
+  }
+
+  &.size-3 {
+    font-size: 1.35rem;
+  }
+
+  &.size-1 {
+    font-size: 0.95rem;
+  }
+
+  &.on {
+    color: #a01f18;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--red);
+    outline-offset: 2px;
+  }
+
+  // Its name is painted on the map.
+  &.region span {
+    visibility: hidden;
+  }
+
+  &.hidden:not(.region) span::after {
+    content: '';
+    position: absolute;
+    top: 0.15rem;
+    right: -0.7rem;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 34%, #e0584a, #8d1711 62%);
+    box-shadow: 0 1px 2px #0008;
+  }
+}
+
+:host(.tilted) .place:not(.region) {
+  background: #fbeecbe6;
+  box-shadow: 0 1px 3px #0006;
+  text-shadow: none;
+
+  &.on {
+    color: #fff8e2;
+    background: #a01f18;
+  }
+}
+
+.tip {
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto auto 0;
+  padding: 0.1rem 0.7rem 0.2rem;
+  border-radius: 3px;
+  color: #fff8e2;
+  background: #1f1a14e8;
+  font-weight: 600;
+  line-height: 1.2;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 0.9rem));
+
+  small {
+    display: block;
+    color: #f0cf7a;
+    font-size: 0.95em;
+  }
+}
+
+.empty {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  width: min(26rem, 84%);
+  padding: 1.2rem;
+  color: var(--ink);
+  background: var(--page);
+  font-size: 1.25rem;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}

@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal, viewChild } from '@angular
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
+import { Atlas } from '../../core/atlas/atlas';
 import { Header } from '../../core/layout/header';
 import { Catalogue } from '../../core/catalogue/catalogue';
 import { Following } from '../../core/dice/following';
@@ -14,6 +15,8 @@ import { Live } from '../../core/live/live';
 import { explain } from '../../core/problems/problems';
 import { CampaignInfo } from '../../core/story/campaign-info';
 import { Story } from '../../core/story/story';
+import { Things } from '../../core/story/things';
+import { Ties } from '../../core/story/ties';
 import { RollView } from '../../core/api/models';
 import { Icon } from '../../shared/codex/icon';
 import { Asked } from '../../shared/dice/asked';
@@ -38,7 +41,7 @@ import { SearchDialog } from './search-dialog';
   templateUrl: './story-shell.html',
   styleUrl: './story-shell.scss',
   providers: [
-    ...[Live, Story, Catalogue, Encounters],
+    ...[Live, Story, Atlas, Ties, Things, Catalogue, Encounters],
     ...[Characters, Heroes, Rolls, Rolling, Following],
     ...[Notes, Notice, CampaignInfo, FromTheTable, Trying],
     {
@@ -70,6 +73,8 @@ export class StoryShell {
   protected readonly scene = computed(() => this.story.known().get(this.story.stage().scene ?? ''));
 
   constructor() {
+    // It has to be listening before going in, although nobody looks at the relations until later.
+    inject(Ties);
     const router = inject(Router);
     const address = toSignal(inject(ActivatedRoute).params.pipe(map(({ id }) => id as string)));
     this.live.enter(this.story.campaign);

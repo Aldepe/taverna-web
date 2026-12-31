@@ -11,6 +11,27 @@
 
   <app-mine />
 
+  <ul class="sections first">
+    @if (story.dm() || atlas.maps().length) {
+      <li>
+        <a [routerLink]="[...home, 'mapa']">
+          <app-icon name="world" style="background: #2a663b" />
+          <span>El mapa</span>
+        </a>
+      </li>
+    }
+    <li>
+      <a
+        [routerLink]="[...home, 'relaciones']"
+        routerLinkActive="open"
+        ariaCurrentWhenActive="page"
+      >
+        <app-icon name="ties" style="background: #a01f18" />
+        <span>Relaciones</span>
+      </a>
+    </li>
+  </ul>
+
   @let branches = tree();
   @if (story.dm() || branches.acts.length || branches.chapters.length || branches.scenes.length) {
     <section aria-labelledby="story-title" (appSort)="move($event)">

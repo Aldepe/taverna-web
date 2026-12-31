@@ -123,9 +123,9 @@
       @if (it.kind === 'PERSON') {
         <app-fighting-sheet [cover]="it" />
       }
-      @if (it.kind === 'SCENE' || it.kind === 'ENCOUNTER') {
+      @if (it.kind === 'SCENE' || it.kind === 'ENCOUNTER' || it.kind === 'PLACE') {
         <div class="field">
-          <label for="map">Mapa</label>
+          <label for="map">{{ it.kind === 'PLACE' ? 'Mapa de batalla' : 'Mapa' }}</label>
           @if (map(); as map) {
             <img [src]="small(map.image)" alt="" />
           }
@@ -161,6 +161,14 @@
             (change)="edit({ heldOn: day.value || undefined })"
           />
         </div>
+      }
+      @for (each of onMaps(); track each.id) {
+        <a
+          class="onto"
+          [routerLink]="['/campanas', story.campaign, 'mapa']"
+          [queryParams]="{ mapa: each.id, lugar: it.id }"
+          >Verlo en «{{ each.name }}»</a
+        >
       }
       @if (homes().length) {
         <div class="field">
@@ -257,6 +265,8 @@
 
   @if (it.kind === 'SESSION') {
     <app-evening [session]="it.id" />
+  } @else {
+    <app-page-ties [of]="it.id" />
   }
   <app-page-notes [page]="it.id" />
 </article>

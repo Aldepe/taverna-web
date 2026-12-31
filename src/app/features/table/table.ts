@@ -10,12 +10,15 @@ import {
   TableCommand,
   TableResponse,
   TokenView,
+  WallView,
 } from '../../core/api/models';
 import { isAboutTheTable, Live, LiveMessage, MapMessage } from '../../core/live/live';
 import { ConnectionLost, explain, isACut, reasonOf } from '../../core/problems/problems';
 import { Session } from '../../core/session/session';
+import { Area } from '../../shared/geometry/area';
 import { Place } from '../../shared/geometry/grid';
-import { after, NOTHING, opened, TableState, withOne, without } from './table-state';
+import { closed, Fog, openFor, opened as uncovered, readFog } from './fog';
+import { after, NOTHING, opened, OpenMap, TableState, withOne, without } from './table-state';
 
 /** What somebody has done and the server has not answered yet. The screen already shows it. */
 export interface Step {
@@ -25,6 +28,8 @@ export interface Step {
   to?: typeof COMBAT;
   tokens?: (tokens: ReadonlyMap<string, TokenView>) => ReadonlyMap<string, TokenView>;
   drawings?: (drawings: ReadonlyMap<string, DrawingView>) => ReadonlyMap<string, DrawingView>;
+  fog?: (fog: Fog) => Fog;
+  walls?: (walls: ReadonlyMap<string, WallView>) => ReadonlyMap<string, WallView>;
 }
 
 const COMBAT = '/combat';
@@ -98,6 +103,20 @@ export class Table implements OnDestroy {
       (drawings, step) => step.drawings?.(drawings) ?? drawings,
       this.said().drawings,
     ),
+  );
+  /** Reading it takes a moment, so it is only done when it is another one. */
+  private readonly fogSaid = computed(() => {
+    const [map, fog] = [this.fogMap(), this.said().fog];
+    return map && fog ? readFog(map, fog) : undefined;
+  });
+  private readonly fogMap = computed(() => this.said().map, { equal: isAsBig });
+  /** What covers the map, if anything does. */
+  readonly fog = computed(() =>
+    this.steps().reduce((fog, step) => fog && (step.fog?.(fog) ?? fog), this.fogSaid()),
+  );
+  /** Only the DM knows where they are. */
+  readonly walls = computed(() =>
+    this.steps().reduce((walls, step) => step.walls?.(walls) ?? walls, this.said().walls),
   );
   /** What this person has in the hand, and what the others have in theirs. */
   readonly mine = this.inHand.asReadonly();
@@ -214,7 +233,12 @@ export class Table implements OnDestroy {
     const hand = this.openHand();
     const token = hand && this.said().tokens.get(hand.token);
     if (token && (token.x !== place.x || token.y !== place.y)) {
-      this.move(token.id, place);
+      void this.move(token.id, place).then((done) => {
+        if (!done && !this.inHand()) {
+          // It cannot be there, and the others still see it in the hand.
+          this.live.tell(this.address(), { type: 'LET_GO_TOKEN', token: token.id });
+        }
+      });
     } else if (hand) {
       this.live.tell(this.address(), { type: 'LET_GO_TOKEN', token: hand.token });
     }
@@ -228,13 +252,15 @@ export class Table implements OnDestroy {
     }
   }
 
-  move(id: string, to: Place): void {
+  /** Whether it could be. */
+  move(id: string, to: Place): Promise<boolean> {
     const from = this.tokens().get(id);
-    if (from) {
-      const back = { x: from.x, y: from.y };
-      const go = (place: Place) => () => this.moveTo(id, place);
-      void this.deed(go(to), go(back));
+    if (!from) {
+      return Promise.resolve(false);
     }
+    const back = { x: from.x, y: from.y };
+    const go = (place: Place) => () => this.moveTo(id, place);
+    return this.deed(go(to), go(back));
   }
 
   turn(id: string, degrees: number): void {
@@ -286,6 +312,80 @@ export class Table implements OnDestroy {
     return this.orSay(this.ask({ type: 'ERASE_EVERYTHING' }));
   }
 
+  // The fog
+
+  /** What was already open stays so, also if this is undone. */
+  uncover(area: Area, only?: string): void {
+    const fog = this.fog();
+    const isNew = fog && area.without(openFor(fog, only));
+    if (isNew && !isNew.isEmpty) {
+      void this.deed(
+        () => this.paintFog('UNCOVER', isNew, only),
+        () => this.paintFog('COVER', isNew, only),
+      );
+    }
+  }
+
+  coverAgain(area: Area, only?: string): void {
+    const fog = this.fog();
+    if (fog) {
+      const back = area.and(openFor(fog, only));
+      void this.deed(
+        () => this.paintFog('COVER', area, only),
+        () => this.paintFog('UNCOVER', back, only),
+      );
+    }
+  }
+
+  private paintFog(type: 'UNCOVER' | 'COVER', area: Area, only?: string): Promise<boolean> {
+    return this.do({
+      command: () => ({ type, area: area.toText(), only }),
+      fog: (fog) => (type === 'UNCOVER' ? uncovered : closed)(fog, area, only),
+    });
+  }
+
+  build(walls: readonly WallView[]): void {
+    const ids = walls.map(({ id }) => id);
+    void this.deed(
+      () => this.putWalls(walls),
+      () => this.takeWalls(ids),
+    );
+  }
+
+  demolish(id: string): void {
+    const wall = this.walls().get(id);
+    if (wall) {
+      void this.deed(
+        () => this.takeWalls([id]),
+        () => this.putWalls([wall]),
+      );
+    }
+  }
+
+  openDoor(door: string, open: boolean): void {
+    void this.do({
+      command: () => ({ type: 'OPEN_DOOR', door, open }),
+      walls: (walls) => {
+        const wall = walls.get(door);
+        return wall ? withOne(walls, { ...wall, open }) : walls;
+      },
+    });
+  }
+
+  private putWalls(walls: readonly WallView[]): Promise<boolean> {
+    return this.do({
+      command: () => ({ type: 'BUILD', walls: [...walls] }),
+      walls: (all) => new Map([...all, ...walls.map((wall) => [wall.id, wall] as const)]),
+    });
+  }
+
+  private takeWalls(walls: readonly string[]): Promise<boolean> {
+    return this.do({
+      command: () => ({ type: 'DEMOLISH', walls: [...walls] }),
+      walls: (all) => without(all, walls),
+    });
+  }
+
   point({ x, y }: Place): void {
     this.live.tell(this.address(), { type: 'POINT', x, y });
   }
@@ -315,11 +415,13 @@ export class Table implements OnDestroy {
   }
 
   /** Something that can be undone later, with what does it and what undoes it. Each one says whether it could be. */
-  async deed(redo: Deed['redo'], undo: Deed['undo']): Promise<void> {
-    if (await redo()) {
+  async deed(redo: Deed['redo'], undo: Deed['undo']): Promise<boolean> {
+    const isDone = await redo();
+    if (isDone) {
       this.done.update((deeds) => [...deeds.slice(1 - DEEDS), { redo, undo }]);
       this.undone.set([]);
     }
+    return isDone;
   }
 
   // Each thing with its command
@@ -526,7 +628,7 @@ export class Table implements OnDestroy {
   }
 
   /** Asks for the whole map. What is heard meanwhile is added at the end, if it was not already in it. */
-  private async load(): Promise<void> {
+  async load(): Promise<void> {
     const load = ++this.loads;
     const heard: MapMessage[] = (this.heard = this.heard ?? []);
     const { campaign } = this;
@@ -583,6 +685,9 @@ export class Table implements OnDestroy {
     }
   }
 }
+
+const isAsBig = (one?: OpenMap, other?: OpenMap) =>
+  one?.id === other?.id && one?.width === other?.width && one?.height === other?.height;
 
 /** Whether a token would be left just as it was. */
 function isTheSame(one: unknown, other: unknown): boolean {

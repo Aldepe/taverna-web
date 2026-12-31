@@ -1,0 +1,211 @@
+// It hangs from its rod, and unrolls once the map has got there.
+:host {
+  position: absolute;
+  z-index: 3;
+  top: 2.6rem;
+  right: 2rem;
+  width: 23rem;
+  filter: drop-shadow(0 14px 22px #0008);
+}
+
+.roll.fresh {
+  position: relative;
+  animation: unroll 0.75s 0.4s both cubic-bezier(0.3, 0.9, 0.3, 1);
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    right: -0.75rem;
+    left: -0.75rem;
+    height: 1.25rem;
+    border: 2px solid var(--outline);
+    border-radius: 10px;
+    background: linear-gradient(#fff2cc, #d9b876 45%, #8f6a34);
+  }
+
+  &::before {
+    top: -0.65rem;
+  }
+
+  &::after {
+    bottom: -0.65rem;
+    animation: down 0.75s 0.4s both cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+}
+
+@keyframes unroll {
+  from {
+    clip-path: inset(-12px -20px calc(100% - 12px) -20px);
+  }
+
+  to {
+    clip-path: inset(-12px -20px -12px -20px);
+  }
+}
+
+@keyframes down {
+  from {
+    transform: translateY(-32rem);
+  }
+}
+
+.paper {
+  position: relative;
+  max-height: calc(100dvh - 9rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-inline: 3px solid var(--outline);
+  outline: 0;
+  color: var(--ink);
+  background: var(--page);
+  font-size: 1.15rem;
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2.35;
+  border-bottom: 4px solid var(--gold);
+  object-fit: cover;
+}
+
+.shut {
+  position: absolute;
+  z-index: 2;
+  top: 1rem;
+  right: 0.7rem;
+  width: 2.3rem;
+  min-height: 2.3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  outline: 0;
+  color: #fff8e2;
+  background: #1f1a14b0;
+
+  &::after {
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--red);
+  }
+
+  app-icon {
+    width: 1.1rem;
+  }
+}
+
+.words {
+  padding: 1.1rem 1.4rem 0.3rem;
+}
+
+.over,
+small {
+  color: var(--soft);
+  font-weight: 600;
+}
+
+h2 {
+  padding-right: 2.2rem;
+  font-size: 1.9rem;
+}
+
+.secret {
+  margin: 0.2rem 0 0.4rem;
+  color: var(--red);
+  font-weight: 700;
+}
+
+h3 {
+  margin: 0.9rem 0 0.35rem;
+  color: var(--soft);
+  font-size: 1.1rem;
+}
+
+ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+}
+
+li a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--blue);
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+small {
+  display: block;
+  font-size: 0.92em;
+}
+
+app-emblem,
+app-portrait {
+  flex: none;
+  width: 1.75rem;
+}
+
+.faces app-emblem,
+.faces app-portrait {
+  width: 2.6rem;
+}
+
+.deeds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 1rem 1.4rem 1.6rem;
+
+  button,
+  .button {
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    // There is no room for the stars.
+    background: linear-gradient(#24499f, #173282);
+    font-size: 1.05rem;
+  }
+
+  app-icon {
+    width: 1.25rem;
+  }
+}
+
+.here {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  color: var(--green);
+  font-weight: 700;
+}
+
+@media (max-width: 54rem) {
+  :host {
+    inset: auto 0.9rem 1.2rem;
+    width: auto;
+  }
+
+  .paper {
+    max-height: 48dvh;
+  }
+}

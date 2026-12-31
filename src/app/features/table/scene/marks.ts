@@ -10,8 +10,8 @@ import {
   ShaderMaterial,
   type Vector2,
 } from 'three';
-import { clamp, ease, Span } from './motion';
-import { ring } from './shapes';
+import { clamp, ease, Span } from '../../../shared/scene/motion';
+import { ring } from '../../../shared/scene/shapes';
 
 interface Mark {
   mesh: Mesh<BufferGeometry, Material>;

@@ -2,7 +2,7 @@ import { DrawingKind, DrawingView, GridView, TokenView } from '../../../core/api
 import { newId } from '../../../core/new-id';
 import { isOver, simplified, toNumbers } from '../geometry/drawing';
 import { distance, gridFromMark, Place, snap } from '../../../shared/geometry/grid';
-import { Action } from './gestures';
+import { Action } from '../../../shared/scene/gestures';
 import { Stage } from '../scene/stage';
 import { Table } from '../table';
 import { Tools } from '../tools';
