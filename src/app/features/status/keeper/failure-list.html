@@ -1,0 +1,72 @@
+<h2>Lo que ha fallado</h2>
+@for (failure of shown(); track failure.code) {
+  <div class="failure" [class.old]="failure.seen">
+    <app-wax sign="bad" [broken]="failure.seen" />
+    <div>
+      <strong>{{ whatFailed(failure) }}</strong>
+      <small>
+        {{ failure.lastAt | date: "d 'de' MMMM, H:mm" }}{{ failure.who ? '. A ' + failure.who : ''
+        }}{{ failure.times > 1 ? '. Van ' + failure.times + ' veces' : '' }}. Código
+        <b>{{ failure.code }}</b>
+      </small>
+      <button
+        type="button"
+        class="quiet"
+        [attr.aria-label]="'Ver los detalles de ' + failure.code"
+        (click)="chosen.set(failure); isCopied.set(false); details.open()"
+      >
+        Ver los detalles
+      </button>
+    </div>
+  </div>
+} @empty {
+  <p>Nada en el último mes.</p>
+}
+<div class="actions">
+  @if (failures().length > shown().length) {
+    <button type="button" class="quiet" (click)="all.set(true)">
+      Ver los {{ failures().length }}
+    </button>
+  }
+  @if (isNew()) {
+    <button type="button" class="quiet" (click)="seen.emit()">Ya están vistos</button>
+  }
+</div>
+@if (falls()[0]; as fall) {
+  <p class="fall">
+    Se cerró sola el {{ fall.at | date: "d 'de' MMMM 'a las' H:mm" }} y volvió a las
+    {{ fall.backAt | date: 'H:mm' }}.
+    @if (falls().length > 1) {
+      Van {{ falls().length }} veces este mes.
+    }
+  </p>
+}
+
+<app-dialog #details [title]="chosen() ? 'Código ' + chosen()!.code : ''">
+  <ng-template>
+    @if (chosen(); as it) {
+      <dl>
+        <dt>Qué</dt>
+        <dd>{{ whatFailed(it) }}</dd>
+        <dt>Dónde</dt>
+        <dd>
+          {{ it.side === 'SERVER' ? 'En el servidor' : browserName(it.browser) }}
+        </dd>
+        <dt>Desde</dt>
+        <dd>{{ it.firstAt | date: "d 'de' MMMM, H:mm" }}</dd>
+      </dl>
+      <p>Esto le sirve a quien lo vaya a arreglar:</p>
+      <pre tabindex="0" lang="en"
+        >{{ it.doing }}
+{{ it.message }}
+
+{{ it.trace }}</pre>
+      <div class="actions">
+        <button type="button" (click)="copy(it)">
+          {{ isCopied() ? 'Copiado' : 'Copiarlo todo' }}
+        </button>
+        <button type="button" class="quiet" (click)="details.close()">Cerrar</button>
+      </div>
+    }
+  </ng-template>
+</app-dialog>

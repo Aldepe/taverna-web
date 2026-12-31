@@ -1,0 +1,90 @@
+<h2>Las copias</h2>
+@let all = copies();
+@if (!all.possible) {
+  <p>
+    Esta Taverna no se ha abierto con <code>start.bat</code>, así que no puede hacer copias sola.
+  </p>
+} @else {
+  <ol>
+    @for (day of days(); track day.day.getTime()) {
+      <li [class]="day.kind" [class.today]="$last" [style.--order]="$index">
+        @if (day.kind === 'both' || day.kind === 'one') {
+          <app-wax [sign]="day.kind === 'both' ? 'good' : 'half'" />
+        } @else {
+          <svg viewBox="-4 -4 108 108" aria-hidden="true"><circle cx="50" cy="50" r="42" /></svg>
+        }
+        <span aria-hidden="true">{{ day.day | date: 'd' }}</span>
+        <span class="spoken">{{ day.day | date: "d 'de' MMMM" }}, {{ day.words }}</span>
+      </li>
+    }
+  </ol>
+  @if (all.busy) {
+    <p class="busy" role="status">Haciendo una copia y comprobando que se puede leer…</p>
+  } @else if (last(); as copy) {
+    <p>
+      La última, <strong>el {{ copy.madeAt | date: "d 'de' MMMM 'a las' H:mm" }}</strong
+      >{{ copy.away ? ', aquí y ' + other() : ', en este PC' }}. La siguiente se hará sola cuando
+      acabe una partida, o cuando pase un día con algo nuevo.
+    </p>
+  } @else {
+    <p>Todavía no hay ninguna. Se hará sola dentro de un momento.</p>
+  }
+  @if (all.setback; as setback) {
+    <div class="setback" role="alert">
+      <p>
+        <strong>
+          @if (setback.kind === 'NOT_MADE') {
+            La última copia no se ha podido hacer.
+          } @else {
+            La última copia está aquí, pero no se ha podido llevar a su otro sitio.
+          }
+        </strong>
+        Se intentará otra vez dentro de una hora.
+      </p>
+      <p class="why" lang="en">{{ setback.why }}</p>
+    </div>
+  }
+  <div class="actions">
+    <button type="button" [disabled]="all.busy" (click)="asked.emit()">
+      Hacer una copia ahora
+    </button>
+    <p class="legend">
+      @if (all.otherPlace) {
+        <span><i class="both"></i>Aquí y {{ other() }}</span>
+        <span><i class="one"></i>Solo aquí</span>
+      } @else {
+        <span><i class="both"></i>Con copia</span>
+      }
+      <span><i class="none"></i>Sin copia</span>
+    </p>
+  </div>
+  @if (all.copies.length) {
+    <details>
+      <summary>Ver todas</summary>
+      <p>
+        Para volver a una de ellas, abre <code>restore.bat</code> en el PC donde está Taverna. Lo
+        que hay ahora se guarda antes en otra copia.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Cuándo</th>
+            <th scope="col">Por qué</th>
+            <th scope="col">Dónde está</th>
+            <th scope="col">Ocupa</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (copy of all.copies; track copy.id) {
+            <tr>
+              <th scope="row">{{ copy.madeAt | date: 'd MMM, H:mm' }}</th>
+              <td>{{ reasons[copy.reason] }}</td>
+              <td>{{ where(copy) }}</td>
+              <td>{{ size(copy) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </details>
+  }
+}

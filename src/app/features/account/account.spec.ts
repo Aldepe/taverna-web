@@ -1,5 +1,5 @@
 import { open, PretendServer, refuses } from '../../../testing/pretend-server';
-import { browserName } from './browser-name';
+import { browserName } from '../../shared/browser-name';
 
 const nerea = { id: '1', email: 'nerea@example.com', name: 'Nerea' };
 const session = { signedInAt: '2026-12-26T18:00:00Z', lastUsedAt: '2026-12-27T18:00:00Z' };

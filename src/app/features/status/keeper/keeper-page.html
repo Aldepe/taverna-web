@@ -1,0 +1,88 @@
+<header>
+  <h1>Cómo va Taverna</h1>
+  @if (worries(); as list) {
+    <p class="state" role="status">
+      <app-wax [sign]="list.length ? 'bad' : 'good'" />
+      <strong>{{ list.length ? list.join('. ') : 'Todo va bien' }}</strong>
+    </p>
+  }
+  <p class="version">
+    Versión {{ status().version }}, encendida desde el
+    {{ status().startedAt | date: "d 'de' MMMM, H:mm" }}
+  </p>
+</header>
+
+@if (care.problem(); as problem) {
+  <p role="alert">{{ problem }}</p>
+}
+
+@if (care.details.error(); as error) {
+  <p role="alert">{{ explain(error) }}</p>
+} @else if (care.details.hasValue()) {
+  @let it = care.details.value();
+  <dl class="figures written">
+    <div class="main">
+      <dt>tarda en contestar</dt>
+      <dd>{{ short(it.now.speed.half) }} <small>ms</small></dd>
+    </div>
+    <div>
+      <dt>dentro ahora</dt>
+      <dd>{{ it.people.length }}</dd>
+    </div>
+    <div>
+      <dt>de memoria, de {{ mostMemory().value }} {{ mostMemory().unit }}</dt>
+      <dd>
+        {{ memory().value }} <small>{{ memory().unit }}</small>
+      </dd>
+      <i class="meter"><i [style.width.%]="part(it.now.memory, it.now.mostMemory)"></i></i>
+    </div>
+    <div>
+      <dt>libres en el disco</dt>
+      <dd>
+        {{ disk().value }} <small>{{ disk().unit }}</small>
+      </dd>
+      <i class="meter"
+        ><i [style.width.%]="part(it.now.wholeDisk - it.now.freeDisk, it.now.wholeDisk)"></i
+      ></i>
+    </div>
+    <div>
+      @if (it.outside; as outside) {
+        @if (outside.milliseconds !== undefined) {
+          <dt>desde Internet</dt>
+          <dd>{{ outside.milliseconds }} <small>ms</small></dd>
+        } @else {
+          <dt>No se puede entrar desde Internet. Abre internet.bat</dt>
+          <dd>Cerrada</dd>
+        }
+      } @else {
+        <dt>de la base de datos</dt>
+        <dd>{{ short(it.now.database) }} <small>ms</small></dd>
+      }
+    </div>
+  </dl>
+  <div class="parts">
+    <app-day-chart class="written wide" [style.--order]="1" [pulses]="it.lastDay" />
+    <app-people-in class="written" [style.--order]="2" [people]="it.people" />
+    @if (care.copies.hasValue()) {
+      <app-copies-shelf
+        class="written wide"
+        [style.--order]="3"
+        [copies]="care.copies.value()"
+        (asked)="care.makeCopy()"
+      />
+    } @else if (care.copies.error()) {
+      <p role="alert" class="wide">{{ explain(care.copies.error()) }}</p>
+    }
+    @if (care.failures.hasValue()) {
+      <app-failure-list
+        class="written"
+        [style.--order]="4"
+        [failures]="care.failures.value()"
+        [falls]="it.falls"
+        (seen)="care.markFailuresAsSeen()"
+      />
+    }
+  </div>
+} @else {
+  <p>Mirando cómo va todo…</p>
+}

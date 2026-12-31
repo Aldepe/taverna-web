@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { explain } from '../../core/problems/problems';
-import { browserName } from './browser-name';
+import { browserName } from '../../shared/browser-name';
 import { OwnAccount } from './own-account';
 
 @Component({
