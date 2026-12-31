@@ -1,0 +1,99 @@
+<header>
+  <h1>Relaciones</h1>
+  <div class="kinds" role="group" aria-label="Qué se ve">
+    @for (each of groups(); track each.name) {
+      <button
+        type="button"
+        [attr.aria-pressed]="!hidden().has(each.name)"
+        (click)="toggle(each.name)"
+      >
+        {{ each.name }}
+      </button>
+    }
+  </div>
+  <div class="ways">
+    <button type="button" class="small" [attr.aria-pressed]="sky()" (click)="look()">
+      <app-icon [name]="sky() ? 'ties' : 'sky'" /> {{ sky() ? 'Alrededor de uno' : 'Verlos todos' }}
+    </button>
+  </div>
+</header>
+
+@if (knots().length) {
+  <app-ties-web
+    [knots]="knots()"
+    [joined]="threads()"
+    [centre]="centre()"
+    [sky]="sky()"
+    [picked]="picked()"
+    (chosen)="choose($event)"
+    (opened)="edit($event)"
+  />
+}
+
+@if (focus(); as it) {
+  <div class="card" [class.over]="sky()">
+    @if (sky()) {
+      <h2>{{ it.name }}</h2>
+      <p>{{ it.what }}</p>
+      <ul>
+        @for (each of near(); track each.thread.id) {
+          <li>
+            <i [style.background]="toneOf(each.thread)"></i>
+            <span
+              >{{ each.words }} <b>{{ things.of(each.other)?.name }}</b></span
+            >
+            @if (each.thread.secret) {
+              <em><span class="spoken">Solo lo sabes tú</span></em>
+            }
+          </li>
+        }
+      </ul>
+      <button type="button" class="quiet" (click)="goTo(it.id)">Poner en el centro</button>
+    }
+    @if (!sky() && !near().length) {
+      <p>Todavía no tiene relaciones que se sepan.</p>
+    }
+    @if (canWrite()) {
+      <button type="button" class="quiet" (click)="edit()">+ Relación</button>
+    }
+    @if (it.way) {
+      <a [routerLink]="it.way">{{ it.character ? 'Abrir su ficha' : 'Abrir su página' }}</a>
+    }
+  </div>
+} @else if (!sky()) {
+  <div class="nothing">
+    <p>
+      {{
+        story.dm()
+          ? 'Aquí verás quién tiene que ver con quién. Crea primero algún personaje, lugar o facción.'
+          : 'Aquí verás quién tiene que ver con quién, según lo vayáis descubriendo.'
+      }}
+    </p>
+  </div>
+}
+
+@if (centre() && !sky()) {
+  <label class="find">
+    <span class="spoken">Poner a otro en el centro</span>
+    <app-icon name="search" />
+    <input
+      #who
+      class="plain"
+      list="ties-things"
+      autocomplete="off"
+      placeholder="Poner a otro en el centro…"
+      (change)="find(who.value) && (who.value = '')"
+    />
+    <datalist id="ties-things">
+      @for (each of everything(); track each.id) {
+        <option [value]="each.name">{{ each.what }}</option>
+      }
+    </datalist>
+  </label>
+}
+
+<app-dialog #writing [title]="editing() ? 'Cambiar una relación' : 'Una relación nueva'">
+  <ng-template>
+    <app-tie-form [of]="focus()!" [thread]="editing()" (done)="writing.close()" />
+  </ng-template>
+</app-dialog>

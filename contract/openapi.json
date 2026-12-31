@@ -13445,15 +13445,15 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "surface" : {
+            "$ref" : "#/components/schemas/Surface"
+          },
           "to" : {
             "type" : "string",
             "format" : "uuid"
-          },
-          "way" : {
-            "$ref" : "#/components/schemas/Way"
           }
         },
-        "required" : [ "bends", "from", "to", "way" ]
+        "required" : [ "bends", "from", "surface", "to" ]
       },
       "RouteView" : {
         "type" : "object",
@@ -13474,15 +13474,15 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "surface" : {
+            "$ref" : "#/components/schemas/Surface"
+          },
           "to" : {
             "type" : "string",
             "format" : "uuid"
-          },
-          "way" : {
-            "$ref" : "#/components/schemas/Way"
           }
         },
-        "required" : [ "bends", "from", "id", "to", "way" ]
+        "required" : [ "bends", "from", "id", "surface", "to" ]
       },
       "RuleFamily" : {
         "type" : "string",
@@ -14398,6 +14398,10 @@
           }
         },
         "required" : [ "class", "features", "text" ]
+      },
+      "Surface" : {
+        "type" : "string",
+        "enum" : [ "LAND", "SEA" ]
       },
       "TableChangedMessage" : {
         "type" : "object",

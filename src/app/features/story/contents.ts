@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CoverView, PageKind } from '../../core/api/models';
+import { Atlas } from '../../core/atlas/atlas';
 import { ALL_SHELVES, SHELVES } from '../../core/catalogue/shelves';
 import { Heroes } from '../../core/heroes/heroes';
 import { CampaignInfo } from '../../core/story/campaign-info';
@@ -35,6 +36,7 @@ export class Contents {
   protected readonly info = inject(CampaignInfo);
   protected readonly notes = inject(Notes);
   protected readonly heroes = inject(Heroes);
+  protected readonly atlas = inject(Atlas);
   private readonly notice = inject(Notice);
   private readonly router = inject(Router);
 
