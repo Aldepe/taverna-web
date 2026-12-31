@@ -132,11 +132,11 @@ test('a campaign is only deleted after writing its name', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Borrar la campaña…' }).click();
   await page.getByLabel('Escribe «La sombra del faro»').fill('La sombra');
-  await page.getByRole('button', { name: 'Borrar para siempre' }).click();
+  await page.getByRole('button', { name: 'Borrar la campaña', exact: true }).click();
   await expect(page.getByText('No coincide con el nombre de la campaña.')).toBeVisible();
 
   answers[`DELETE /campaigns/${campaign.id}`] = null;
   await page.getByLabel('Escribe «La sombra del faro»').fill('La sombra del faro');
-  await page.getByRole('button', { name: 'Borrar para siempre' }).click();
+  await page.getByRole('button', { name: 'Borrar la campaña', exact: true }).click();
   await expect(page).toHaveURL('/campanas');
 });
