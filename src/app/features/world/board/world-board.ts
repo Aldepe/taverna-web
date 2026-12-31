@@ -239,6 +239,9 @@ export class WorldBoard {
       const { pin } = world.spots().find((spot) => spot.id === id)!;
       world.placing.set({ at: pin, place: id });
     } else {
+      if (world.tool() !== 'look') {
+        world.use('look');
+      }
       world.open.set(world.open() === id ? undefined : id);
     }
   }
@@ -259,10 +262,19 @@ export class WorldBoard {
       this.zoom(event.key === '+');
     } else if (event.key === '0') {
       this.showAll();
+    } else if (event.key === 'Enter' && event.target === event.currentTarget) {
+      this.putHere();
     } else {
       return;
     }
     event.preventDefault();
+  }
+
+  /** Without a mouse, a new place goes in the middle of what is seen. */
+  private putHere(): void {
+    if (this.world.tool() === 'pin' && this.stage()) {
+      this.world.placing.set({ at: this.placeAt(this.middle()) });
+    }
   }
 
   // The stage

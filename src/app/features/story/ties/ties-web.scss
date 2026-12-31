@@ -228,6 +228,10 @@ button.tag:focus-visible {
     opacity: 0.28;
   }
 
+  &.distant .node:not(.near, .on, :hover, :focus-visible) .name {
+    opacity: 0;
+  }
+
   .tag {
     border-color: #e8bb4c;
     color: #fff2cc;

@@ -33,7 +33,9 @@ const DISC = 42;
 /** As many as fit around somebody. */
 export const MOST = 26;
 const TAP = 5;
-const [FARTHEST, NEAREST] = [0.25, 2.2];
+const [FARTHEST, NEAREST] = [0.12, 2.2];
+/** From further than this, the names are only a stain. */
+const READABLE = 0.42;
 const CALM = 1000 / 24;
 
 /**
@@ -178,11 +180,10 @@ export class TiesWeb {
     return id === this.centre() ? 0 : (this.many().get(id) ?? 1) - 1;
   }
 
-  protected describe({ id, thing }: Knot): string {
+  /** What the drawing says with a line and a seal, for whoever listens to it. */
+  protected alsoOf({ id, thing }: Knot): string {
     const tie = this.tags().find(({ other }) => other === id);
-    const words = tie && ` (${tie.words})`;
-    const secret = thing.hidden ? ', solo lo sabes tú' : '';
-    return `${thing.name}, ${thing.what}${words ?? ''}${secret}`;
+    return [tie && `, ${tie.words}`, thing.hidden && ', solo lo sabes tú'].filter(Boolean).join('');
   }
 
   protected touch(id: string): void {
@@ -248,27 +249,30 @@ export class TiesWeb {
   }
 
   private inTheSky(): Map<string, Seat> {
-    const { room, stars } = this;
+    const { stars } = this;
     const here = new Set(this.knots().map(({ id }) => id));
     [...stars.keys()].filter((id) => !here.has(id)).forEach((id) => stars.delete(id));
     const isNew = !stars.size;
     [...here].forEach((id, i) => {
       if (!stars.has(id)) {
         const angle = i * 2.4;
-        const [x, y] = [room.width / 2, room.height / 2];
         stars.set(id, {
-          ...{ x: x + Math.cos(angle) * (90 + i * 9), y: y + Math.sin(angle) * (60 + i * 6) },
+          ...{ x: Math.cos(angle) * (90 + i * 9), y: Math.sin(angle) * (60 + i * 6) },
           ...{ vx: 0, vy: 0 },
         });
       }
     });
     if (isNew) {
-      settle(stars, this.joined(), room);
+      settle(stars, this.joined(), this.wide);
       this.frameAll();
     } else {
       this.heat = 0.5;
     }
     return this.fromTheSky();
+  }
+
+  private get wide(): number {
+    return this.room.width / this.room.height;
   }
 
   /** As they are seen after somebody has moved the sky or come nearer. */
@@ -279,8 +283,8 @@ export class TiesWeb {
       [...this.stars].map(([id, { x, y }]) => [
         id,
         {
-          x: cx + (x - cx) * eye.size + eye.x,
-          y: cy + (y - cy) * eye.size + eye.y,
+          x: cx + x * eye.size + eye.x,
+          y: cy + y * eye.size + eye.y,
           size: 0.8 * Math.min(1.25, Math.max(0.42, eye.size)),
         },
       ]),
@@ -298,8 +302,8 @@ export class TiesWeb {
     const [top, bottom] = [Math.min(...ys) - 60, Math.max(...ys) + 100];
     const size = Math.min(1.15, width / (right - left), height / (bottom - top));
     this.eye.size = Math.max(FARTHEST, size);
-    this.eye.x = (width / 2 - (left + right) / 2) * this.eye.size;
-    this.eye.y = (height / 2 - (top + bottom) / 2) * this.eye.size;
+    this.eye.x = (-(left + right) / 2) * this.eye.size;
+    this.eye.y = (-(top + bottom) / 2) * this.eye.size;
   }
 
   // The pictures
@@ -324,7 +328,7 @@ export class TiesWeb {
     const seconds = Math.min(0.04, (now - this.last) / 1000);
     this.last = now;
     if (isSky && (this.heat > 0.001 || this.held)) {
-      push(this.stars, this.joined(), this.room, seconds, Math.min(1, this.heat * 1.6), this.held);
+      push(this.stars, this.joined(), this.wide, seconds, Math.min(1, this.heat * 1.6), this.held);
       this.heat = Math.max(0, this.heat - seconds * 0.45);
       this.goals = this.fromTheSky();
     }
@@ -371,6 +375,7 @@ export class TiesWeb {
         node.style.transform = `translate(${seat.x}px, ${seat.y}px) scale(${seat.size})`;
       }
     }
+    this.host.classList.toggle('distant', this.sky() && this.eye.size < READABLE);
     const threads = new Map(this.threads().map((thread) => [thread.id, thread]));
     for (const { nativeElement: line } of this.lines()) {
       const ends = this.endsOf(threads.get(line.dataset['id']!));

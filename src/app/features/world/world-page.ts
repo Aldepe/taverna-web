@@ -32,6 +32,9 @@ import { RoadCard } from './panels/road-card';
 import { Slip } from './panels/slip';
 import { World } from './world';
 
+/** Where a letter is a letter, and not a tool. */
+const WRITTEN = 'select, textarea, input:not([type="radio"], [type="checkbox"], [type="range"])';
+
 /** Where the places of a campaign are. It is apart from the table: here nobody fights. */
 @Component({
   selector: 'app-world-page',
@@ -149,7 +152,7 @@ export class WorldPage {
       }
       return;
     }
-    const isWriting = target instanceof HTMLElement && target.matches('input, select, textarea');
+    const isWriting = target instanceof HTMLElement && target.matches(WRITTEN);
     const tool = world.dm() && !isWriting ? toolOf(key) : undefined;
     if (tool) {
       world.use(tool);

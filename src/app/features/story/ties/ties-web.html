@@ -22,8 +22,8 @@
     [class.middle]="!sky() && knot.id === centre()"
     [class.above]="above().has(knot.id)"
     [class.on]="sky() && knot.id === picked()"
+    [class.near]="sky() && near().has(knot.id)"
     [class.far]="sky() && picked() && !near().has(knot.id)"
-    [attr.aria-label]="describe(knot)"
     [attr.aria-pressed]="knot.id === (sky() ? picked() : centre())"
     (click)="touch(knot.id)"
   >
@@ -35,6 +35,7 @@
       <b>{{ knot.thing.name }}</b>
       <small>{{ knot.thing.what }}</small>
     </span>
+    <span class="spoken">{{ alsoOf(knot) }}</span>
   </button>
 }
 @for (tag of tags(); track tag.thread.id) {

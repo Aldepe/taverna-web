@@ -1,4 +1,4 @@
-/** Where a star is, and how fast it goes. */
+/** Where a star is from the middle of the sky, and how fast it goes. */
 export interface Star {
   x: number;
   y: number;
@@ -9,11 +9,6 @@ export interface Star {
 export interface Pull {
   from: string;
   to: string;
-}
-
-interface Room {
-  width: number;
-  height: number;
 }
 
 /** How far two that are joined want to be from each other, in pixels. */
@@ -27,17 +22,20 @@ const SLOWS = 0.86;
 export function push(
   stars: ReadonlyMap<string, Star>,
   pulls: readonly Pull[],
-  { width, height }: Room,
+  /** How many times wider than high the sky is. */
+  wide: number,
   seconds: number,
   heat: number,
   held?: string,
 ): void {
   const all = [...stars.values()];
-  // With more of them, each one has less room.
-  const force = 5_200_000 * Math.min(1, 24 / all.length) * seconds;
+  // When they are few, the threads have to be noticed.
+  const force = 5_200_000 * Math.min(1, all.length / 14) * seconds;
+  // And when they are many they need more sky, so nothing calls them so loud.
+  const call = 0.9 * Math.min(1, 24 / all.length) * seconds;
   all.forEach((a, i) => {
-    a.vx += (width / 2 - a.x) * 0.9 * seconds;
-    a.vy += (height / 2 - a.y) * 0.9 * (width / height) * seconds;
+    a.vx -= a.x * call;
+    a.vy -= a.y * call * wide;
     for (let j = i + 1; j < all.length; j++) {
       const b = all[j];
       const [dx, dy] = [a.x - b.x || 0.1, (a.y - b.y || 0.1) * 1.1];
@@ -72,10 +70,14 @@ export function push(
 }
 
 /** Where they end up, without seeing how they get there. */
-export function settle(stars: ReadonlyMap<string, Star>, pulls: readonly Pull[], room: Room): void {
+export function settle(
+  stars: ReadonlyMap<string, Star>,
+  pulls: readonly Pull[],
+  wide: number,
+): void {
   // Whoever has hundreds of them does not want to wait either.
   const steps = Math.round(Math.max(120, Math.min(600, 60_000 / (stars.size + 1))));
   for (let i = 0; i < steps; i++) {
-    push(stars, pulls, room, 0.016, 1 - i / (steps * 1.07));
+    push(stars, pulls, wide, 0.016, 1 - i / (steps * 1.07));
   }
 }
