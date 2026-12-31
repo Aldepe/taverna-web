@@ -1,5 +1,5 @@
 import { PerspectiveCamera, Plane, Raycaster, Vector2, Vector3 } from 'three';
-import { Place } from '../../../shared/geometry/grid';
+import { Place } from '../geometry/grid';
 import { clamp, towards } from './motion';
 
 /** How much of the picture is under other things, in pixels. The map stays in what is left. */
@@ -46,6 +46,9 @@ export class Eye {
   private height = 1;
   /** Nobody has moved it since the whole map was shown, so if the window changes it is shown again. */
   private fitted = true;
+  private widest = 30;
+  /** Some maps begin filling everything that is free, although a part of them is left out. */
+  constructor(private readonly fills = false) {}
 
   /** How far it is from standing upright over the map, from 0 to 1. */
   get tilt(): number {
@@ -109,7 +112,9 @@ export class Eye {
     const down = (height / square + edge) / Math.max(1, this.height - top - bottom);
     this.goal.x = 0;
     this.goal.z = this.goal.tilt ? 0.6 : 0;
-    this.goal.far = (Math.max(across, down) * this.height) / (2 * HALF);
+    const whole = this.fills && !this.goal.tilt ? Math.min(across, down) : Math.max(across, down);
+    this.goal.far = (whole * this.height) / (2 * HALF);
+    this.widest = (Math.max(across, down) * this.height) / (2 * HALF);
     this.fitted = true;
     if (atOnce) {
       Object.assign(this.now, this.goal);
@@ -135,6 +140,13 @@ export class Eye {
       this.goal.z += before.z - after.z;
     }
     this.stayNear();
+    this.fitted = false;
+  }
+
+  /** Goes to a place, and as near as it says: how many squares there are from top to bottom. */
+  fly(place: Place, high: number): void {
+    const { x, z } = this.toWorld(place);
+    Object.assign(this.goal, { x, z, far: Math.max(CLOSEST, high) / (2 * HALF) });
     this.fitted = false;
   }
 
@@ -168,9 +180,7 @@ export class Eye {
 
   /** The place of the map that is under one of the screen. */
   placeAt(at: Place): Place {
-    const { x, z } = this.under(at, this.now);
-    const { width, height, square } = this.measures;
-    return { x: x * square + width / 2, y: z * square + height / 2 };
+    return this.toPlace(this.under(at, this.now));
   }
 
   /** The place of the screen where one of the map is seen, or something at some height over it. */
@@ -178,6 +188,16 @@ export class Eye {
     const { x, z } = this.toWorld(place);
     const at = new Vector3(x, height, z).project(this.camera);
     return { x: ((at.x + 1) / 2) * this.width, y: ((1 - at.y) / 2) * this.height };
+  }
+
+  /** How far it is when the whole map is seen, to know how near it is now. */
+  get whole(): number {
+    return this.widest;
+  }
+
+  toPlace({ x, z }: { x: number; z: number }): Place {
+    const { width, height, square } = this.measures;
+    return { x: x * square + width / 2, y: z * square + height / 2 };
   }
 
   toWorld({ x, y }: Place): { x: number; z: number } {
@@ -192,9 +212,9 @@ export class Eye {
     return Math.hypot(a.x - b.x, a.y - b.y);
   }
 
-  /** Whether it is still on its way. */
-  advance(seconds: number): boolean {
-    const step = towards(11, seconds);
+  /** Whether it is still on its way. The slower it is, the more one sees of what there is between two places. */
+  advance(seconds: number, speed = 11): boolean {
+    const step = towards(speed, seconds);
     let left = 0;
     const { far } = this.now;
     const whole: View = { x: far, z: far, far, tilt: 1, right: this.width, down: this.height };

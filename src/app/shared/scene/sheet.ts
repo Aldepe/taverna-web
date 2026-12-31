@@ -13,7 +13,7 @@ import {
   Vector4,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
-import { GridView } from '../../../core/api/models';
+import { GridView } from '../../core/api/models';
 import { Measures } from './eye';
 import { type Mood } from './mood';
 import { ease, Span } from './motion';
@@ -200,10 +200,10 @@ export class Sheet {
     }
   }
 
-  /** How big it is, and where its squares are. */
-  lay({ width, height, square }: Measures, { kind, x, y, visible }: GridView): void {
-    this.uniforms.kind.value = visible ? KINDS[kind] : 0;
-    this.uniforms.start.value.set(x / square, y / square);
+  /** How big it is, and where its squares are if it has them. */
+  lay({ width, height, square }: Measures, grid?: GridView): void {
+    this.uniforms.kind.value = grid?.visible ? KINDS[grid.kind] : 0;
+    this.uniforms.start.value.set((grid?.x ?? 0) / square, (grid?.y ?? 0) / square);
     this.uniforms.size.value.set(width / square, height / square);
     const { image, blur } = this.uniforms;
     const pixels = (image.value?.userData['width'] as number | undefined) ?? width;

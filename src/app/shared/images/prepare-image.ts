@@ -1,3 +1,4 @@
+import { address } from './address';
 import { PIECE } from '../geometry/area';
 
 /** Something that cannot be done with this file, said to a person. */
@@ -91,6 +92,17 @@ export async function cutInPieces(
     done((i + 1) / (columns * rows));
   }
   return { pieces: new Blob(pieces), sizes: pieces.map(({ size }) => size) };
+}
+
+/** The same with one that is already in the server. */
+export async function cutImage(image: string, done: (part: number) => void): Promise<Pieces> {
+  const response = await fetch(address(image));
+  const bitmap = await readImage(await response.blob());
+  try {
+    return await cutInPieces(bitmap, done);
+  } finally {
+    bitmap.close();
+  }
 }
 
 function canvasOf(width: number, height: number): HTMLCanvasElement {

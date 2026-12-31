@@ -23,9 +23,9 @@ import { LETTERS } from '../geometry/drawing';
 import { freePlace, next, Place, snap, squareAt, Taken } from '../../../shared/geometry/grid';
 import { seenBy } from '../fog';
 import { INKS } from '../inks';
-import { Margins } from '../scene/eye';
+import { Margins } from '../../../shared/scene/eye';
 import { Dress, Stage } from '../scene/stage';
-import { Cover } from '../scene/veil';
+import { Cover } from '../../../shared/scene/veil';
 import { Drawings } from '../../../shared/medal/drawings';
 import { Table } from '../table';
 import { OpenMap } from '../table-state';
@@ -36,7 +36,7 @@ import { Actions, Measured, TAP } from './actions';
 import { Captions, Room } from './captions';
 import { Doors } from './doors';
 import { FogActions } from './fog-actions';
-import { Action, Gestures } from './gestures';
+import { Action, Gestures } from '../../../shared/scene/gestures';
 import { tableImages } from './table-images';
 
 const ARROWS: Record<string, [number, number]> = {

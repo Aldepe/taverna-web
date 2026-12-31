@@ -18,8 +18,8 @@ import { DrawingView } from '../../../core/api/models';
 import { LETTERS, outline, WIDTHS } from '../geometry/drawing';
 import { Place } from '../../../shared/geometry/grid';
 import { INKS } from '../inks';
-import { type Mood } from './mood';
-import { clamp, ease } from './motion';
+import { type Mood } from '../../../shared/scene/mood';
+import { clamp, ease } from '../../../shared/scene/motion';
 
 type ToWorld = (place: Place) => { x: number; z: number };
 

@@ -1,5 +1,5 @@
 import { SRGBColorSpace, Texture, Vector2, type WebGLRenderer } from 'three';
-import { Area, Mesh, PIECE } from '../../../shared/geometry/area';
+import { Area, Mesh, PIECE } from '../geometry/area';
 
 /** Brings a piece of the image, as many times smaller as it says. */
 export type Piece = (column: number, row: number, seen: string, by: number) => Promise<ImageBitmap>;

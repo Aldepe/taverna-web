@@ -15,7 +15,7 @@ import { BlowKind } from '../../../core/api/models';
 import { Combat } from '../combat/combat';
 import { healthOf } from '../../../shared/health/health';
 import { Place } from '../../../shared/geometry/grid';
-import { Margins } from '../scene/eye';
+import { Margins } from '../../../shared/scene/eye';
 import { Stage } from '../scene/stage';
 import { Table } from '../table';
 import { colourOf, ringOf } from '../token-look';

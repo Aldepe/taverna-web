@@ -6,7 +6,7 @@ import {
   type Texture,
   UnsignedByteType,
 } from 'three';
-import { Area, Mesh } from '../../../shared/geometry/area';
+import { Area, Mesh } from '../geometry/area';
 import { clamp } from './motion';
 import { MIST } from './textures';
 
@@ -29,7 +29,7 @@ const LONGEST_WAIT = 1.4;
 export const FOG = /* glsl */ `
 uniform sampler2D veil, mist;
 uniform vec2 cells;
-uniform float foggy, through;
+uniform float foggy, through, tight;
 /** What is seen around a place, softly: how much is open now, and how much is known. */
 vec2 veilAt(vec2 square, float around) {
   vec2 at = square / cells;
@@ -60,7 +60,9 @@ export const COVER_IT = /* glsl */ `
 if (foggy > 0.5) {
   vec2 seen = veilAt(vSquare, 0.42);
   vec3 wind = mistAt(vSquare);
-  float cover = 1.0 - smoothstep(0.22, 0.8, seen.g + (wind.y - 0.5) * 0.5 + (wind.z - 0.5) * 0.16);
+  // What is out of the known part has no image at all, so from near nothing of it can be seen through the fog.
+  float known = seen.g + ((wind.y - 0.5) * 0.5 + (wind.z - 0.5) * 0.16) * (1.0 - 0.45 * tight);
+  float cover = 1.0 - smoothstep(0.22 + 0.3 * tight, 0.8 + 0.16 * tight, known);
   float haze = 1.0 - smoothstep(0.2, 0.8, seen.r + (wind.y - 0.5) * 0.4);
   float shade = 1.0 - smoothstep(0.2, 0.85, veilAt(vSquare - vec2(0.12, 0.16), 0.5).g);
   vec3 fog = fogColor(wind);
@@ -88,6 +90,8 @@ export class Veil {
     foggy: { value: 0 },
     /** 1 for whoever sees what is under it. */
     through: { value: 0 },
+    /** 1 when the fog has to come a little over what is known, and 0 when what is known has to be seen up to its edge. */
+    tight: { value: 0 },
   } satisfies Record<string, IUniform>;
 
   private mesh?: Mesh;
@@ -98,7 +102,8 @@ export class Veil {
   private goal?: { clear: Uint8Array; known: Uint8Array };
   private moving = false;
 
-  constructor(mist: Texture, size: unknown) {
+  constructor(mist: Texture, size: unknown, isTight = false) {
+    this.uniforms.tight.value = isTight ? 1 : 0;
     this.uniforms.mist.value = mist;
     this.uniforms.cells.value = size;
   }
@@ -108,8 +113,11 @@ export class Veil {
     return this.uniforms.foggy.value > 0;
   }
 
-  /** At once, for a map that is still on its way or for whoever does not want movement. */
-  cover(cover: Cover | undefined, atOnce: boolean): void {
+  /**
+   * At once, for a map that is still on its way or for whoever does not want movement. When somebody goes by, each cell
+   * can also wait for them, in seconds.
+   */
+  cover(cover: Cover | undefined, atOnce: boolean, waits?: (x: number, y: number) => number): void {
     this.uniforms.foggy.value = cover ? 1 : 0;
     if (!cover) {
       this.goal = undefined;
@@ -129,7 +137,7 @@ export class Veil {
       this.uniforms.veil.value?.dispose();
       this.uniforms.veil.value = canvas(mesh);
     } else if (!atOnce) {
-      this.wait = this.spreading(known);
+      this.wait = waits ? this.waiting(known, waits) : this.spreading(known);
     }
     this.goal = { clear: cover.clear.cells, known };
     if (isNew || atOnce) {
@@ -176,6 +184,16 @@ export class Veil {
       data[2 * i + 1] = this.known[i] * 255;
     }
     texture.needsUpdate = true;
+  }
+
+  private waiting(known: Uint8Array, waits: (x: number, y: number) => number) {
+    const { columns, cell } = this.mesh!;
+    return Float32Array.from(known, (isKnown, i) => {
+      if (!isKnown || this.known[i]) {
+        return 0;
+      }
+      return waits(((i % columns) + 0.5) * cell, (Math.floor(i / columns) + 0.5) * cell);
+    });
   }
 
   /** How long each new cell waits: the ones that are far from what was already open are the last ones. */

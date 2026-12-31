@@ -1,7 +1,7 @@
 import { AdditiveBlending, Group, Mesh, PlaneGeometry, ShaderMaterial } from 'three';
 import { Light } from '../../../core/api/models';
-import { clamp } from './motion';
-import { type Mood } from './mood';
+import { clamp } from '../../../shared/scene/motion';
+import { type Mood } from '../../../shared/scene/mood';
 import { type Piece } from './piece';
 
 /** How far the glow of each one is seen, in squares. It is only to know who carries it: the server says what they see. */

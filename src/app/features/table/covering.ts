@@ -2,8 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { Api } from '../../core/api/api';
 import { coverMap, cutMap, takeFogAway } from '../../core/api/functions';
 import { reasonOf } from '../../core/problems/problems';
-import { address } from '../../shared/images/address';
-import { cutInPieces, readImage } from '../../shared/images/prepare-image';
+import { cutImage } from '../../shared/images/prepare-image';
 import { Table } from './table';
 
 /** Puts fog on the map that is open, and takes it away. Only the DM does it. */
@@ -28,7 +27,7 @@ export class Covering {
       }
       this.cutting.set(0);
       try {
-        const { pieces, sizes } = await this.cut(image);
+        const { pieces, sizes } = await cutImage(image, (part) => this.cutting.set(part));
         await this.api.invoke(cutMap, { ...params, sizes, body: { pieces } });
       } finally {
         this.cutting.set(undefined);
@@ -40,15 +39,5 @@ export class Covering {
   takeAway(): Promise<void> {
     const { campaign } = this.table;
     return this.api.invoke(takeFogAway, { campaign, map: this.table.map()!.id });
-  }
-
-  private async cut(image: string) {
-    const response = await fetch(address(image));
-    const bitmap = await readImage(await response.blob());
-    try {
-      return await cutInPieces(bitmap, (part) => this.cutting.set(part));
-    } finally {
-      bitmap.close();
-    }
   }
 }

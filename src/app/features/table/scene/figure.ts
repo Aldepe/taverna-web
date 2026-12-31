@@ -13,9 +13,9 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { cross } from './cross';
-import { type Mood } from './mood';
-import { overshoot } from './motion';
-import { disc, ring, turned } from './shapes';
+import { type Mood } from '../../../shared/scene/mood';
+import { overshoot } from '../../../shared/scene/motion';
+import { disc, ring, turned } from '../../../shared/scene/shapes';
 
 const WIDE = 0.82;
 const HIGH = 1.06;

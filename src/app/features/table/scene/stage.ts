@@ -1,37 +1,35 @@
 import {
-  DirectionalLight,
   Group,
-  HemisphereLight,
   NoToneMapping,
   Raycaster,
   Scene,
   type Texture,
   Vector2,
-  Vector3,
   VSMShadowMap,
   WebGLRenderer,
 } from 'three';
 import { DrawingView, TokenView, WallView } from '../../../core/api/models';
 import { Place } from '../../../shared/geometry/grid';
 import { OpenMap } from '../table-state';
-import { Effort } from './effort';
-import { Eye, Margins, Measures } from './eye';
-import { type Piece as BringPiece, Ground } from './ground';
-import { Haze } from './haze';
+import { Daylight } from '../../../shared/scene/daylight';
+import { Effort } from '../../../shared/scene/effort';
+import { Eye, Margins, Measures } from '../../../shared/scene/eye';
+import { type Piece as BringPiece, Ground } from '../../../shared/scene/ground';
+import { Haze } from '../../../shared/scene/haze';
 import { Faces, isSameFace } from './faces';
 import { TALL, Workshop } from './figure';
 import { Inks } from './inks';
 import { Marks } from './marks';
-import { Mood } from './mood';
-import { clamp, ease, mix, towards } from './motion';
+import { Mood } from '../../../shared/scene/mood';
+import { ease, towards } from '../../../shared/scene/motion';
 import { Look, Piece } from './piece';
 import { Ribbon } from './ribbon';
-import { Room } from './room';
-import { Sheet } from './sheet';
+import { Room } from '../../../shared/scene/room';
+import { Sheet } from '../../../shared/scene/sheet';
 import { Sun } from './sun';
-import { mist, parchment, reflections, wood } from './textures';
+import { mist, parchment, reflections, wood } from '../../../shared/scene/textures';
 import { Torches } from './torches';
-import { type Cover, Veil } from './veil';
+import { type Cover, Veil } from '../../../shared/scene/veil';
 import { type Vital, Vitals } from './vitals';
 import { Walls } from './walls';
 
@@ -69,8 +67,7 @@ export class Stage {
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
   private readonly mood = new Mood();
-  private readonly sun = new DirectionalLight('#fff', 0);
-  private readonly sky = new HemisphereLight('#fff', '#d9cdb8', 0);
+  private readonly light = new Daylight(this.scene);
   private readonly sheet: Sheet;
   private readonly ribbon: Ribbon;
   private readonly faces: Faces;
@@ -146,14 +143,8 @@ export class Stage {
     this.inks = new Inks(this.mood, (place) => this.eye.toWorld(place));
     this.vitals = new Vitals(this.mood);
     this.glory = new Sun(this.mood);
-    this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
-    this.sun.shadow.blurSamples = 14;
-    this.sun.shadow.bias = -0.0002;
-    this.sun.shadow.normalBias = 0.01;
     this.scene.add(
-      ...[this.sun, this.sun.target, this.sky, this.table],
-      ...[this.sheet.mesh, this.ribbon.mesh, this.inks.group, this.marks.group],
+      ...[this.table, this.sheet.mesh, this.ribbon.mesh, this.inks.group, this.marks.group],
       ...[this.glory.mesh, this.vitals.mesh, this.haze.group, this.torches.group, this.walls.group],
     );
     this.eye.measure(EMPTY);
@@ -659,7 +650,7 @@ export class Stage {
   }
 
   private render(): void {
-    const { renderer, mood, sun, sky } = this;
+    const { renderer, mood } = this;
     const [night, standing] = [ease(this.night), ease(this.standing)];
     mood.uniforms.night.value = night;
     mood.uniforms.plain.value = 1 - standing;
@@ -671,12 +662,7 @@ export class Stage {
     this.ribbon.mesh.visible = standing > 0 && this.sheet.mesh.visible;
     this.ribbon.fade = standing;
     renderer.shadowMap.enabled = standing > 0;
-    sun.intensity = mix(2.5, 1.75, night) * Math.max(standing, 0.001);
-    sky.intensity = mix(0.95, 1.35, night);
-    this.scene.environmentIntensity = mix(0.75, 0.5, night);
-    if (standing > 0) {
-      this.lightFrom(night);
-    }
+    this.light.shine(night, standing, this.eye, this.sheet.half);
     // On the page, what is out of the frame is not seen, so it is not painted.
     const { left, right, top, bottom } = this.edge;
     const { width, height } = this.size;
@@ -685,21 +671,6 @@ export class Stage {
     renderer.setScissor(x, y, width - x - right * out, height - y - top * out);
     renderer.setScissorTest(true);
     renderer.render(this.scene, this.eye.camera);
-  }
-
-  /** The shadows are only kept around what is seen, so that they are sharp from near. */
-  private lightFrom(night: number): void {
-    const { sun, eye } = this;
-    const reach = Math.min(26, eye.far * 0.52);
-    const { x, y } = this.sheet.half;
-    sun.target.position.set(clamp(eye.target.x, -x, x), 0, clamp(eye.target.z, -y, y));
-    const way = new Vector3(mix(-7, 6, night), 9, 9).normalize();
-    sun.position.copy(sun.target.position).addScaledVector(way, 40);
-    sun.shadow.radius = mix(3.2, 6, night) * clamp(20 / eye.far, 0.7, 2.4);
-    Object.assign(sun.shadow.camera, {
-      ...{ left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 80 },
-    });
-    sun.shadow.camera.updateProjectionMatrix();
   }
 }
 

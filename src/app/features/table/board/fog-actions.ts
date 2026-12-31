@@ -2,13 +2,14 @@ import { GridView, WallView } from '../../../core/api/models';
 import { newId } from '../../../core/new-id';
 import { Area, meshOver } from '../../../shared/geometry/area';
 import { Place } from '../../../shared/geometry/grid';
+import { areaOf, awayFrom, stroke } from '../../../shared/geometry/strokes';
 import { DrawingView } from '../../../core/api/models';
 import { toNumbers } from '../geometry/drawing';
 import { Stage } from '../scene/stage';
 import { Table } from '../table';
 import { Tools } from '../tools';
 import { TAP } from './actions';
-import { Action } from './gestures';
+import { Action } from '../../../shared/scene/gestures';
 
 export interface FogBench {
   stage: Stage;
@@ -96,7 +97,7 @@ export class FogActions {
     let last = this.placeOf(at);
     let area = Area.none(this.mesh());
     const go = (to: Place) => {
-      area = area.with(stroke(area, last, to, reach));
+      area = area.with(stroke(area.mesh, last, to, reach));
       last = to;
       tools.fogStroke.set(area);
     };
@@ -319,40 +320,8 @@ function wallBetween(from: Place, to: Place, door = false): WallView {
   return { id: newId(), fromX: from.x, fromY: from.y, toX: to.x, toY: to.y, door, open: false };
 }
 
-function distanceTo({ fromX, fromY, toX, toY }: WallView, { x, y }: Place): number {
-  const [wx, wy] = [toX - fromX, toY - fromY];
-  const along = ((x - fromX) * wx + (y - fromY) * wy) / (wx * wx + wy * wy || 1);
-  const near = Math.min(1, Math.max(0, along));
-  return Math.hypot(x - fromX - wx * near, y - fromY - wy * near);
-}
-
-/** What a round brush touches when it goes from a place to another. */
-function stroke({ mesh }: Area, from: Place, to: Place, reach: number): Area {
-  const line = { fromX: from.x, fromY: from.y, toX: to.x, toY: to.y } as WallView;
-  return Area.where(mesh, (x, y) => distanceTo(line, { x, y }) <= reach, {
-    left: Math.min(from.x, to.x) - reach,
-    right: Math.max(from.x, to.x) + reach,
-    top: Math.min(from.y, to.y) - reach,
-    bottom: Math.max(from.y, to.y) + reach,
-  });
-}
-
-/** What there is inside of some corners, also when the lines cross each other. */
-export function areaOf(mesh: Area['mesh'], corners: readonly Place[]): Area {
-  const [xs, ys] = [corners.map(({ x }) => x), corners.map(({ y }) => y)];
-  const isInside = (x: number, y: number) =>
-    corners.reduce((inside, a, i) => {
-      const b = corners[(i + 1) % corners.length];
-      const crosses = a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x;
-      return crosses ? !inside : inside;
-    }, false);
-  return Area.where(mesh, isInside, {
-    left: Math.min(...xs),
-    right: Math.max(...xs),
-    top: Math.min(...ys),
-    bottom: Math.max(...ys),
-  });
-}
+const distanceTo = ({ fromX, fromY, toX, toY }: WallView, place: Place) =>
+  awayFrom({ x: fromX, y: fromY }, { x: toX, y: toY }, place);
 
 /** Golden for what is going to be opened, and black for what is going to be covered. */
 const outline = (corners: readonly Place[], opens: boolean): DrawingView => ({

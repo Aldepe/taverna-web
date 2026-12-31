@@ -1,4 +1,4 @@
-import { Place } from '../../../shared/geometry/grid';
+import { Place } from '../geometry/grid';
 
 /** What a finger or a mouse is doing, from the moment that it goes down until it goes up. */
 export interface Action {
