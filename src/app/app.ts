@@ -2,14 +2,16 @@ import { Component, DOCUMENT, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, skip } from 'rxjs';
+import { Mishap } from './core/failures/mishap';
 import { Gold } from './shared/codex/gold';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Gold],
+  imports: [RouterOutlet, Gold, Mishap],
   template: `
     <app-gold />
     <router-outlet />
+    <app-mishap />
   `,
 })
 export class App {

@@ -1,6 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   AccountProblem,
+  ArchiveProblem,
+  CopyProblem,
   AtlasProblem,
   CampaignProblem,
   CatalogueProblem,
@@ -14,6 +16,8 @@ import {
 
 export type Reason =
   | AccountProblem
+  | ArchiveProblem
+  | CopyProblem
   | AtlasProblem
   | CampaignProblem
   | CatalogueProblem
@@ -24,9 +28,12 @@ export type Reason =
   | StoryProblem
   | TabletopProblem;
 
-/** The server has said no to a command. Without a reason, something has failed there. */
+/** The server has said no to a command. Without a reason something has failed there, and it has a code. */
 export class Refusal extends Error {
-  constructor(readonly reason?: string) {
+  constructor(
+    readonly reason?: string,
+    readonly code?: string,
+  ) {
     super(reason);
   }
 }
@@ -38,6 +45,21 @@ export class ConnectionLost extends Error {}
 export const WORDS: Record<Reason, string> = {
   WRONG_CREDENTIALS: 'El correo o la contraseña no son correctos.',
   WRONG_PASSWORD: 'La contraseña actual no es correcta.',
+  ONLY_THE_KEEPER: 'Esto solo puede hacerlo quien tiene Taverna en su PC.',
+  COPIES_NOT_POSSIBLE:
+    'Esta Taverna no se ha abierto con start.bat, así que no puede hacer copias sola.',
+  ALREADY_COPYING: 'Ya se está haciendo una copia. Espera a que acabe.',
+  COPY_NOT_FOUND: 'Esa copia ya no está, o la campaña no está en ella.',
+  NOT_IN_THE_TRASH: 'Esto ya no está en la papelera.',
+  NOWHERE_TO_GO_BACK: 'El sitio donde estaba también se ha borrado. Devuelve eso primero.',
+  FILE_NOT_FOUND: 'El archivo ya no está en Taverna. Solo espera una hora: envíalo otra vez.',
+  FILE_NOT_VALID: 'Este archivo no es una campaña guardada con Taverna, o está dañado.',
+  FILE_TOO_NEW:
+    'La campaña se guardó con una versión de Taverna más nueva que esta. Hay que actualizar esta antes.',
+  FILE_TOO_BIG: 'La campaña ocupa demasiado para ir en un archivo.',
+  ANOTHER_ONE_IS_MOVING:
+    'Ahora mismo se está guardando o trayendo otra campaña. Prueba dentro de un momento.',
+  NO_ROOM: 'No queda sitio en el disco del PC donde está Taverna.',
   INVITATION_NEEDED:
     'Para crear una cuenta hace falta una invitación que funcione. Pide a tu DM un enlace nuevo.',
   LINK_NOT_VALID: 'Este enlace ya no sirve. Duran una hora y funcionan una sola vez.',
@@ -191,16 +213,24 @@ export function reasonOf(error: unknown): Reason | undefined {
 }
 
 /** In the requests that expect no answer, Angular leaves what the server says as plain text. */
-function bodyOf({ error }: HttpErrorResponse): { reason?: string } | null {
+function bodyOf({ error }: HttpErrorResponse): { reason?: string; code?: string } | null {
   if (typeof error !== 'string') {
-    return error as { reason?: string } | null;
+    return error as { reason?: string; code?: string } | null;
   }
   try {
-    return JSON.parse(error) as { reason?: string } | null;
+    return JSON.parse(error) as { reason?: string; code?: string } | null;
   } catch {
     return null;
   }
 }
+
+/** What whoever looks after Taverna needs to know which failure it was. Only when nobody expected it. */
+const codeOf = (error: unknown): string | undefined =>
+  error instanceof Refusal
+    ? error.code
+    : error instanceof HttpErrorResponse
+      ? bodyOf(error)?.code
+      : undefined;
 
 /** The server has not been reached. It is only a matter of asking again. */
 export const isACut = (problem: unknown): boolean =>
@@ -224,7 +254,12 @@ export function explain(error: unknown): string {
       return 'Demasiados intentos seguidos. Espera un cuarto de hora y prueba otra vez.';
     case 503:
       return 'La base de datos no responde. Espera un momento y prueba otra vez.';
-    default:
-      return 'Algo ha fallado en Taverna. Prueba otra vez.';
+    default: {
+      const code = codeOf(error);
+      const again = 'Algo ha fallado en Taverna. Prueba otra vez.';
+      return code
+        ? `${again} Si sigue igual, dile este código a quien la tiene en su PC: ${code}.`
+        : again;
+    }
   }
 }

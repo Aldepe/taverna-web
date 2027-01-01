@@ -1,7 +1,10 @@
 <div class="top">
   <h1>Mis campañas</h1>
   @if (campaigns.hasValue() && campaigns.value().length) {
-    <button type="button" (click)="creation.open()">Crear una campaña</button>
+    <div class="actions">
+      <button type="button" class="quiet" (click)="bringing.open()">Traer una campaña</button>
+      <button type="button" (click)="creation.open()">Crear una campaña</button>
+    </div>
   }
 </div>
 
@@ -44,11 +47,24 @@
       <li class="nothing written">
         <p>Todavía no estás en ninguna campaña.</p>
         <p>Si vas a dirigir, crea la tuya. Si vas a jugar, abre el enlace que te mande tu DM.</p>
-        <button type="button" (click)="creation.open()">Crear una campaña</button>
+        <div class="actions">
+          <button type="button" (click)="creation.open()">Crear una campaña</button>
+          <button type="button" class="quiet" (click)="bringing.open()">
+            Traer una de un archivo
+          </button>
+        </div>
       </li>
     }
   </ul>
+  @if (deleted.hasValue() && deleted.value().length) {
+    <section aria-labelledby="deleted">
+      <h2 id="deleted">Borradas</h2>
+      <app-trash-list [things]="deleted.value()" (changed)="lookAgain()" />
+    </section>
+  }
 }
+
+<app-bring-campaign #bringing />
 
 <app-dialog #creation title="Una campaña nueva">
   <ng-template>

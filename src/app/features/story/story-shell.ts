@@ -11,6 +11,7 @@ import { Rolls } from '../../core/dice/rolls';
 import { Encounters } from '../../core/encounters/encounters';
 import { Characters } from '../../core/heroes/characters';
 import { Heroes } from '../../core/heroes/heroes';
+import { Hearth } from '../../core/live/hearth';
 import { Live } from '../../core/live/live';
 import { explain } from '../../core/problems/problems';
 import { CampaignInfo } from '../../core/story/campaign-info';
@@ -35,6 +36,7 @@ import { SearchDialog } from './search-dialog';
 @Component({
   selector: 'app-story-shell',
   imports: [
+    Hearth,
     ...[RouterLink, RouterOutlet, Asked, ByHand, DiceOverlay, GiftNotice],
     ...[Header, Icon, Contents, SearchDialog],
   ],

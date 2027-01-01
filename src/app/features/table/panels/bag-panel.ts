@@ -133,7 +133,7 @@ const OUT = 8;
       <ng-template>
         <app-confirmation action="Borrarla" [confirm]="remove" (cancelled)="removal.close()">
           Las fichas que usan <strong>{{ leaving()?.name }}</strong> se quedan en los mapas, pero
-          con su letra.
+          con su letra. Se queda 30 días en la papelera de la campaña.
         </app-confirmation>
       </ng-template>
     </app-dialog>
@@ -142,7 +142,7 @@ const OUT = 8;
       <ng-template>
         <app-confirmation action="Borrarlo" [confirm]="dismiss" (cancelled)="dismissal.close()">
           <strong>{{ dismissed()?.name }}</strong> desaparece de todos los mapas, con su vida y con
-          lo que hayas apuntado. No se puede deshacer.
+          lo que hayas apuntado. Se queda 30 días en la papelera de la campaña.
         </app-confirmation>
       </ng-template>
     </app-dialog>

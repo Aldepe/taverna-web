@@ -39,6 +39,7 @@
     <h2>La campaña</h2>
     <div class="actions">
       @if (isDm) {
+        <button type="button" (click)="saving.open()">Guardar una copia</button>
         <button type="button" class="quiet" (click)="edition.open()">
           Cambiar el nombre o de qué va
         </button>
@@ -53,6 +54,8 @@
     </div>
   </section>
 
+  <app-save-campaign #saving [campaign]="it.id" [name]="it.name" />
+
   <app-dialog #edition title="Editar la campaña" (closed)="reload()">
     <ng-template>
       <app-campaign-form action="Guardar" [text]="it" [save]="edit" (cancelled)="edition.close()" />
@@ -62,12 +65,13 @@
   <app-dialog #deletion title="¿Borrar la campaña?">
     <ng-template>
       <app-confirmation
-        action="Borrar para siempre"
+        action="Borrar la campaña"
         [write]="it.name"
         [confirm]="delete"
         (cancelled)="deletion.close()"
       >
-        Desaparece para todos, con todo lo que tiene dentro. No se puede deshacer.
+        Desaparece para todos, con todo lo que tiene dentro. Se queda 30 días en «Mis campañas», por
+        si te arrepientes.
       </app-confirmation>
     </ng-template>
   </app-dialog>

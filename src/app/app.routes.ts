@@ -133,6 +133,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/story/notes/notes-page').then((m) => m.NotesPage),
       },
       {
+        path: 'papelera',
+        title: 'Papelera · Taverna',
+        loadComponent: () => import('./features/campaigns/trash-page').then((m) => m.TrashPage),
+      },
+      {
         path: 'jugadores',
         title: 'Jugadores · Taverna',
         loadComponent: () =>

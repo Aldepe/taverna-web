@@ -122,6 +122,12 @@
         <span>Jugadores</span>
       </a>
     </li>
+    <li>
+      <a [routerLink]="[...home, 'papelera']" routerLinkActive="open" ariaCurrentWhenActive="page">
+        <app-icon name="trash" style="background: #6b6152" />
+        <span>Papelera</span>
+      </a>
+    </li>
   </ul>
 
   <section aria-labelledby="rules-title">

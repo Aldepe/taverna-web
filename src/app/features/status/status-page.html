@@ -1,34 +1,38 @@
-<h1>Estado del servidor</h1>
+@let state = server.state();
+@if (isKeeper() && state.kind === 'working') {
+  <app-keeper-page [status]="state.details" />
+} @else {
+  <h1>Estado del servidor</h1>
 
-<div class="deed" role="status">
-  @let state = server.state();
-  @switch (state.kind) {
-    @case ('checking') {
-      <p>Comprobando…</p>
+  <div class="deed" role="status">
+    @switch (state.kind) {
+      @case ('checking') {
+        <p>Comprobando…</p>
+      }
+      @case ('working') {
+        <p><strong>Todo funciona.</strong></p>
+        <dl>
+          <dt>Versión</dt>
+          <dd>{{ state.details.version }}</dd>
+          <dt>Encendida desde</dt>
+          <dd>{{ state.details.startedAt | date: 'medium' }}</dd>
+          <dt>Veces que se ha encendido</dt>
+          <dd>{{ state.details.starts }}</dd>
+          <dt>Primera vez</dt>
+          <dd>{{ state.details.firstStartedAt | date: 'medium' }}</dd>
+        </dl>
+      }
+      @case ('not-ready') {
+        <p>Taverna está encendida, pero su base de datos no responde.</p>
+        <p>Espera un momento. Si sigue igual, apágala y vuelve a encenderla en el PC donde está.</p>
+      }
+      @case ('unreachable') {
+        <p>Taverna no responde.</p>
+        <p>Comprueba que tienes conexión y que quien la tiene en su PC la ha encendido.</p>
+      }
     }
-    @case ('working') {
-      <p><strong>Todo funciona.</strong></p>
-      <dl>
-        <dt>Versión</dt>
-        <dd>{{ state.details.version }}</dd>
-        <dt>Encendida desde</dt>
-        <dd>{{ state.details.startedAt | date: 'medium' }}</dd>
-        <dt>Veces que se ha encendido</dt>
-        <dd>{{ state.details.starts }}</dd>
-        <dt>Primera vez</dt>
-        <dd>{{ state.details.firstStartedAt | date: 'medium' }}</dd>
-      </dl>
-    }
-    @case ('not-ready') {
-      <p>Taverna está encendida, pero su base de datos no responde.</p>
-      <p>Espera un momento. Si sigue igual, apágala y vuelve a encenderla en el PC donde está.</p>
-    }
-    @case ('unreachable') {
-      <p>Taverna no responde.</p>
-      <p>Comprueba que tienes conexión y que quien la tiene en su PC la ha encendido.</p>
-    }
-  }
-</div>
+  </div>
+}
 
 <p class="source">
   Esta obra incluye material procedente del documento de referencia del sistema 5.2.1 («SRD 5.2.1»)
@@ -41,7 +45,9 @@
 </p>
 
 <div class="actions">
-  <button type="button" (click)="server.check()">Comprobar otra vez</button>
+  @if (!isKeeper() || state.kind !== 'working') {
+    <button type="button" (click)="server.check()">Comprobar otra vez</button>
+  }
   @if (state.kind === 'working') {
     <a routerLink="/">Volver a Taverna</a>
   }

@@ -112,7 +112,8 @@ type Body = Omit<WriteNoteRequest, 'version'>;
     <app-dialog #removal title="¿Borrar la nota?">
       <ng-template>
         <app-confirmation action="Borrarla" [confirm]="remove" (cancelled)="removal.close()">
-          {{ it.shared ? 'Desaparece para todos.' : 'Desaparece.' }} No se puede deshacer.
+          {{ it.shared ? 'Desaparece para todos.' : 'Desaparece.' }} Se queda 30 días en la
+          papelera.
         </app-confirmation>
       </ng-template>
     </app-dialog>

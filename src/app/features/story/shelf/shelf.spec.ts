@@ -262,7 +262,7 @@ describe('a monster of the DM', () => {
     await vi.waitFor(() => expect(web.has('Borrarlo…')).toBe(true));
 
     await web.press('Borrarlo…');
-    await web.press('Borrarlo para siempre');
+    await web.press('Borrarlo');
 
     expect(web.address()).toBe('/campanas/7/bestiario');
     expect(web.names()).toHaveLength(6);

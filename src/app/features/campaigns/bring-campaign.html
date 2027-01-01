@@ -1,0 +1,97 @@
+<dialog #dialog class="stage" aria-labelledby="bringing" (close)="forget()">
+  @if (how()) {
+    <div class="scene"><app-tome [name]="name()" [how]="how()" /></div>
+    <div class="says">
+      @if (arrived(); as file) {
+        <h2 id="bringing" class="written">{{ file.name }}</h2>
+        <p class="written" [style.--order]="1">
+          La guardó {{ dm() }} el {{ file.savedAt | date: "d 'de' MMMM 'de' y 'a las' H:mm" }}.
+          @if (!isMine()) {
+            Ahora la dirigirás tú.
+          }
+        </p>
+        <ul class="counts written" [style.--order]="2">
+          @for (count of counts(); track count[1]) {
+            <li>
+              <b>{{ count[0] | number }}</b>{{ count[1] }}
+            </li>
+          }
+        </ul>
+        @if (file.ours) {
+          @if (players().length) {
+            <ul class="people">
+              @for (person of players(); track $index) {
+                <li class="written" [class.gone]="!person.comesBack" [style.--order]="$index + 3">
+                  <app-shield [name]="person.name" [seed]="person.name" />
+                  <div>
+                    <strong>{{ person.name }}</strong>
+                    <small>
+                      @if (person.comesBack) {
+                        Tiene cuenta aquí. Vuelve con su personaje y sus notas.
+                      } @else {
+                        No tiene cuenta aquí. Su personaje se queda sin jugador, para que se lo des
+                        a quien quieras.
+                      }
+                    </small>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        } @else {
+          <p class="written" [style.--order]="3">
+            No la guardó esta Taverna, o alguien ha cambiado el archivo después. Por eso no vuelve
+            nadie con ella: tendrás que invitar a los jugadores otra vez.
+          </p>
+        }
+        @if (problem()) {
+          <p role="alert">{{ problem() }}</p>
+        }
+        <div class="actions">
+          <button type="button" [disabled]="isBringing()" (click)="bring()">
+            {{ isBringing() ? 'Trayéndola…' : 'Traerla' }}
+          </button>
+          <button type="button" class="quiet" [disabled]="isBringing()" (click)="dialog.close()">
+            Dejarlo
+          </button>
+        </div>
+      } @else {
+        <h2 id="bringing">{{ name() }}</h2>
+        @if (sent() < 1) {
+          <label>
+            Enviando el archivo…
+            <progress [value]="sent()"></progress>
+          </label>
+        } @else {
+          <p role="status">Mirando qué hay dentro…</p>
+        }
+      }
+    </div>
+  } @else {
+    <div class="says">
+      <h2 id="bringing">Traer una campaña</h2>
+      @if (problem()) {
+        <p role="alert">{{ problem() }}</p>
+      } @else {
+        <p>
+          Entra como una campaña nueva, y las que ya hay se quedan como están. El archivo es el que
+          descarga «Guardar una copia».
+        </p>
+      }
+      <label
+        class="drop"
+        [class.near]="isNear()"
+        (dragover)="$event.preventDefault(); isNear.set(true)"
+        (dragleave)="isNear.set(false)"
+        (drop)="drop($event)"
+      >
+        <input type="file" accept=".taverna" (change)="choose($event)" />
+        <strong>Suelta aquí el libro</strong>
+        <span>o elige el archivo</span>
+      </label>
+      <div class="actions">
+        <button type="button" class="quiet" (click)="dialog.close()">Dejarlo</button>
+      </div>
+    </div>
+  }
+</dialog>
