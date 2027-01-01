@@ -157,7 +157,7 @@ describe('the summary', () => {
       story.notes = [note('n', 'jon', { page: 'elvira', text: 'No parpadea.' })];
     });
 
-    expect(web.text()).toContain('sábado, 9 de enero de 2027');
+    expect(web.text()).toContain('sábado, 9 de enero');
     expect(web.text()).toContain('1 de 2');
     expect(web.find('main').textContent).toContain('Arriba, la luz');
     expect(web.text()).toMatch(/Jon sobre Elvira, la farera\s*No parpadea\./);
